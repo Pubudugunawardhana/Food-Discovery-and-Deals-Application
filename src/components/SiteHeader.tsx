@@ -33,11 +33,6 @@ export function SiteHeader() {
             <span className="block font-display text-lg tracking-tight text-cocoa">
               {BRAND.name}
             </span>
-            <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-deal-red">
-              {lang === "si"
-                ? "ආහාර දීමනා · ශ්‍රී ලංකා"
-                : "Food deals · Sri Lanka"}
-            </span>
           </span>
         </Link>
 
