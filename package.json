@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "scrape": "tsx scraper/run.ts",
+    "scrape": "tsx --env-file-if-exists=.env.local scraper/run.ts",
     "scrape:test": "tsx --test scraper/tests/adapters.test.ts",
     "scrape:snapshot": "tsx scraper/run.ts --dry-run --out src/data/snapshot.json"
   },
