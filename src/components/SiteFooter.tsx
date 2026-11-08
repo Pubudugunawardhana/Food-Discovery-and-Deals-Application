@@ -3,7 +3,6 @@ import { CheckCircle2, AlertTriangle } from "lucide-react";
 import type { SourceStatus } from "@/lib/types";
 import { BRAND } from "@/lib/brand";
 import { BANKS, BRANDS } from "@/lib/catalog";
-import { LangToggle } from "./LangToggle";
 import { Mascot } from "./Mascot";
 
 export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
@@ -16,7 +15,6 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
             <span className="font-display text-xl text-white">{BRAND.name}</span>
           </div>
           <p className="mt-3 max-w-sm text-sm">{BRAND.taglineEn}</p>
-          <LangToggle className="mt-4 w-fit sm:hidden" />
           <p className="mt-6 text-xs text-white/50">
             Offers are collected automatically from the official websites and link back to them. Prices and terms can change — always
             confirm on the official site before ordering. Not affiliated with any brand or bank listed.

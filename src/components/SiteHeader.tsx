@@ -68,7 +68,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <LangToggle className="hidden sm:flex" />
+          <LangToggle />
           <Link
             href="/saved"
             className={cn(
