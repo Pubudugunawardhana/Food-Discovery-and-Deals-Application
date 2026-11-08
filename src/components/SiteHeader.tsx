@@ -11,6 +11,7 @@ import { cn } from "@/lib/format";
 import { Mascot } from "./Mascot";
 import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
+import { AccountMenu } from "./AccountMenu";
 
 export function SiteHeader() {
   const { saved, hydrated, lang, user, authReady } = useApp();
@@ -73,18 +74,8 @@ export function SiteHeader() {
           <LangToggle />
           <ThemeToggle className="hidden sm:grid" />
           {user ? (
-            // Signed in: first letter of their name, opens the profile.
-            <Link
-              href="/profile"
-              aria-label={`Profile: ${user.name}`}
-              title={user.name}
-              className={cn(
-                "grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-black transition",
-                path === "/profile" ? "bg-cocoa text-cream" : "bg-gradient-to-br from-deal-amber to-deal-red text-white hover:brightness-110",
-              )}
-            >
-              {user.name.slice(0, 1).toUpperCase()}
-            </Link>
+            // Signed in: first letter of their name, opens the account panel.
+            <AccountMenu />
           ) : !authReady ? (
             // Still checking the session: keep the space so nothing jumps.
             <span className="h-9 w-9 shrink-0" aria-hidden />
