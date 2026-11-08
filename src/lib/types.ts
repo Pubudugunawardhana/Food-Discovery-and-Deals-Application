@@ -22,7 +22,7 @@ export type BrandCategory =
   | "supermarket"
   | "delivery_app";
 
-export type Lang = "en" | "si" | "both";
+export type Lang = "en" | "si";
 
 export type SourceSlug = "kfc" | "pizza-hut" | "dominos" | "hnb" | "combank" | "boc" | "peoples" | "seylan" | "ntb" | "ndb";
 

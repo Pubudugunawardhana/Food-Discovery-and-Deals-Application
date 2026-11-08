@@ -80,7 +80,6 @@ export function Hero({
               </>
             )}
           </h1>
-          {lang === "both" && <p className="mt-3 font-sinhala text-lg font-semibold text-white/90">{UI.heroTitle.si}</p>}
           <p className="mt-5 max-w-xl text-base text-white/85 sm:text-lg">{lang === "si" ? <span className="font-sinhala">{UI.heroSub.si}</span> : UI.heroSub.en}</p>
 
           <form

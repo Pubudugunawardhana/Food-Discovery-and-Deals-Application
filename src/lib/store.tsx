@@ -28,7 +28,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || "{}");
-      if (s.lang) setLang(s.lang);
+      // "both" was an older option; it now falls back to English.
+      if (s.lang === "en" || s.lang === "si") setLang(s.lang);
       setSaved(new Set(s.saved ?? []));
     } catch {
       /* storage blocked — defaults are fine */

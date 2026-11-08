@@ -81,11 +81,10 @@ export const UI = {
 /** Render a bilingual pair according to the active language preference. */
 export function bi(pair: Bi | { en: string; si: string | null }, lang: Lang): string {
   if (lang === "si") return pair.si || pair.en;
-  if (lang === "both" && pair.si && pair.si !== pair.en) return `${pair.en} · ${pair.si}`;
   return pair.en;
 }
 
-/** Single-language variant for short labels (buttons, chips): "both" shows English. */
+/** Short labels (buttons, chips). */
 export function one(pair: Bi, lang: Lang): string {
   return lang === "si" ? pair.si : pair.en;
 }
