@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useApp } from "@/lib/store";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Bank, CardFilter, FeedFilters, Offer } from "@/lib/types";
 import { EMPTY_FILTERS } from "@/lib/types";
@@ -13,6 +14,7 @@ import { DealExplorer } from "../DealExplorer";
  */
 export function BankOffersView({ offers, banks }: { offers: Offer[]; banks: Bank[] }) {
   const pathname = usePathname();
+  const { needsLogin } = useApp();
   const params = useSearchParams();
   const [filters, setFilters] = useState<FeedFilters>(() => {
     const bank = params.get("bank");
@@ -33,6 +35,12 @@ export function BankOffersView({ offers, banks }: { offers: Offer[]; banks: Bank
     if (f.mine) q.set("mine", "1");
     window.history.replaceState(null, "", q.size ? `${pathname}?${q}` : pathname);
   };
+
+  // "My cards" needs an account: drop a ?mine=1 from an old link once we know nobody is signed in.
+  useEffect(() => {
+    if (needsLogin && filters.mine) change({ ...filters, mine: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsLogin]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">

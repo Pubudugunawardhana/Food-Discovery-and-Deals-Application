@@ -64,7 +64,7 @@ export function DealExplorer({
   /** Bank offers page: quick chips are Credit / Debit and one per bank. */
   bankChips?: boolean;
 }) {
-  const { lang, myCards } = useApp();
+  const { lang, myCards, needsLogin } = useApp();
   const [sort, setSort] = useState<SortKey>("newest");
   const [sheet, setSheet] = useState(false);
 
@@ -216,7 +216,7 @@ export function DealExplorer({
           {chips.slice(0, bankChips ? chips.length : 4 + (chips[1]?.key === "mine" ? 1 : 0)).map((c) => (
             <QuickChip {...c} key={c.key} />
           ))}
-          {bankChips && !myCards.length && (
+          {bankChips && !myCards.length && !needsLogin && (
             <Link href="/profile#cards" className={cn(quickChipClass(false), "border border-dashed border-deal-red/50 text-deal-red ring-0")}>
               + {lang === "si" ? "මගේ කාඩ්පත් එක් කරන්න" : "Add my cards"}
             </Link>

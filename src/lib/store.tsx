@@ -40,6 +40,7 @@ interface AppState {
 const Ctx = createContext<AppState | null>(null);
 const KEY = "og:v2";
 
+const NO_CARDS: MyCard[] = [];
 const sameCard = (a: MyCard, b: MyCard) => a.bank === b.bank && a.card === b.card;
 const isCard = (c: unknown): c is MyCard =>
   !!c && typeof (c as MyCard).bank === "string" && ((c as MyCard).card === "credit" || (c as MyCard).card === "debit");
@@ -88,8 +89,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const load = async (u: { id: string; email?: string } | null) => {
       if (!u) {
         setUser(null);
-        // Saved deals belong to an account when accounts are on.
+        // Saved deals and My cards belong to an account when accounts are on.
         setSaved(new Set());
+        setMyCards([]);
         setAuthReady(true);
         return;
       }
@@ -120,6 +122,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const toggleCard = useCallback(
     (card: MyCard) => {
+      if (isSupabaseConfigured && !user) return; // My cards needs an account
       setMyCards((prev) => {
         const next = prev.some((c) => sameCard(c, card)) ? prev.filter((c) => !sameCard(c, card)) : [...prev, card];
         const sb = getBrowserSupabase();
@@ -145,6 +148,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     await getBrowserSupabase()?.auth.signOut();
     setUser(null);
     setSaved(new Set());
+    setMyCards([]);
   }, []);
 
   const toggleSave = useCallback((offerId: string) => {
@@ -167,9 +171,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const needsLogin = isSupabaseConfigured && authReady && !user;
+  // With accounts on, cards only count once we know someone is signed in.
+  const visibleCards = isSupabaseConfigured && !user ? NO_CARDS : myCards;
   const value = useMemo(
-    () => ({ lang, setLang, saved, toggleSave, myCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin }),
-    [lang, saved, toggleSave, myCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin],
+    () => ({ lang, setLang, saved, toggleSave, myCards: visibleCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin }),
+    [lang, saved, toggleSave, visibleCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

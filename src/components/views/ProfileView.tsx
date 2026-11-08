@@ -40,7 +40,7 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
                 {isSupabaseConfigured
                   ? si
                     ? "ලොග් වුණාම ඔබේ කාඩ්පත් සහ සුරැකි දීමනා ඕනෑම device එකක තියෙනවා."
-                    : "Log in to save deals and keep your cards on every device."
+                    : "Log in to pick your cards and save deals — on every device."
                   : si
                     ? "ඔබේ කාඩ්පත් මේ device එකේ save වෙනවා."
                     : "Your cards are saved on this device."}
@@ -60,7 +60,8 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
         )}
       </section>
 
-      {/* My cards */}
+      {/* My cards (needs an account when accounts are on) */}
+      {(user || !isSupabaseConfigured) && (
       <section id="cards" className="scroll-mt-24 rounded-3xl bg-surface p-5 shadow-card ring-1 ring-cocoa/5 sm:p-6">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-deal-red text-white shadow-badge">
@@ -133,6 +134,8 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
           </p>
         )}
       </section>
+
+      )}
 
       {/* Saved + settings */}
       <div className={cn("grid gap-5", !needsLogin && "sm:grid-cols-2")}>
