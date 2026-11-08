@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CreditCard, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { BRAND } from "@/lib/brand";
 import { BRANDS } from "@/lib/catalog";
@@ -62,13 +62,12 @@ export function SiteHeader() {
           <Link
             href="/bank-offers"
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition",
+              "rounded-full px-3 py-1.5 text-sm font-semibold transition",
               path === "/bank-offers"
                 ? "bg-cocoa text-white"
                 : "text-cocoa-700 hover:bg-cream-200",
             )}
           >
-            <CreditCard className="h-4 w-4" />
             {lang === "si" ? "බැංකු දීමනා" : "Bank offers"}
           </Link>
         </nav>
