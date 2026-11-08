@@ -115,6 +115,8 @@ export function SiteHeader() {
               <UserRound className="h-4 w-4" />
             </Link>
           )}
+          {/* Saved deals belong to an account: only shown once signed in (or when accounts are off). */}
+          {(user || !isSupabaseConfigured) && (
           <Link
             href="/saved"
             className={cn(
@@ -136,6 +138,7 @@ export function SiteHeader() {
               </span>
             )}
           </Link>
+          )}
         </div>
       </div>
     </header>

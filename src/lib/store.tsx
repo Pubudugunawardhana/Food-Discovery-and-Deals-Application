@@ -3,6 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, MyCard } from "./types";
 import { getBrowserSupabase } from "./supabase/client";
+import { isSupabaseConfigured } from "./supabase/config";
+
+const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
 /**
  * Visitor state: language, saved deals, "my cards" and the signed-in user.
@@ -30,6 +33,8 @@ interface AppState {
   updateName: (name: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   hydrated: boolean;
+  /** Accounts are on and nobody is signed in: saving a deal needs a login first. */
+  needsLogin: boolean;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -83,9 +88,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const load = async (u: { id: string; email?: string } | null) => {
       if (!u) {
         setUser(null);
+        // Saved deals belong to an account when accounts are on.
+        setSaved(new Set());
         setAuthReady(true);
         return;
       }
+      // Saved deals: the account's bookmarks, plus anything saved in this browser before.
+      const { data: marks } = await sb.from("user_bookmarks").select("offer_id").eq("user_id", u.id);
+      const remoteSaved = new Set((marks ?? []).map((m) => m.offer_id as string));
+      setSaved((local) => {
+        const missing = [...local].filter((id) => isUuid(id) && !remoteSaved.has(id));
+        if (missing.length) void sb.from("user_bookmarks").upsert(missing.map((offer_id) => ({ user_id: u.id, offer_id })));
+        return new Set([...remoteSaved, ...local].filter(isUuid));
+      });
       const { data } = await sb.from("profiles").select("display_name, my_cards").eq("id", u.id).maybeSingle();
       const remote = Array.isArray(data?.my_cards) ? (data.my_cards as unknown[]).filter(isCard) : [];
       // Cards picked before signing in are kept and added to the account.
@@ -129,6 +144,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     await getBrowserSupabase()?.auth.signOut();
     setUser(null);
+    setSaved(new Set());
   }, []);
 
   const toggleSave = useCallback((offerId: string) => {
@@ -139,7 +155,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       else next.delete(offerId);
       void (async () => {
         const sb = getBrowserSupabase();
-        if (!sb || !/^[0-9a-f-]{36}$/.test(offerId)) return;
+        if (!sb || !isUuid(offerId)) return;
         const { data } = await sb.auth.getUser();
         if (!data.user) return;
         const row = { user_id: data.user.id, offer_id: offerId };
@@ -150,9 +166,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const needsLogin = isSupabaseConfigured && authReady && !user;
   const value = useMemo(
-    () => ({ lang, setLang, saved, toggleSave, myCards, toggleCard, user, authReady, updateName, signOut, hydrated }),
-    [lang, saved, toggleSave, myCards, toggleCard, user, authReady, updateName, signOut, hydrated],
+    () => ({ lang, setLang, saved, toggleSave, myCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin }),
+    [lang, saved, toggleSave, myCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

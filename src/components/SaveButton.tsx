@@ -2,11 +2,13 @@
 
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
 
 export function SaveButton({ offerId, className, label = false }: { offerId: string; className?: string; label?: boolean }) {
-  const { saved, toggleSave, lang } = useApp();
+  const { saved, toggleSave, lang, needsLogin } = useApp();
+  const router = useRouter();
   const on = saved.has(offerId);
   return (
     <motion.button
@@ -15,6 +17,8 @@ export function SaveButton({ offerId, className, label = false }: { offerId: str
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        // Saved deals live in the visitor's account: log in first, then come back here.
+        if (needsLogin) return router.push(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
         toggleSave(offerId);
       }}
       aria-pressed={on}

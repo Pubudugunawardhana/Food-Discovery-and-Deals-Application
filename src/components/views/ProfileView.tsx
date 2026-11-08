@@ -16,7 +16,7 @@ type BankOffer = Pick<Offer, "id" | "banks">;
 const CARD_TYPES: MyCard["card"][] = ["credit", "debit"];
 
 export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Bank[] }) {
-  const { lang, user, authReady, myCards, toggleCard, saved, signOut, hydrated } = useApp();
+  const { lang, user, authReady, myCards, toggleCard, saved, signOut, hydrated, needsLogin } = useApp();
   const si = lang === "si";
   const usable = offers.filter((o) => usableWith(o, myCards)).length;
   const countFor = (card: MyCard) => offers.filter((o) => usableWith(o, [card])).length;
@@ -40,7 +40,7 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
                 {isSupabaseConfigured
                   ? si
                     ? "ලොග් වුණාම ඔබේ කාඩ්පත් සහ සුරැකි දීමනා ඕනෑම device එකක තියෙනවා."
-                    : "Log in to keep your cards and saved deals on every device."
+                    : "Log in to save deals and keep your cards on every device."
                   : si
                     ? "ඔබේ කාඩ්පත් මේ device එකේ save වෙනවා."
                     : "Your cards are saved on this device."}
@@ -135,7 +135,8 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
       </section>
 
       {/* Saved + settings */}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className={cn("grid gap-5", !needsLogin && "sm:grid-cols-2")}>
+        {!needsLogin && (
         <Link href="/saved" className="flex items-center gap-3 rounded-3xl bg-surface p-5 shadow-card ring-1 ring-cocoa/5 transition hover:-translate-y-0.5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-cream-200 text-deal-red">
             <Heart className="h-5 w-5" />
@@ -146,6 +147,7 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
           </span>
           <ArrowRight className="h-4 w-4 text-cocoa-300" />
         </Link>
+        )}
         <section className="rounded-3xl bg-surface p-5 shadow-card ring-1 ring-cocoa/5">
           <h2 className="mb-3 flex items-center gap-2 font-extrabold text-cocoa">
             <Settings className="h-4 w-4 text-cocoa-500" /> {si ? "සැකසුම්" : "Settings"}
