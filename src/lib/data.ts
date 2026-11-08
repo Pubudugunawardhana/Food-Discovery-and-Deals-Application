@@ -1,43 +1,42 @@
 import "server-only";
-import type { Bank, Brand, DailyCollection } from "./types";
-import { BANKS, BRANDS, buildMockCollections } from "./mockData";
+import { cache } from "react";
+import type { FeedData, Offer, SourceStatus } from "./types";
 import { getServerSupabase } from "./supabase/server";
-import { todayInColombo } from "./format";
+import snapshot from "../data/snapshot.json";
 
-/** Published daily collections (newest first) with nested offers, brands and banks. */
-export async function getFeed(limit = 60): Promise<DailyCollection[]> {
-  const supabase = await getServerSupabase();
-  if (!supabase) return buildMockCollections(todayInColombo());
-
-  const { data, error } = await supabase
-    .from("feed_collections")
-    .select("*")
-    .order("collection_date", { ascending: false })
-    .limit(limit);
-
-  if (error) {
-    console.error("[getFeed] falling back to mock data:", error.message);
-    return buildMockCollections(todayInColombo());
-  }
-  return (data ?? []).map((row) => ({
-    ...row,
-    offers: (row.offers ?? []).map((o: DailyCollection["offers"][number]) => ({
-      ...o,
-      original_price: o.original_price == null ? null : Number(o.original_price),
-      offer_price: o.offer_price == null ? null : Number(o.offer_price),
-    })),
-  })) as DailyCollection[];
+/** Offers collected by the scraper's last `npm run scrape:snapshot` (demo mode / fallback). */
+function fromSnapshot(): FeedData {
+  return snapshot as unknown as FeedData;
 }
 
-export async function getCatalog(): Promise<{ brands: Brand[]; banks: Bank[] }> {
+const num = (v: unknown) => (v == null ? null : Number(v));
+
+/** All live offers + source health. Cached per request. */
+export const getFeedData = cache(async (): Promise<FeedData> => {
   const supabase = await getServerSupabase();
-  if (!supabase) return { brands: BRANDS, banks: BANKS };
-  const [brands, banks] = await Promise.all([
-    supabase.from("brands").select("id, slug, name_en, name_si, category, logo_url, brand_color").eq("is_active", true).order("name_en"),
-    supabase.from("banks").select("id, slug, name_en, name_si, short_name, brand_color").eq("is_active", true).order("name_en"),
+  if (!supabase) return fromSnapshot();
+
+  const [offers, sources] = await Promise.all([
+    supabase.from("live_offers").select("*").limit(1000),
+    supabase.from("sources").select("slug, name, kind, url, last_success_at, last_error").order("slug"),
   ]);
-  return {
-    brands: (brands.data as Brand[] | null) ?? BRANDS,
-    banks: (banks.data as Bank[] | null) ?? BANKS,
-  };
+  if (offers.error || sources.error) {
+    console.error("[getFeedData] falling back to snapshot:", offers.error?.message ?? sources.error?.message);
+    return fromSnapshot();
+  }
+
+  const list = (offers.data ?? []).map((o) => ({
+    ...o,
+    original_price: num(o.original_price),
+    offer_price: num(o.offer_price),
+  })) as Offer[];
+  const srcs = (sources.data ?? []) as SourceStatus[];
+  const updatedAt = srcs.map((s) => s.last_success_at).filter(Boolean).sort().at(-1) ?? null;
+  return { offers: list, sources: srcs, updatedAt, demo: false };
+});
+
+export async function getOffer(id: string): Promise<Offer | null> {
+  const { offers } = await getFeedData();
+  return offers.find((o) => o.id === id) ?? null;
 }
+

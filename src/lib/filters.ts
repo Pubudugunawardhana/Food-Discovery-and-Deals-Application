@@ -1,4 +1,4 @@
-import type { DailyCollection, FeedFilters, Offer } from "./types";
+import type { FeedFilters, Offer } from "./types";
 import { DEAL_TYPE_LABELS, PRICE_BUCKETS } from "./i18n";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKC");
@@ -6,10 +6,11 @@ const norm = (s: string) => s.toLowerCase().normalize("NFKC");
 /** Natural-language aliases so "1+1", "buy one get one" or "combank" all work. */
 const ALIASES: Record<string, string[]> = {
   bogo: ["bogo", "1+1", "buy 1 get 1", "buy one get one", "b1g1", "free"],
-  bucket: ["bucket", "බකට්", "family", "feast"],
+  bucket: ["bucket", "බකට්", "family", "feast", "chicken"],
+  percentage_off: ["discount", "off", "වට්ටම්"],
+  card_offer: ["card", "bank", "කාඩ්"],
   commercial: ["combank", "commercial", "කොමර්ෂල්"],
   hnb: ["hnb", "hatton"],
-  "ntb-amex": ["amex", "ntb", "american express"],
 };
 
 function haystack(o: Offer): string {
@@ -20,12 +21,13 @@ function haystack(o: Offer): string {
       o.description_en,
       o.description_si,
       o.promo_code,
-      o.brand.name_en,
-      o.brand.name_si,
-      o.brand.slug,
+      o.merchant_name,
+      o.brand?.name_en,
+      o.brand?.name_si,
+      o.brand?.slug,
+      o.source,
       DEAL_TYPE_LABELS[o.deal_type].en,
       DEAL_TYPE_LABELS[o.deal_type].si,
-      o.deal_type,
       ...o.banks.flatMap((b) => [b.name_en, b.name_si, b.short_name, b.slug]),
       ...Object.entries(ALIASES)
         .filter(([key]) => key === o.deal_type || o.banks.some((b) => b.slug === key))
@@ -37,7 +39,7 @@ function haystack(o: Offer): string {
 }
 
 export function offerMatches(o: Offer, f: FeedFilters): boolean {
-  if (f.brands.length && !f.brands.includes(o.brand.slug)) return false;
+  if (f.brands.length && !(o.brand && f.brands.includes(o.brand.slug))) return false;
   if (f.dealTypes.length && !f.dealTypes.includes(o.deal_type)) return false;
   if (f.banks.length && !o.banks.some((b) => f.banks.includes(b.slug))) return false;
   if (f.price !== "all") {
@@ -56,10 +58,24 @@ export function isFiltering(f: FeedFilters) {
   return Boolean(f.query.trim() || f.brands.length || f.dealTypes.length || f.banks.length || f.price !== "all");
 }
 
-/** Keep only collections that have ≥1 matching offer; offers inside are narrowed too. */
-export function filterCollections(collections: DailyCollection[], f: FeedFilters): DailyCollection[] {
-  if (!isFiltering(f)) return collections;
-  return collections
-    .map((c) => ({ ...c, offers: c.offers.filter((o) => offerMatches(o, f)) }))
-    .filter((c) => c.offers.length > 0);
+export type SortKey = "newest" | "discount" | "price";
+
+export function sortOffers(offers: Offer[], key: SortKey): Offer[] {
+  const list = [...offers];
+  if (key === "discount") list.sort((a, b) => (b.discount_percent ?? (b.deal_type === "bogo" ? 50 : 0)) - (a.discount_percent ?? (a.deal_type === "bogo" ? 50 : 0)));
+  else if (key === "price") list.sort((a, b) => (a.offer_price ?? Infinity) - (b.offer_price ?? Infinity));
+  else list.sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned) || b.first_seen_at.localeCompare(a.first_seen_at));
+  return list;
+}
+
+/** A crowd-pleasing pick for the hero: pinned first, then restaurant deals with a price or big saving. */
+export function featuredOffers(offers: Offer[], n = 5): Offer[] {
+  const score = (o: Offer) =>
+    (o.is_pinned ? 1000 : 0) +
+    (o.source_kind === "brand" ? 100 : 0) +
+    (o.brand ? 50 : 0) +
+    (o.image_url ? 30 : 0) +
+    (o.deal_type === "bogo" ? 40 : 0) +
+    (o.discount_percent ?? 0);
+  return [...offers].sort((a, b) => score(b) - score(a)).slice(0, n);
 }

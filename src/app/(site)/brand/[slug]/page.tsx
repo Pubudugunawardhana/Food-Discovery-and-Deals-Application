@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getFeedData } from "@/lib/data";
+import { BANKS, BRANDS, SOURCES } from "@/lib/catalog";
+import { sortOffers } from "@/lib/filters";
+import { ListingBanner } from "@/components/ListingBanner";
+import { ListingView } from "@/components/views/ListingView";
+import type { SourceSlug } from "@/lib/types";
+
+export const revalidate = 1800;
+export const dynamicParams = false;
+
+const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🍕" };
+
+export function generateStaticParams() {
+  return BRANDS.map((b) => ({ slug: b.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const brand = BRANDS.find((b) => b.slug === slug);
+  return brand ? { title: `${brand.name_en} offers today`, description: `All current ${brand.name_en} Sri Lanka deals, plus bank card discounts at ${brand.name_en}.` } : {};
+}
+
+export default async function BrandPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const brand = BRANDS.find((b) => b.slug === slug);
+  if (!brand) notFound();
+  const { offers } = await getFeedData();
+  // Includes bank card offers at this brand (e.g. "HNB: 50% off @ Pizza Hut").
+  const list = sortOffers(offers.filter((o) => o.brand?.slug === slug), "newest");
+  const source = SOURCES[slug as SourceSlug];
+
+  return (
+    <>
+      <ListingBanner
+        kicker="Restaurant deals"
+        title={`${brand.name_en} offers`}
+        subtitle={brand.name_si}
+        color={brand.brand_color}
+        emoji={EMOJI[slug] ?? "🍽️"}
+        count={list.length}
+        officialUrl={source.url}
+        officialLabel={`Open ${source.site}`}
+      />
+      <ListingView offers={list} brands={[]} banks={BANKS} />
+    </>
+  );
+}

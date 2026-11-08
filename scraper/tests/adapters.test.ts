@@ -1,0 +1,65 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ADAPTERS } from "../adapters";
+import { detectDealType, parsePercent, parsePrice, parseValidTill, tidyTitle } from "../lib/parse";
+import { isHnbFood } from "../adapters/hnb";
+
+const fixture = (name: string) => readFileSync(join(__dirname, "..", "fixtures", name), "utf8");
+const bySlug = (slug: string) => ADAPTERS.find((a) => a.slug === slug)!;
+
+for (const a of ADAPTERS) {
+  test(`${a.slug}: parses saved fixture`, () => {
+    const offers = a.parseFixture(fixture(a.fixture));
+    assert.ok(offers.length > 0, "no offers parsed — the site layout may have changed");
+    assert.equal(new Set(offers.map((o) => o.externalId)).size, offers.length, "external ids must be unique");
+    for (const o of offers) {
+      assert.ok(o.title.length > 3, `bad title: ${o.title}`);
+      assert.match(o.sourceUrl, /^https:\/\//);
+      if (a.kind === "bank") assert.ok(o.banks.length > 0, "bank offers need a bank");
+    }
+  });
+}
+
+test("kfc: real bucket deal with price", () => {
+  const offers = bySlug("kfc").parseFixture(fixture("kfc.html"));
+  const bucket = offers.find((o) => o.offerPrice === 5390);
+  assert.ok(bucket, "expected the Rs. 5,390 bucket");
+  assert.equal(bucket.dealType, "bucket");
+  assert.match(bucket.imageUrl!, /^https:\/\/admin-kfc-web/);
+});
+
+test("pizza hut: % off detected, image url cleaned", () => {
+  const offers = bySlug("pizza-hut").parseFixture(fixture("pizzahut-promo.json"));
+  assert.ok(offers.some((o) => o.discountPercent === 20));
+  assert.ok(offers.some((o) => o.dealType === "bogo" || o.dealType === "free_item"));
+  assert.ok(offers.every((o) => !o.imageUrl || !/[^:]\/\//.test(o.imageUrl)));
+});
+
+test("dominos: coupon codes kept", () => {
+  const offers = bySlug("dominos").parseFixture(fixture("dominos-offers.json"));
+  assert.ok(offers.some((o) => o.promoCode === "25OFF" && o.discountPercent === 25));
+});
+
+test("hnb: only food deals, not installments or supermarkets", () => {
+  assert.equal(isHnbFood({ merchant: "Burger King", title: "20% off at Burger King outlets (Fridays)" }), true);
+  assert.equal(isHnbFood({ merchant: "Lanka Grills", title: "Up to 06 months 0% installments at Lanka Grills" }), false);
+  assert.equal(isHnbFood({ merchant: "CARGILLS FOOD CITY", title: "20% Off On Dairy Items" }), false);
+});
+
+test("combank: only the food & restaurants section", () => {
+  const offers = bySlug("combank").parseFixture(fixture("combank.html"));
+  assert.equal(offers.length, 8);
+  assert.ok(offers.some((o) => o.merchantName === "Sheraton Colombo" && o.discountPercent === 30));
+  assert.ok(offers.every((o) => o.expiresAt));
+});
+
+test("parse helpers", () => {
+  assert.equal(parsePrice("+  Rs. 3,990"), 3990);
+  assert.equal(parsePercent("Up to 30% Off"), 30);
+  assert.equal(detectDealType("Buy 1 MP & Get 1 Cheesy Garlic Toast Free"), "bogo");
+  assert.equal(detectDealType("Get 20% OFF on Classic Pan Pizzas"), "percentage_off");
+  assert.equal(parseValidTill("every Friday from 30th October to 25th December 2026"), "2026-12-25T23:59:00+05:30");
+  assert.equal(tidyTitle("8PCS H&C BUCKET+ZESTY FULL CHICKEN"), "8 Pcs H&C Bucket + Zesty Full Chicken");
+});

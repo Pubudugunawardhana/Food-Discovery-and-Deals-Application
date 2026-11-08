@@ -3,18 +3,14 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
 body {
-  background: #0b0b0f;
-  color: #fff;
+  background: #fff8f0;
+  color: #24140a;
   -webkit-tap-highlight-color: transparent;
-}
-
-body {
-  overscroll-behavior-y: none;
 }
 
 /* Sinhala script needs a touch more line height to avoid clipping vowel signs */
@@ -29,5 +25,10 @@ body {
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+  /* Subtle dotted background used in hero sections */
+  .bg-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
   }
 }

@@ -53,3 +53,19 @@ export function expiryLabel(expiresAt: string | null, now = new Date()): { text:
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
+
+/** "just now", "12 min ago", "3 h ago", "2 days ago" */
+export function timeAgo(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return "—";
+  const s = Math.max(0, (now - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  const d = Math.round(s / 86400);
+  return `${d} day${d === 1 ? "" : "s"} ago`;
+}
+
+/** Offer first seen within the last 24 h. */
+export function isNew(firstSeenAt: string, now = Date.now()) {
+  return now - new Date(firstSeenAt).getTime() < 86_400_000;
+}

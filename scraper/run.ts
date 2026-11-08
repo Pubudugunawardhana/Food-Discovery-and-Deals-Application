@@ -1,0 +1,258 @@
+/**
+ * Offer Giraffe scraper.
+ *
+ *   npm run scrape                     live sites → Supabase (needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)
+ *   npm run scrape -- --dry-run        live sites → print only, nothing written
+ *   npm run scrape -- --fixtures       saved fixtures instead of live sites
+ *   npm run scrape -- --out <file>     also write a FeedData JSON snapshot (demo mode data)
+ *   npm run scrape -- --only kfc,hnb   run some sources only
+ */
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { ADAPTERS } from "./adapters";
+import { closeBrowser } from "./lib/http";
+import { toOffer } from "./lib/toOffer";
+import type { Adapter, ScrapedOffer } from "./lib/types";
+import { BANKS, BRANDS, SOURCES } from "../src/lib/catalog";
+import type { FeedData, Offer, SourceStatus } from "../src/lib/types";
+
+const args = process.argv.slice(2);
+const flag = (name: string) => args.includes(name);
+const opt = (name: string) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+
+const DRY = flag("--dry-run");
+const FIXTURES = flag("--fixtures");
+const OUT = opt("--out");
+const ONLY = opt("--only")?.split(",");
+
+interface Result {
+  adapter: Adapter;
+  offers: ScrapedOffer[];
+  error: string | null;
+  ms: number;
+}
+
+async function collect(a: Adapter): Promise<Result> {
+  const t0 = Date.now();
+  try {
+    const raw = FIXTURES ? a.parseFixture(readFileSync(join(__dirname, "fixtures", a.fixture), "utf8")) : await a.scrape();
+    // Drop offers whose end date has already passed.
+    const offers = raw.filter((o) => !o.expiresAt || new Date(o.expiresAt).getTime() > Date.now());
+    // Zero offers almost always means the page changed or we were blocked —
+    // report it as a failure so nothing gets expired by mistake.
+    if (offers.length === 0) throw new Error("0 offers found — the page layout may have changed or the request was blocked");
+    return { adapter: a, offers, error: null, ms: Date.now() - t0 };
+  } catch (e) {
+    return { adapter: a, offers: [], error: e instanceof Error ? e.message : String(e), ms: Date.now() - t0 };
+  }
+}
+
+async function main() {
+  const adapters = ADAPTERS.filter((a) => !ONLY || ONLY.includes(a.slug));
+  const results: Result[] = [];
+  // Sequential: gentle on the sites and on the shared browser.
+  for (const a of adapters) {
+    const r = await collect(a);
+    results.push(r);
+    console.log(`${r.error ? "✖" : "✔"} ${a.slug.padEnd(10)} ${String(r.offers.length).padStart(3)} offers  ${r.ms}ms${r.error ? `  ${r.error}` : ""}`);
+    if (DRY || FIXTURES) for (const o of r.offers) console.log(`    · ${o.title}${o.offerPrice ? `  Rs. ${o.offerPrice}` : ""}${o.discountPercent ? `  ${o.discountPercent}%` : ""}`);
+  }
+  await closeBrowser();
+
+  if (OUT) writeSnapshot(results, OUT);
+
+  if (!DRY && !FIXTURES) {
+    const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) {
+      if (!OUT) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or use --dry-run / --out.");
+    } else {
+      const sb = createClient(url, key, { auth: { persistSession: false } });
+      for (const r of results) await syncSource(sb, r);
+      await revalidate();
+    }
+  }
+
+  const failed = results.filter((r) => r.error);
+  if (failed.length) {
+    console.error(`\n${failed.length} source(s) failed: ${failed.map((f) => f.adapter.slug).join(", ")}`);
+    process.exitCode = 1; // makes the GitHub Action red → email to the repo owner
+  }
+}
+
+/** Write offers in the site's FeedData shape (used by demo mode). */
+function writeSnapshot(results: Result[], file: string) {
+  const now = new Date().toISOString();
+  let previous: FeedData | null = null;
+  try {
+    previous = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    /* first snapshot */
+  }
+  const offers: Offer[] = [];
+  const sources: SourceStatus[] = [];
+  for (const a of ADAPTERS) {
+    const r = results.find((x) => x.adapter.slug === a.slug);
+    const prevSource = previous?.sources.find((x) => x.slug === a.slug);
+    if (!r) {
+      // Not run this time (--only): keep what we had.
+      if (prevSource) sources.push(prevSource);
+      offers.push(...(previous?.offers.filter((o) => o.source === a.slug) ?? []));
+      continue;
+    }
+    const s = SOURCES[r.adapter.slug];
+    sources.push({
+      slug: r.adapter.slug,
+      name: s.name,
+      kind: s.kind,
+      url: s.url,
+      last_success_at: r.error ? (prevSource?.last_success_at ?? null) : now,
+      last_error: r.error,
+    });
+    // A failed source keeps its previous offers instead of disappearing.
+    const list = r.error
+      ? (previous?.offers.filter((o) => o.source === r.adapter.slug) ?? [])
+      : r.offers.map((o) => {
+          const offer = toOffer(r.adapter.slug, r.adapter.kind, o, BRANDS, BANKS, now);
+          const prev = previous?.offers.find((p) => p.id === offer.id);
+          return prev ? { ...offer, first_seen_at: prev.first_seen_at } : offer;
+        });
+    offers.push(...list);
+  }
+  // Only rewrite the file when the deals themselves changed, so the scheduled
+  // workflow commits (and the site redeploys) only when there is something new.
+  if (previous && signature(previous.offers) === signature(offers) && sameHealth(previous.sources, sources)) {
+    console.log(`\nSnapshot unchanged (${offers.length} offers) — ${file} left as is`);
+    return;
+  }
+  const data: FeedData = { offers, sources, updatedAt: now, demo: true };
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(data, null, 1) + "\n");
+  console.log(`\nSnapshot: ${offers.length} offers → ${file}`);
+}
+
+/** What visitors see of the offers, ignoring timestamps. */
+function signature(offers: Offer[]) {
+  return JSON.stringify(
+    offers
+      .map((o) => [o.id, o.title_en, o.description_en, o.offer_price, o.discount_percent, o.promo_code, o.image_url, o.expires_at, o.banks.map((b) => b.slug)])
+      .sort(),
+  );
+}
+
+/** Same set of failing / working sources. */
+function sameHealth(a: SourceStatus[], b: SourceStatus[]) {
+  const h = (list: SourceStatus[]) => JSON.stringify(list.map((s) => [s.slug, Boolean(s.last_error)]));
+  return h(a) === h(b);
+}
+
+async function syncSource(sb: SupabaseClient, r: Result) {
+  const slug = r.adapter.slug;
+  const { data: source, error: srcErr } = await sb.from("sources").select("id, is_enabled").eq("slug", slug).single();
+  if (srcErr || !source) return console.error(`[${slug}] no sources row — run supabase/migrations/002_scraped_offers.sql`);
+  if (!source.is_enabled) return console.log(`[${slug}] disabled in sources table, skipped`);
+
+  const startedAt = new Date().toISOString();
+  const run = { source_id: source.id, started_at: startedAt, found: r.offers.length, inserted: 0, updated: 0, expired: 0, error: r.error };
+
+  if (!r.error) {
+    try {
+      const [{ data: brands }, { data: banks }, { data: existing }] = await Promise.all([
+        sb.from("brands").select("id, slug"),
+        sb.from("banks").select("id, slug"),
+        sb.from("offers").select("external_id").eq("source_id", source.id),
+      ]);
+      const brandId = new Map((brands ?? []).map((b) => [b.slug, b.id]));
+      const bankId = new Map((banks ?? []).map((b) => [b.slug, b.id]));
+      const known = new Set((existing ?? []).map((e) => e.external_id));
+
+      // Columns editors can change (title_si, status, is_pinned) are not sent,
+      // so the scraper never overwrites manual edits.
+      const rows = r.offers.map((o) => ({
+        source_id: source.id,
+        external_id: o.externalId,
+        brand_id: o.brandSlug ? (brandId.get(o.brandSlug) ?? null) : null,
+        merchant_name: o.merchantName,
+        title_en: o.title,
+        description_en: o.description,
+        deal_type: o.dealType,
+        original_price: o.originalPrice,
+        offer_price: o.offerPrice,
+        discount_percent: o.discountPercent,
+        promo_code: o.promoCode,
+        image_url: o.imageUrl,
+        source_url: o.sourceUrl,
+        terms: o.terms,
+        expires_at: o.expiresAt,
+        last_seen_at: startedAt,
+        missed_runs: 0,
+      }));
+      const { data: saved, error } = await sb
+        .from("offers")
+        .upsert(rows, { onConflict: "source_id,external_id" })
+        .select("id, external_id");
+      if (error) throw error;
+
+      const idFor = new Map((saved ?? []).map((s) => [s.external_id, s.id]));
+      const bankRows = r.offers.flatMap((o) =>
+        o.banks.flatMap((b) =>
+          bankId.has(b.bankSlug) && idFor.has(o.externalId)
+            ? [{ offer_id: idFor.get(o.externalId), bank_id: bankId.get(b.bankSlug), card_type: b.cardType, discount_percent: b.discountPercent }]
+            : [],
+        ),
+      );
+      if (bankRows.length) {
+        const { error: bErr } = await sb.from("offer_banks").upsert(bankRows, { onConflict: "offer_id,bank_id" });
+        if (bErr) throw bErr;
+      }
+
+      const { data: expired, error: mErr } = await sb.rpc("mark_missing_offers", {
+        p_source_id: source.id,
+        p_seen: r.offers.map((o) => o.externalId),
+      });
+      if (mErr) throw mErr;
+
+      run.inserted = r.offers.filter((o) => !known.has(o.externalId)).length;
+      run.updated = r.offers.length - run.inserted;
+      run.expired = expired ?? 0;
+    } catch (e) {
+      run.error = e instanceof Error ? e.message : JSON.stringify(e);
+      r.error = run.error;
+    }
+  }
+
+  const finishedAt = new Date().toISOString();
+  await sb.from("scrape_runs").insert({ ...run, finished_at: finishedAt });
+  await sb
+    .from("sources")
+    .update(run.error ? { last_run_at: finishedAt, last_error: run.error } : { last_run_at: finishedAt, last_success_at: finishedAt, last_error: null })
+    .eq("id", source.id);
+  console.log(`[${slug}] db: +${run.inserted} new, ${run.updated} updated, ${run.expired} expired${run.error ? `, error: ${run.error}` : ""}`);
+}
+
+/** Ask the website to rebuild its pages now instead of waiting for the cache. */
+async function revalidate() {
+  const site = process.env.SITE_URL;
+  const secret = process.env.REVALIDATE_SECRET;
+  if (!site || !secret) return console.log("SITE_URL / REVALIDATE_SECRET not set — pages refresh on their 30 min cache instead.");
+  try {
+    const res = await fetch(`${site.replace(/\/$/, "")}/api/revalidate`, {
+      method: "POST",
+      headers: { "x-revalidate-secret": secret },
+      signal: AbortSignal.timeout(20_000),
+    });
+    console.log(`revalidate: HTTP ${res.status}`);
+  } catch (e) {
+    console.warn("revalidate failed:", (e as Error).message);
+  }
+}
+
+main().catch(async (e) => {
+  console.error(e);
+  await closeBrowser();
+  process.exit(1);
+});

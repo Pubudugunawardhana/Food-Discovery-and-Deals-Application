@@ -2,17 +2,21 @@
   "name": "offer-giraffe",
   "version": "0.1.0",
   "private": true,
-  "description": "Daily food deals, restaurant promotions and bank card discounts in Sri Lanka — TikTok-style discovery feed.",
+  "description": "Sri Lanka food deals in one place: KFC, Pizza Hut, Domino's offers and HNB / Commercial Bank card discounts, updated automatically.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "scrape": "tsx scraper/run.ts",
+    "scrape:test": "tsx --test scraper/tests/adapters.test.ts",
+    "scrape:snapshot": "tsx scraper/run.ts --dry-run --out src/data/snapshot.json"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.119.0",
+    "cheerio": "^1.1.2",
     "framer-motion": "^12.43.0",
     "lucide-react": "^1.70.0",
     "next": "15.5.29",
@@ -25,8 +29,10 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "autoprefixer": "^10.4.20",
+    "playwright": "^1.56.1",
     "postcss": "^8.4.49",
     "tailwindcss": "3.4.19",
+    "tsx": "^4.20.6",
     "typescript": "^5.6.3"
   }
 }

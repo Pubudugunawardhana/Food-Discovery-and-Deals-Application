@@ -14,8 +14,8 @@ const OPTIONS: { id: Lang; label: string }[] = [
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang } = useApp();
   return (
-    <div role="radiogroup" aria-label="Language" className={cn("flex items-center gap-0.5 rounded-full bg-white/10 p-0.5 text-[11px] font-bold", className)}>
-      <Languages className="mx-1 h-3.5 w-3.5 text-white/60" aria-hidden />
+    <div role="radiogroup" aria-label="Language" className={cn("flex items-center gap-0.5 rounded-full bg-cream-200 p-0.5 text-[11px] font-bold", className)}>
+      <Languages className="mx-1 h-3.5 w-3.5 text-cocoa-500" aria-hidden />
       {OPTIONS.map((o) => (
         <button
           key={o.id}
@@ -24,7 +24,7 @@ export function LangToggle({ className }: { className?: string }) {
           onClick={() => setLang(o.id)}
           className={cn(
             "rounded-full px-2 py-1 transition",
-            lang === o.id ? "bg-white text-ink-900" : "text-white/70 hover:text-white",
+            lang === o.id ? "bg-white text-cocoa shadow-sm" : "text-cocoa-500 hover:text-cocoa",
           )}
         >
           {o.label}

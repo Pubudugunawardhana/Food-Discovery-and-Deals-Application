@@ -45,14 +45,14 @@ export function Sheet({
         <div className="fixed inset-0 flex items-end justify-center" style={{ zIndex }} role="dialog" aria-modal="true">
           <motion.button
             aria-label="Close"
-            className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-cocoa/40 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.div
-            className="relative flex max-h-[85dvh] w-full max-w-[480px] flex-col rounded-t-3xl bg-ink-800 text-white shadow-2xl ring-1 ring-white/10"
+            className="relative flex max-h-[85dvh] w-full max-w-[560px] flex-col rounded-t-3xl bg-white text-cocoa shadow-2xl sm:mb-6 sm:rounded-3xl"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -64,17 +64,17 @@ export function Sheet({
               if (info.offset.y > 120 || info.velocity.y > 600) onClose();
             }}
           >
-            <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-white/25" />
+            <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-cocoa/15" />
             <div className="flex shrink-0 items-center justify-between px-5 pb-2 pt-3">
               <h2 className="text-base font-extrabold">{title}</h2>
-              <button onClick={onClose} className="rounded-full p-1.5 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Close">
+              <button onClick={onClose} className="rounded-full p-1.5 text-cocoa-500 hover:bg-cream-200 hover:text-cocoa" aria-label="Close">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4" onPointerDownCapture={(e) => e.stopPropagation()}>
               {children}
             </div>
-            {footer && <div className="shrink-0 border-t border-white/10 px-5 py-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">{footer}</div>}
+            {footer && <div className="shrink-0 border-t border-cocoa/10 px-5 py-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">{footer}</div>}
           </motion.div>
         </div>
       )}

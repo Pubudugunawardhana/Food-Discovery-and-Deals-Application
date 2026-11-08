@@ -1,0 +1,40 @@
+import type { CardType, DealType, SourceSlug } from "../../src/lib/types";
+
+export type { SourceSlug };
+
+/** One offer as read from an official site, before it is stored. */
+export interface ScrapedOffer {
+  /** Stable id from the source (menu id, coupon code, promo id, URL slug). */
+  externalId: string;
+  title: string;
+  description: string | null;
+  dealType: DealType;
+  offerPrice: number | null;
+  originalPrice: number | null;
+  discountPercent: number | null;
+  promoCode: string | null;
+  imageUrl: string | null;
+  /** Link to the offer on the official site ("Order on KFC.lk"). */
+  sourceUrl: string;
+  terms: string | null;
+  validFrom: string | null; // ISO
+  expiresAt: string | null; // ISO
+  /** Brand slug when the offer is at one of our brands (also for bank offers at KFC etc.). */
+  brandSlug: string | null;
+  /** Restaurant name for bank offers at places outside our brand list. */
+  merchantName: string | null;
+  /** Bank card partners (bank sources always set this). */
+  banks: { bankSlug: string; cardType: CardType; discountPercent: number | null }[];
+}
+
+export interface Adapter {
+  slug: SourceSlug;
+  kind: "brand" | "bank";
+  /** Home page of the offers list, shown in the admin. */
+  url: string;
+  /** Live fetch from the official site. */
+  scrape(): Promise<ScrapedOffer[]>;
+  /** Parse a saved fixture (offline tests and demo snapshot). */
+  parseFixture(raw: string): ScrapedOffer[];
+  fixture: string;
+}

@@ -1,4 +1,4 @@
-// Domain types — mirror supabase/schema.sql (feed_collections view shape).
+// Domain types — mirror supabase/schema.sql + migrations/002 (live_offers view shape).
 
 export type DealType =
   | "bogo"
@@ -22,9 +22,9 @@ export type BrandCategory =
   | "supermarket"
   | "delivery_app";
 
-export type CoverTheme = "sunset" | "chilli" | "mango" | "night";
-
 export type Lang = "en" | "si" | "both";
+
+export type SourceSlug = "kfc" | "pizza-hut" | "dominos" | "hnb" | "combank";
 
 export interface Brand {
   id: string;
@@ -50,9 +50,11 @@ export interface OfferBank extends Bank {
   discount_percent: number | null;
 }
 
+/** One live deal, as returned by the `live_offers` view. */
 export interface Offer {
   id: string;
-  position: number;
+  source: SourceSlug;
+  source_kind: "brand" | "bank";
   title_en: string;
   title_si: string | null;
   description_en: string | null;
@@ -62,28 +64,39 @@ export interface Offer {
   offer_price: number | null;
   discount_percent: number | null;
   promo_code: string | null;
-  /** Empty string = render the built-in designed flyer (prototype / no upload yet). */
-  flyer_image_url: string;
+  /** Hotlinked from the official site. */
+  image_url: string | null;
+  /** The offer on the official site ("Order on KFC.lk"). */
+  source_url: string;
   terms: string | null;
-  valid_from: string;
+  valid_from: string | null;
   expires_at: string | null;
-  like_count: number;
+  first_seen_at: string;
+  last_seen_at: string;
+  is_pinned: boolean;
   save_count: number;
-  comment_count: number;
   share_count: number;
-  brand: Brand;
+  /** Restaurant for bank offers outside our brand list (e.g. "Hilton Colombo"). */
+  merchant_name: string | null;
+  brand: Brand | null;
   banks: OfferBank[];
 }
 
-export interface DailyCollection {
-  id: string;
-  collection_date: string; // YYYY-MM-DD (Asia/Colombo)
-  title_en: string;
-  title_si: string | null;
-  cover_image_url: string | null;
-  cover_theme: CoverTheme;
-  view_count: number;
+export interface SourceStatus {
+  slug: SourceSlug;
+  name: string;
+  kind: "brand" | "bank";
+  url: string;
+  last_success_at: string | null;
+  last_error: string | null;
+}
+
+export interface FeedData {
   offers: Offer[];
+  sources: SourceStatus[];
+  /** Most recent successful scrape across all sources. */
+  updatedAt: string | null;
+  demo: boolean;
 }
 
 export type PriceBucket = "all" | "under-1000" | "1000-3000" | "3000-6000" | "6000-plus";
