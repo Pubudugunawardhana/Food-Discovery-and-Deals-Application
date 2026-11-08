@@ -6,7 +6,11 @@ export const OFFER_IMAGE_HOSTS = [
   "adminsc.pizzahut.lk", // Pizza Hut
   "**.dominoslk.com", // Domino's
   "assets.hnb.lk", // HNB
-  "s3.ap-southeast-1.amazonaws.com", // Commercial Bank
+  "s3.ap-southeast-1.amazonaws.com", // Commercial Bank, BOC
+  "www.peoplesbank.lk", // People's Bank
+  "www.seylan.lk", // Seylan
+  "assets.nationstrust.com", // Nations Trust
+  "ndbbankweb.ndbbank.com", // NDB
   "**.supabase.co",
 ];
 

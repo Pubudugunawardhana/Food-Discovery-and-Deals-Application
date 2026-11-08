@@ -1,4 +1,4 @@
-import type { FeedFilters, Offer } from "./types";
+import type { CardFilter, FeedFilters, Offer } from "./types";
 import { DEAL_TYPE_LABELS, PRICE_BUCKETS } from "./i18n";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKC");
@@ -11,6 +11,11 @@ const ALIASES: Record<string, string[]> = {
   card_offer: ["card", "bank", "කාඩ්"],
   commercial: ["combank", "commercial", "කොමර්ෂල්"],
   hnb: ["hnb", "hatton"],
+  boc: ["boc", "bank of ceylon", "ලංකා බැංකුව"],
+  peoples: ["peoples", "people's", "මහජන"],
+  seylan: ["seylan", "සෙලාන්"],
+  ntb: ["ntb", "nations trust", "amex", "american express"],
+  ndb: ["ndb"],
 };
 
 function haystack(o: Offer): string {
@@ -38,7 +43,15 @@ function haystack(o: Offer): string {
   );
 }
 
+/** Does the offer work with this kind of card? (Offers without a bank never do.) */
+export function cardMatches(o: Pick<Offer, "banks">, card: CardFilter, bank?: string | null): boolean {
+  const banks = bank ? o.banks.filter((b) => b.slug === bank) : o.banks;
+  if (card === "all") return bank ? banks.length > 0 : true;
+  return banks.some((b) => b.card_type === card || b.card_type === "credit_debit");
+}
+
 export function offerMatches(o: Offer, f: FeedFilters): boolean {
+  if (f.card !== "all" && !cardMatches(o, f.card)) return false;
   if (f.brands.length && !(o.brand && f.brands.includes(o.brand.slug))) return false;
   if (f.dealTypes.length && !f.dealTypes.includes(o.deal_type)) return false;
   if (f.banks.length && !o.banks.some((b) => f.banks.includes(b.slug))) return false;
@@ -55,7 +68,7 @@ export function offerMatches(o: Offer, f: FeedFilters): boolean {
 }
 
 export function isFiltering(f: FeedFilters) {
-  return Boolean(f.query.trim() || f.brands.length || f.dealTypes.length || f.banks.length || f.price !== "all");
+  return Boolean(f.query.trim() || f.brands.length || f.dealTypes.length || f.banks.length || f.price !== "all" || f.card !== "all");
 }
 
 export type SortKey = "newest" | "discount" | "price";

@@ -6,7 +6,7 @@ import { Clock, CreditCard, ExternalLink, Sparkles } from "lucide-react";
 import type { Offer } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { sourceSite } from "@/lib/catalog";
-import { DEAL_TYPE_LABELS, UI, one } from "@/lib/i18n";
+import { CARD_TYPE_LABELS, DEAL_TYPE_LABELS, UI, one } from "@/lib/i18n";
 import { cn, expiryLabel, formatLKR, isNew } from "@/lib/format";
 import { DealVisual } from "./DealVisual";
 import { headline } from "@/lib/offerText";
@@ -60,6 +60,7 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
             {offer.banks.map((b) => (
               <span key={b.slug} className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: b.brand_color }}>
                 <CreditCard className="h-3 w-3" /> {b.short_name}
+                <span className="font-semibold opacity-85">· {one(CARD_TYPE_LABELS[b.card_type], lang)}</span>
               </span>
             ))}
           </div>

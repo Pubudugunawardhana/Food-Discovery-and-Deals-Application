@@ -6,7 +6,7 @@ import type { Bank, Brand, Offer } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { UI, one } from "@/lib/i18n";
 
-const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🛵", hnb: "💳", commercial: "💳" };
+const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🛵" };
 
 export function BrandTiles({ brands, banks, offers }: { brands: Brand[]; banks: Bank[]; offers: Offer[] }) {
   const { lang } = useApp();
@@ -20,21 +20,21 @@ export function BrandTiles({ brands, banks, offers }: { brands: Brand[]; banks: 
       count: offers.filter((o) => o.brand?.slug === b.slug).length,
       kind: lang === "si" ? "අවන්හල" : "Restaurant",
     })),
-    ...banks.map((b) => ({
-      href: `/bank-offers?bank=${b.slug}`,
-      name: b.short_name,
-      sub: lang === "si" ? b.name_si : b.name_en,
-      color: b.brand_color,
-      emoji: EMOJI[b.slug],
-      count: offers.filter((o) => o.banks.some((x) => x.slug === b.slug)).length,
+    {
+      href: "/bank-offers",
+      name: lang === "si" ? "බැංකු දීමනා" : "Bank offers",
+      sub: lang === "si" ? `බැංකු ${banks.length}ක්` : `${banks.length} banks · credit & debit`,
+      color: "#3B2314",
+      emoji: "💳",
+      count: offers.filter((o) => o.banks.length > 0).length,
       kind: lang === "si" ? "බැංකු කාඩ්පත්" : "Card offers",
-    })),
+    },
   ];
 
   return (
     <section className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6">
       <h2 className="sr-only">{one(UI.browseBrands, lang)}</h2>
-      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
+      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0">
         {tiles.map((t) => (
           <Link
             key={t.href}

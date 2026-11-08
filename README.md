@@ -1,6 +1,6 @@
 # 🦒 Offer Giraffe: Sri Lanka food deals in one place
 
-A deals website that collects current food offers from **KFC, Pizza Hut and Domino's Sri Lanka**, plus **HNB and Commercial Bank** restaurant card offers, so visitors don't have to check each site. A scraper checks the official websites **every 30 minutes**: new offers appear automatically, and offers that disappear are retired. Every deal links back to the official site to order.
+A deals website that collects current food offers from **KFC, Pizza Hut and Domino's Sri Lanka**, plus restaurant card offers from **7 banks** (HNB, Commercial Bank, BOC, People's Bank, Seylan, Nations Trust, NDB), split into credit and debit card offers, so visitors don't have to check each site. A scraper checks the official websites **every 30 minutes**: new offers appear automatically, and offers that disappear are retired. Every deal links back to the official site to order.
 
 **Stack:** Next.js 15 (App Router) · React 19 · Tailwind CSS · Framer Motion · Supabase (Postgres, Auth) · Playwright + cheerio scraper · GitHub Actions
 
@@ -26,6 +26,13 @@ npm run scrape:snapshot   # needs Google Chrome installed (used for Pizza Hut an
 | Domino's | `pizzaonline.dominoslk.com/offers` | Real Chrome; we read the site's `aggregateOffers` response (coupon codes and T&Cs) |
 | HNB | Card promotions | Public JSON API, filtered to restaurants and dining (no supermarkets or instalment plans) |
 | Commercial Bank | `combank.lk/rewards-promotions` | Server-rendered HTML, `Food & Restaurants` section |
+| BOC | `boc.lk/personal-banking/card-offers/dining` | Server-rendered HTML |
+| People's Bank | `peoplesbank.lk/promotion-category/restaurants` | Server-rendered HTML; separate credit and debit lists |
+| Seylan | `seylan.lk/promotions/cards/dining` | Server-rendered HTML, all pages (`?page=2` …) |
+| Nations Trust | `nationstrust.com/promotions` | Server-rendered HTML, `dining` tiles. Card type is only on the detail page, so offers that don't mention debit are treated as credit |
+| NDB | `ndbbank.com/cards/card-offers/restaurants-pubs` | Server-rendered HTML |
+
+Not included: **Sampath** (its offers feed refuses non-browser requests) and **DFCC** (offers are drawn by JavaScript without a public feed). Add them once they publish a readable offers page.
 
 Rules the scraper follows (`scraper/run.ts`):
 - It checks `robots.txt` and identifies itself as `OfferGiraffeBot`. It runs sources one by one, with timeouts and a single retry.
@@ -52,6 +59,7 @@ npm run scrape                   # live sites → Supabase
 
 ### Option B: Supabase (admin dashboard, instant updates)
 1. In the Supabase SQL editor, run `supabase/schema.sql` and then `supabase/migrations/002_scraped_offers.sql`.
+   Then run `supabase/migrations/003_more_banks.sql` (adds BOC, People's, Seylan, NTB and NDB).
 2. Copy `.env.example` to `.env.local` and set the `NEXT_PUBLIC_SUPABASE_*` values and `REVALIDATE_SECRET`. Set the same values in Vercel.
 3. In GitHub, go to **Settings → Secrets and variables → Actions**:
    - Add the secrets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `REVALIDATE_SECRET`.
@@ -68,7 +76,7 @@ The admin dashboard is at **`/admin`**. It shows the health of each source, plus
 ## Website
 
 - **`/`**: hero with live-deal count and "updated X min ago", rotating hot deals, brand and bank tiles, search, quick filters (1+1, % off, buckets, card offers, brand, bank), sort, and price filter.
-- **`/brand/kfc` · `/brand/pizza-hut` · `/brand/dominos`** and **`/bank-offers`** (one page for all bank card offers, with HNB / ComBank filter tabs; old `/bank/{slug}` links redirect there)
+- **`/brand/kfc` · `/brand/pizza-hut` · `/brand/dominos`** and **`/bank-offers`** (all bank card offers: bank tiles plus an All / Credit / Debit card switch, e.g. `/bank-offers?bank=hnb&card=debit`; old `/bank/{slug}` links redirect there)
 - **`/deal/[id]`**: big image, price, promo code with copy, which cards it works with, expiry, T&Cs, **"Get this deal on KFC.lk"**, WhatsApp share (with a preview image).
 - **`/saved`**: deals saved with the heart button (stored in the browser).
 - The EN / සිං language toggle is in the header.
@@ -78,11 +86,11 @@ Images come from the official sites. For known hosts they are fetched once by ou
 ## Project layout
 
 ```
-scraper/adapters/       one file per source (kfc, pizzahut, dominos, hnb, combank)
+scraper/adapters/       one file per source (kfc, pizzahut, dominos, hnb, combank, boc, peoples, seylan, ntb, ndb)
 scraper/lib/            parsing helpers, robots.txt + HTTP, shared Chrome
 scraper/run.ts          runs adapters → Supabase or snapshot
 scraper/fixtures/       saved real pages for offline tests
-supabase/               schema.sql + migrations/002_scraped_offers.sql
+supabase/               schema.sql + migrations/002, 003
 src/app/(site)/         public pages
 src/app/admin/          dashboard + login (guarded by src/middleware.ts)
 src/app/api/revalidate  called by the scraper after each run

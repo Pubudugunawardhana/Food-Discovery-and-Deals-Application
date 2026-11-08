@@ -48,6 +48,7 @@ export function DealExplorer({
   onChange,
   sectioned = false,
   showSearch = true,
+  showCardFilter = true,
 }: {
   offers: Offer[];
   brands: Brand[];
@@ -56,6 +57,8 @@ export function DealExplorer({
   onChange: (f: FeedFilters) => void;
   sectioned?: boolean;
   showSearch?: boolean;
+  /** Off on the bank offers page, which has its own credit / debit switch. */
+  showCardFilter?: boolean;
 }) {
   const { lang } = useApp();
   const [sort, setSort] = useState<SortKey>("newest");
@@ -70,7 +73,7 @@ export function DealExplorer({
     [offers, filters, sort],
   );
   const active = isFiltering(filters);
-  const advancedCount = filters.price !== "all" ? 1 : 0;
+  const advancedCount = (filters.price !== "all" ? 1 : 0) + (filters.card !== "all" ? 1 : 0);
 
   const chips: {
     key: string;
@@ -295,6 +298,21 @@ export function DealExplorer({
             </Chip>
           ))}
         </FilterGroup>
+        {showCardFilter && (
+          <FilterGroup title={lang === "si" ? "කාඩ්පත් වර්ගය" : "Card type"}>
+            {(
+              [
+                ["all", lang === "si" ? "ඕනෑම" : "Any"],
+                ["credit", lang === "si" ? "ණය කාඩ්පත්" : "Credit cards"],
+                ["debit", lang === "si" ? "හර කාඩ්පත්" : "Debit cards"],
+              ] as const
+            ).map(([k, label]) => (
+              <Chip key={k} on={filters.card === k} onClick={() => onChange({ ...filters, card: k })}>
+                {label}
+              </Chip>
+            ))}
+          </FilterGroup>
+        )}
         <FilterGroup title={one(UI.price, lang)}>
           {PRICE_BUCKETS.map((p) => (
             <Chip

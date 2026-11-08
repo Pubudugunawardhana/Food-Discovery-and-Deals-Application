@@ -31,14 +31,15 @@ export function detectDealType(text: string, opts: { bank?: boolean } = {}): Dea
   return "combo";
 }
 
-export function cardTypeFrom(text: string): CardType {
+/** "… for Credit & Debit Cards" → credit_debit. `fallback` when the text names neither. */
+export function cardTypeFrom(text: string, fallback: CardType = "credit_debit"): CardType {
   const t = text.toLowerCase();
   const credit = /credit/.test(t);
   const debit = /debit/.test(t);
   if (credit && debit) return "credit_debit";
   if (debit) return "debit";
   if (credit) return "credit";
-  return "credit_debit";
+  return fallback;
 }
 
 const MONTHS: Record<string, number> = {
@@ -51,9 +52,15 @@ const MONTHS: Record<string, number> = {
  */
 export function parseValidTill(text: string | null | undefined): string | null {
   if (!text) return null;
-  const re = /(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*,?\s*(\d{4})?/gi;
+  // "31st December 2026" and "December 31, 2026"
+  const re =
+    /(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*,?\s*(\d{4})?|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b,?\s*(\d{4})?/gi;
   let last: { d: number; m: number; y: number | null } | null = null;
-  for (const m of text.matchAll(re)) last = { d: Number(m[1]), m: MONTHS[m[2].slice(0, 3).toLowerCase()], y: m[3] ? Number(m[3]) : null };
+  for (const m of text.matchAll(re)) {
+    last = m[1]
+      ? { d: Number(m[1]), m: MONTHS[m[2].slice(0, 3).toLowerCase()], y: m[3] ? Number(m[3]) : null }
+      : { d: Number(m[5]), m: MONTHS[m[4].slice(0, 3).toLowerCase()], y: m[6] ? Number(m[6]) : null };
+  }
   if (!last) return null;
   const year = last.y ?? new Date().getFullYear();
   return isoEndOfDay(`${year}-${pad(last.m)}-${pad(last.d)}`);
@@ -92,6 +99,50 @@ export function stripHtml(html: string | null | undefined): string | null {
     .replace(/\n\s*/g, "\n")
     .trim();
   return t || null;
+}
+
+/** Collapse whitespace (including &nbsp;) into single spaces. */
+export function clean(text: string | null | undefined): string {
+  return (text ?? "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** Last path segment of a URL, used as a stable external id. */
+export function slugOf(url: string): string {
+  return url.split("?")[0].split("/").filter(Boolean).pop() ?? url;
+}
+
+/** A bank card offer with the fields every bank adapter fills the same way. */
+export function bankOffer(o: {
+  id: string;
+  bank: string;
+  title: string;
+  merchant: string | null;
+  text: string;
+  image: string | null;
+  url: string;
+  valid: string | null;
+  cardType: CardType;
+  terms?: string | null;
+}) {
+  const pct = parsePercent(o.title) ?? parsePercent(o.text);
+  return {
+    externalId: o.id,
+    title: o.title,
+    description: o.text || null,
+    dealType: detectDealType(`${o.title} ${o.text}`, { bank: true }),
+    offerPrice: null,
+    originalPrice: null,
+    discountPercent: pct,
+    promoCode: null,
+    imageUrl: o.image,
+    sourceUrl: o.url,
+    terms: o.terms ?? o.valid ?? null,
+    validFrom: null,
+    expiresAt: parseValidTill(o.valid),
+    brandSlug: brandSlugFor(`${o.merchant ?? ""} ${o.title}`),
+    merchantName: o.merchant || null,
+    banks: [{ bankSlug: o.bank, cardType: o.cardType, discountPercent: pct }],
+  };
 }
 
 /** Map a merchant name to one of our brand slugs, if it is one. */

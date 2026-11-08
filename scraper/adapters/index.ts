@@ -4,5 +4,10 @@ import { pizzaHut } from "./pizzahut";
 import { dominos } from "./dominos";
 import { hnb } from "./hnb";
 import { comBank } from "./combank";
+import { boc } from "./boc";
+import { peoples } from "./peoples";
+import { seylan } from "./seylan";
+import { ntb } from "./ntb";
+import { ndb } from "./ndb";
 
-export const ADAPTERS: Adapter[] = [kfc, pizzaHut, dominos, hnb, comBank];
+export const ADAPTERS: Adapter[] = [kfc, pizzaHut, dominos, hnb, comBank, boc, peoples, seylan, ntb, ndb];

@@ -24,7 +24,7 @@ export type BrandCategory =
 
 export type Lang = "en" | "si" | "both";
 
-export type SourceSlug = "kfc" | "pizza-hut" | "dominos" | "hnb" | "combank";
+export type SourceSlug = "kfc" | "pizza-hut" | "dominos" | "hnb" | "combank" | "boc" | "peoples" | "seylan" | "ntb" | "ndb";
 
 export interface Brand {
   id: string;
@@ -107,6 +107,10 @@ export interface FeedFilters {
   dealTypes: DealType[];
   banks: string[]; // bank slugs
   price: PriceBucket;
+  card: CardFilter;
 }
 
-export const EMPTY_FILTERS: FeedFilters = { query: "", brands: [], dealTypes: [], banks: [], price: "all" };
+/** Which kind of bank card the visitor has. "credit_debit" offers match both. */
+export type CardFilter = "all" | "credit" | "debit";
+
+export const EMPTY_FILTERS: FeedFilters = { query: "", brands: [], dealTypes: [], banks: [], price: "all", card: "all" };

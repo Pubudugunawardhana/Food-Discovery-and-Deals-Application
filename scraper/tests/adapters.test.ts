@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ADAPTERS } from "../adapters";
-import { detectDealType, parsePercent, parsePrice, parseValidTill, tidyTitle } from "../lib/parse";
+import { cardTypeFrom, detectDealType, parsePercent, parsePrice, parseValidTill, tidyTitle } from "../lib/parse";
 import { isHnbFood } from "../adapters/hnb";
 
 const fixture = (name: string) => readFileSync(join(__dirname, "..", "fixtures", name), "utf8");
@@ -55,7 +55,39 @@ test("combank: only the food & restaurants section", () => {
   assert.ok(offers.every((o) => o.expiresAt));
 });
 
+test("peoples: separate credit and debit lists", () => {
+  const offers = bySlug("peoples").parseFixture(fixture("peoples.json"));
+  const credit = offers.filter((o) => o.banks[0].cardType === "credit");
+  const debit = offers.filter((o) => o.banks[0].cardType === "debit");
+  assert.ok(credit.length >= 30 && debit.length >= 3);
+  assert.ok(offers.some((o) => o.merchantName === "Colombo Steak House" && o.discountPercent === 30));
+  assert.ok(offers.every((o) => o.expiresAt));
+});
+
+test("ntb: dining tiles only, merchant in the title", () => {
+  const offers = bySlug("ntb").parseFixture(fixture("ntb.html"));
+  assert.equal(offers.length, 78);
+  const kfc = offers.find((o) => o.merchantName === "KFC");
+  assert.ok(kfc, "NTB lists a KFC offer");
+  assert.equal(kfc.brandSlug, "kfc", "bank offers at KFC also show on the KFC page");
+  assert.ok(offers.some((o) => o.banks[0].cardType === "credit_debit"), "debit wording is detected");
+});
+
+test("seylan, ndb, boc: dining pages", () => {
+  const seylan = bySlug("seylan").parseFixture(fixture("seylan.html"));
+  assert.equal(seylan.length, 15);
+  assert.ok(seylan.some((o) => o.title === "25% Off on Total Bill at Street Burger" && o.banks[0].cardType === "credit"));
+  const ndb = bySlug("ndb").parseFixture(fixture("ndb.html"));
+  assert.equal(ndb.length, 7);
+  assert.ok(ndb.every((o) => o.expiresAt === "2026-12-31T23:59:00+05:30"));
+  const boc = bySlug("boc").parseFixture(fixture("boc.html"));
+  assert.ok(boc.some((o) => o.merchantName === "Mama Roma Cafe & Restaurant" && o.discountPercent === 20));
+});
+
 test("parse helpers", () => {
+  assert.equal(parseValidTill("Till December 31, 2026"), "2026-12-31T23:59:00+05:30");
+  assert.equal(cardTypeFrom("Enjoy 20% OFF with BOC Credit Cards & 10% OFF with BOC Debit Cards"), "credit_debit");
+  assert.equal(cardTypeFrom("25% Savings", "credit"), "credit");
   assert.equal(parsePrice("+  Rs. 3,990"), 3990);
   assert.equal(parsePercent("Up to 30% Off"), 30);
   assert.equal(detectDealType("Buy 1 MP & Get 1 Cheesy Garlic Toast Free"), "bogo");

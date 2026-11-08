@@ -34,10 +34,14 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
                 </Link>
               </li>
             ))}
-            {BANKS.map((b) => (
-              <li key={b.slug}>
-                <Link href={`/bank-offers?bank=${b.slug}`} className="hover:text-white">
-                  {b.name_en} card offers
+            {[
+              ["/bank-offers", `Bank card offers (${BANKS.length} banks)`],
+              ["/bank-offers?card=credit", "Credit card offers"],
+              ["/bank-offers?card=debit", "Debit card offers"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="hover:text-white">
+                  {label}
                 </Link>
               </li>
             ))}

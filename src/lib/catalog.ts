@@ -12,6 +12,11 @@ export const BRANDS: Brand[] = [
 export const BANKS: Bank[] = [
   { id: "k-hnb", slug: "hnb", name_en: "Hatton National Bank", name_si: "හැටන් නැෂනල් බැංකුව", short_name: "HNB", brand_color: "#F28C00" },
   { id: "k-com", slug: "commercial", name_en: "Commercial Bank", name_si: "කොමර්ෂල් බැංකුව", short_name: "ComBank", brand_color: "#0057A8" },
+  { id: "k-boc", slug: "boc", name_en: "Bank of Ceylon", name_si: "ලංකා බැංකුව", short_name: "BOC", brand_color: "#E0A100" },
+  { id: "k-pb", slug: "peoples", name_en: "People's Bank", name_si: "මහජන බැංකුව", short_name: "People's", brand_color: "#E31B23" },
+  { id: "k-sey", slug: "seylan", name_en: "Seylan Bank", name_si: "සෙලාන් බැංකුව", short_name: "Seylan", brand_color: "#E5007E" },
+  { id: "k-ntb", slug: "ntb", name_en: "Nations Trust Bank", name_si: "නේෂන්ස් ට්‍රස්ට් බැංකුව", short_name: "NTB", brand_color: "#2E77BC" },
+  { id: "k-ndb", slug: "ndb", name_en: "NDB Bank", name_si: "එන්ඩීබී බැංකුව", short_name: "NDB", brand_color: "#00807F" },
 ];
 
 /** Display info for each watched website. */
@@ -21,10 +26,29 @@ export const SOURCES: Record<SourceSlug, { name: string; site: string; kind: "br
   dominos: { name: "Domino's", site: "Dominos.lk", kind: "brand", url: "https://pizzaonline.dominoslk.com/offers" },
   hnb: { name: "HNB", site: "HNB.lk", kind: "bank", url: "https://www.hnb.lk/personal/promotions/card-promotions" },
   combank: { name: "ComBank", site: "ComBank.lk", kind: "bank", url: "https://www.combank.lk/rewards-promotions" },
+  boc: { name: "BOC", site: "BOC.lk", kind: "bank", url: "https://www.boc.lk/personal-banking/card-offers/dining" },
+  peoples: { name: "People's Bank", site: "PeoplesBank.lk", kind: "bank", url: "https://www.peoplesbank.lk/promotion-category/restaurants/?cardType=credit_card" },
+  seylan: { name: "Seylan", site: "Seylan.lk", kind: "bank", url: "https://www.seylan.lk/promotions/cards/dining" },
+  ntb: { name: "NTB", site: "NationsTrust.com", kind: "bank", url: "https://www.nationstrust.com/promotions" },
+  ndb: { name: "NDB", site: "NDBBank.com", kind: "bank", url: "https://www.ndbbank.com/cards/card-offers/restaurants-pubs" },
 };
 
 /** bank slug (catalog) ↔ source slug (scraper) */
-export const BANK_SOURCE: Record<string, SourceSlug> = { hnb: "hnb", commercial: "combank" };
+export const BANK_SOURCE: Record<string, SourceSlug> = {
+  hnb: "hnb",
+  commercial: "combank",
+  boc: "boc",
+  peoples: "peoples",
+  seylan: "seylan",
+  ntb: "ntb",
+  ndb: "ndb",
+};
+
+/** Up to 4 letters for the small bank badges. */
+const BANK_CODES: Record<string, string> = { commercial: "ComB", peoples: "PB", seylan: "SEY" };
+export function bankCode(b: { slug: string; short_name: string }) {
+  return BANK_CODES[b.slug] ?? b.short_name.slice(0, 4);
+}
 
 /** "KFC.lk" — used in "Get it on KFC.lk" buttons. */
 export function sourceSite(source: SourceSlug) {
