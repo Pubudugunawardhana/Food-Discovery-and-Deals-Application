@@ -47,7 +47,7 @@ export const UI = {
     en: "We watch restaurant and bank card food offers for you — new deals appear here automatically.",
     si: "අවන්හල් සහ බැංකු කාඩ්පත් ආහාර දීමනා අපි ඔබ වෙනුවෙන් බලාගන්නවා — අලුත් දීමනා ස්වයංක්‍රීයව මෙතනට එනවා.",
   },
-  searchPlaceholder: { en: "Search deals: bucket, 1+1, HNB, pizza…", si: "සොයන්න: බකට්, 1+1, HNB, පීසා…" },
+  searchPlaceholder: { en: "Search deals: bucket, 1+1, burger, pizza…", si: "සොයන්න: බකට්, 1+1, බර්ගර්, පීසා…" },
   liveDeals: { en: "live deals", si: "සජීවී දීමනා" },
   updated: { en: "Updated", si: "යාවත්කාලීන කළේ" },
   restaurantDeals: { en: "Restaurant deals", si: "අවන්හල් දීමනා" },

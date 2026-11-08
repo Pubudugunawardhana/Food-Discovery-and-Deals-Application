@@ -103,7 +103,7 @@ export function Hero({
           </form>
 
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
-            {["KFC bucket", "1+1 pizza", "HNB", "ComBank"].map((q) => (
+            {["KFC bucket", "1+1 pizza", "Burger", "Buffet", "Dinner"].map((q) => (
               <button
                 key={q}
                 onClick={() => {
