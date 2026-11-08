@@ -58,9 +58,8 @@ npm run scrape                   # live sites → Supabase
 3. The **Collect offers** workflow (`.github/workflows/scrape.yml`) runs every 30 minutes. When deals change, it commits `src/data/snapshot.json`, and Vercel redeploys.
 
 ### Option B: Supabase (admin dashboard, instant updates)
-1. In the Supabase SQL editor, run `supabase/schema.sql` and then `supabase/migrations/002_scraped_offers.sql`.
-   Then run `supabase/migrations/003_more_banks.sql` (adds BOC, People's, Seylan, NTB and NDB).
-   Then run `supabase/migrations/004_my_cards.sql` ("My cards" on user profiles).
+1. In the Supabase SQL editor, paste and run **`supabase/setup.sql`**: the whole database in one file (safe to run again).
+   It is the same as running `supabase/schema.sql`, then `migrations/002`, `003` and `004` in order.
 2. Copy `.env.example` to `.env.local` and set the `NEXT_PUBLIC_SUPABASE_*` values and `REVALIDATE_SECRET`. Set the same values in Vercel.
 3. In GitHub, go to **Settings → Secrets and variables → Actions**:
    - Add the secrets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `REVALIDATE_SECRET`.
