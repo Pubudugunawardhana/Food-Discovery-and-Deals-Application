@@ -22,7 +22,8 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
   const countFor = (card: MyCard) => offers.filter((o) => usableWith(o, [card])).length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6">
+    <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0 space-y-5">
       {/* Account */}
       <section className="rounded-3xl bg-surface p-5 shadow-card ring-1 ring-cocoa/5 sm:p-6">
         {!authReady ? (
@@ -137,8 +138,10 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
 
       )}
 
-      {/* Saved + settings */}
-      <div className={cn("grid gap-5", !needsLogin && "sm:grid-cols-2")}>
+      </div>
+
+      {/* Sidebar: saved, settings, log out */}
+      <aside className={cn("grid gap-5 lg:sticky lg:top-24 lg:grid-cols-1", !needsLogin && "sm:grid-cols-2")}>
         {!needsLogin && (
         <Link href="/saved" className="flex items-center gap-3 rounded-3xl bg-surface p-5 shadow-card ring-1 ring-cocoa/5 transition hover:-translate-y-0.5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-cream-200 text-deal-red">
@@ -162,16 +165,16 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
             {si ? "Theme (ලා / තද)" : "Theme (light / dark)"} <ThemeToggle />
           </div>
         </section>
-      </div>
 
-      {user && (
-        <button
-          onClick={() => void signOut()}
-          className="mx-auto flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold text-cocoa-500 hover:text-deal-red"
-        >
-          <LogOut className="h-4 w-4" /> {si ? "ලොග් අවුට් වන්න" : "Log out"}
-        </button>
-      )}
+        {user && (
+          <button
+            onClick={() => void signOut()}
+            className="flex h-12 items-center justify-center gap-2 rounded-3xl bg-surface text-sm font-extrabold text-cocoa-500 shadow-card ring-1 ring-cocoa/5 transition hover:text-deal-red sm:col-span-2 lg:col-span-1"
+          >
+            <LogOut className="h-4 w-4" /> {si ? "ලොග් අවුට් වන්න" : "Log out"}
+          </button>
+        )}
+      </aside>
     </div>
   );
 }
