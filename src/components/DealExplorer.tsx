@@ -49,6 +49,7 @@ export function DealExplorer({
   sectioned = false,
   showSearch = true,
   showCardFilter = true,
+  bankChips = false,
 }: {
   offers: Offer[];
   brands: Brand[];
@@ -59,6 +60,8 @@ export function DealExplorer({
   showSearch?: boolean;
   /** Off on the bank offers page, which has its own credit / debit switch. */
   showCardFilter?: boolean;
+  /** Bank offers page: quick chips are Credit / Debit and one per bank. */
+  bankChips?: boolean;
 }) {
   const { lang } = useApp();
   const [sort, setSort] = useState<SortKey>("newest");
@@ -88,12 +91,34 @@ export function DealExplorer({
       on: !active,
       tap: () => onChange({ ...EMPTY_FILTERS, query: filters.query }),
     },
+    ...(bankChips
+      ? [
+          ...(
+            [
+              ["credit", `💳 ${lang === "si" ? "ණය කාඩ්" : "Credit cards"}`],
+              ["debit", `🏧 ${lang === "si" ? "හර කාඩ්" : "Debit cards"}`],
+            ] as const
+          ).map(([k, label]) => ({
+            key: k,
+            label,
+            on: filters.card === k,
+            tap: () => onChange({ ...filters, card: filters.card === k ? "all" : k }),
+          })),
+          ...banks.map((b) => ({
+            key: `bank-${b.slug}`,
+            label: b.short_name,
+            dot: b.brand_color,
+            on: filters.banks.includes(b.slug),
+            tap: () => onChange({ ...filters, banks: toggle(filters.banks, b.slug) }),
+          })),
+        ]
+      : []),
     ...(
-      [
+      (bankChips ? [] : [
         ["bogo", "🔥 1+1"],
         ["percentage_off", `% ${lang === "si" ? "වට්ටම්" : "Off"}`],
         ["bucket", `🍗 ${lang === "si" ? "බකට්" : "Buckets"}`],
-      ] as [DealType, string][]
+      ]) as [DealType, string][]
     ).map(([d, label]) => ({
       key: d,
       label,
@@ -176,17 +201,17 @@ export function DealExplorer({
           role="toolbar"
           aria-label="Quick filters"
         >
-          {chips.slice(0, 4).map((c) => (
+          {chips.slice(0, bankChips ? chips.length : 4).map((c) => (
             <QuickChip {...c} key={c.key} />
           ))}
-          {banks.length > 0 && (
+          {banks.length > 0 && !bankChips && (
             <Link href="/bank-offers" className={quickChipClass(false)}>
               <CreditCard className="h-3.5 w-3.5" />
               {lang === "si" ? "බැංකු දීමනා" : "Bank offers"}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}
-          {chips.slice(4).map((c) => (
+          {!bankChips && chips.slice(4).map((c) => (
             <QuickChip {...c} key={c.key} />
           ))}
         </div>

@@ -27,7 +27,7 @@ export default async function BankOffersPage() {
         kicker="Bank card offers"
         title="Bank offers"
         color="#E3262F"
-        emoji=""
+        emoji="💳"
         count={list.length}
       />
       <Suspense>
