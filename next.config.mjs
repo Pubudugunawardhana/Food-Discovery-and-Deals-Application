@@ -13,6 +13,10 @@ export const OFFER_IMAGE_HOSTS = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Bank pages were merged into one /bank-offers page with a bank filter.
+  async redirects() {
+    return [{ source: "/bank/:slug", destination: "/bank-offers?bank=:slug", permanent: true }];
+  },
   images: {
     remotePatterns: OFFER_IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname })),
     formats: ["image/webp"],

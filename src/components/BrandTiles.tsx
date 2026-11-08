@@ -21,7 +21,7 @@ export function BrandTiles({ brands, banks, offers }: { brands: Brand[]; banks: 
       kind: lang === "si" ? "අවන්හල" : "Restaurant",
     })),
     ...banks.map((b) => ({
-      href: `/bank/${b.slug}`,
+      href: `/bank-offers?bank=${b.slug}`,
       name: b.short_name,
       sub: lang === "si" ? b.name_si : b.name_en,
       color: b.brand_color,

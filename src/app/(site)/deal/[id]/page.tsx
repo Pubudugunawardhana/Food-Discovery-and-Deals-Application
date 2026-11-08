@@ -99,7 +99,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
                 <ul className="space-y-2">
                   {offer.banks.map((b) => (
                     <li key={b.slug} className="flex items-center gap-3">
-                      <Link href={`/bank/${b.slug}`} className="rounded-lg px-2.5 py-1 text-xs font-black text-white" style={{ background: b.brand_color }}>
+                      <Link href={`/bank-offers?bank=${b.slug}`} className="rounded-lg px-2.5 py-1 text-xs font-black text-white" style={{ background: b.brand_color }}>
                         {b.short_name}
                       </Link>
                       <span className="text-sm font-semibold text-cocoa">

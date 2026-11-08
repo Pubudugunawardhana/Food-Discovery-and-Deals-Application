@@ -36,7 +36,7 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
             ))}
             {BANKS.map((b) => (
               <li key={b.slug}>
-                <Link href={`/bank/${b.slug}`} className="hover:text-white">
+                <Link href={`/bank-offers?bank=${b.slug}`} className="hover:text-white">
                   {b.name_en} card offers
                 </Link>
               </li>

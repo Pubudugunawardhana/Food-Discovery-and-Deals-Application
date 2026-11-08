@@ -68,7 +68,7 @@ The admin dashboard is at **`/admin`**. It shows the health of each source, plus
 ## Website
 
 - **`/`**: hero with live-deal count and "updated X min ago", rotating hot deals, brand and bank tiles, search, quick filters (1+1, % off, buckets, card offers, brand, bank), sort, and price filter.
-- **`/brand/kfc` · `/brand/pizza-hut` · `/brand/dominos`** and **`/bank/hnb` · `/bank/commercial`**
+- **`/brand/kfc` · `/brand/pizza-hut` · `/brand/dominos`** and **`/bank-offers`** (one page for all bank card offers, with HNB / ComBank filter tabs; old `/bank/{slug}` links redirect there)
 - **`/deal/[id]`**: big image, price, promo code with copy, which cards it works with, expiry, T&Cs, **"Get this deal on KFC.lk"**, WhatsApp share (with a preview image).
 - **`/saved`**: deals saved with the heart button (stored in the browser).
 - The EN / සිං language toggle is in the header.
