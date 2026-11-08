@@ -44,8 +44,8 @@ export const MONTHS_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "A
 export const UI = {
   heroTitle: { en: "Every food deal in Sri Lanka. One place.", si: "ශ්‍රී ලංකාවේ හැම ආහාර දීමනාවක්ම එකම තැනක." },
   heroSub: {
-    en: "We watch KFC, Pizza Hut, Domino's and bank card offers for you — new deals appear here automatically.",
-    si: "KFC, Pizza Hut, Domino's සහ බැංකු කාඩ්පත් දීමනා අපි ඔබ වෙනුවෙන් බලාගන්නවා — අලුත් දීමනා ස්වයංක්‍රීයව මෙතනට එනවා.",
+    en: "We watch restaurant and bank card food offers for you — new deals appear here automatically.",
+    si: "අවන්හල් සහ බැංකු කාඩ්පත් ආහාර දීමනා අපි ඔබ වෙනුවෙන් බලාගන්නවා — අලුත් දීමනා ස්වයංක්‍රීයව මෙතනට එනවා.",
   },
   searchPlaceholder: { en: "Search deals: bucket, 1+1, HNB, pizza…", si: "සොයන්න: බකට්, 1+1, HNB, පීසා…" },
   liveDeals: { en: "live deals", si: "සජීවී දීමනා" },
