@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  ArrowDownWideNarrow,
   ArrowRight,
   CreditCard,
   Search,
@@ -32,6 +31,7 @@ import { DEAL_TYPE_LABELS, PRICE_BUCKETS, UI, one } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
 import { Sheet } from "./Sheet";
+import { SortMenu } from "./SortMenu";
 import { DealGrid } from "./DealCard";
 
 const toggle = <T,>(list: T[], v: T) =>
@@ -181,19 +181,17 @@ export function DealExplorer({
               )}
             </label>
           )}
-          <label className="relative ml-auto hidden shrink-0 items-center sm:flex">
-            <span className="sr-only">Sort</span>
-            <ArrowDownWideNarrow className="pointer-events-none absolute left-3 h-4 w-4 text-cocoa-500" />
-            <select
+          <div className="ml-auto hidden shrink-0 sm:block">
+            <SortMenu<SortKey>
               value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              className="h-10 appearance-none rounded-full bg-surface pl-9 pr-4 text-sm font-semibold text-cocoa shadow-sm outline-none ring-1 ring-cocoa/10 focus:ring-2 focus:ring-deal-orange"
-            >
-              <option value="newest">{one(UI.sortNewest, lang)}</option>
-              <option value="discount">{one(UI.sortDiscount, lang)}</option>
-              <option value="price">{one(UI.sortPrice, lang)}</option>
-            </select>
-          </label>
+              onChange={setSort}
+              options={[
+                { value: "newest", label: one(UI.sortNewest, lang) },
+                { value: "discount", label: one(UI.sortDiscount, lang) },
+                { value: "price", label: one(UI.sortPrice, lang) },
+              ]}
+            />
+          </div>
           <button
             onClick={() => setSheet(true)}
             className={cn(
