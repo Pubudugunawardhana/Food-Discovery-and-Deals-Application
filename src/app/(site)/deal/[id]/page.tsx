@@ -54,7 +54,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr]">
-        <div className="relative overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-cocoa/5">
+        <div className="relative self-start overflow-hidden rounded-3xl bg-surface shadow-card ring-1 ring-cocoa/5">
           <DealVisual offer={offer} className="aspect-[4/3]" priority />
           <span className="absolute left-4 top-4 rounded-2xl bg-deal-red px-4 py-2 font-display text-3xl leading-none text-white shadow-badge">{headline(offer)}</span>
         </div>
@@ -67,12 +67,12 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
               </Link>
             ) : (
               who && (
-                <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-cocoa ring-1 ring-cocoa/10">
+                <span className="flex items-center gap-1 rounded-full bg-surface px-3 py-1 text-cocoa ring-1 ring-cocoa/10">
                   <Store className="h-3.5 w-3.5" /> {who}
                 </span>
               )
             )}
-            <span className="rounded-full bg-deal-amber px-3 py-1 text-cocoa">{DEAL_TYPE_LABELS[offer.deal_type].en}</span>
+            <span className="rounded-full bg-deal-amber px-3 py-1 text-night">{DEAL_TYPE_LABELS[offer.deal_type].en}</span>
           </div>
 
           <h1 className="mt-4 font-display text-[clamp(1.8rem,4vw,2.6rem)] leading-[1.05] tracking-tight text-cocoa">{offer.title_en}</h1>
@@ -92,7 +92,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
             {offer.promo_code && <CopyCode code={offer.promo_code} />}
 
             {offer.banks.length > 0 && (
-              <div className="rounded-2xl bg-white p-4 ring-1 ring-cocoa/10">
+              <div className="rounded-2xl bg-surface p-4 ring-1 ring-cocoa/10">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-cocoa-500">
                   <CreditCard className="h-4 w-4" /> Pay with
                 </div>
@@ -113,7 +113,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
             )}
 
             {expiry && (
-              <div className={cn("flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold", expiry.urgent ? "bg-deal-red/10 text-deal-red" : "bg-white text-cocoa ring-1 ring-cocoa/10")}>
+              <div className={cn("flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold", expiry.urgent ? "bg-deal-red/10 text-deal-red" : "bg-surface text-cocoa ring-1 ring-cocoa/10")}>
                 <CalendarClock className="h-4 w-4" />
                 {expiry.text} · until{" "}
                 {new Date(offer.expires_at!).toLocaleDateString("en-LK", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Colombo" })}
@@ -135,7 +135,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           </div>
 
           {offer.terms && (
-            <details className="mt-6 rounded-2xl bg-white p-4 text-sm text-cocoa-700 ring-1 ring-cocoa/10">
+            <details className="mt-6 rounded-2xl bg-surface p-4 text-sm text-cocoa-700 ring-1 ring-cocoa/10">
               <summary className="cursor-pointer font-bold text-cocoa">Terms &amp; conditions</summary>
               <p className="mt-2 whitespace-pre-line">{offer.terms}</p>
             </details>

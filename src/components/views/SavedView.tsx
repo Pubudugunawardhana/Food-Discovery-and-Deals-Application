@@ -30,7 +30,7 @@ export function SavedView({ offers }: { offers: Offer[] }) {
         {!hydrated ? null : list.length ? (
           <DealGrid offers={list} />
         ) : (
-          <div className="flex flex-col items-center gap-4 rounded-3xl bg-white py-20 text-center shadow-card">
+          <div className="flex flex-col items-center gap-4 rounded-3xl bg-surface py-20 text-center shadow-card">
             <Heart className="h-12 w-12 text-cocoa-300" />
             <p className="max-w-xs font-semibold text-cocoa-500">{one(UI.noSaved, lang)}</p>
             <Link href="/" className="rounded-full bg-deal-red px-5 py-2.5 text-sm font-extrabold text-white shadow-badge">

@@ -21,8 +21,8 @@ export function SaveButton({ offerId, className, label = false }: { offerId: str
       aria-label={on ? "Remove from saved" : "Save deal"}
       className={cn(
         "flex items-center justify-center gap-1.5 rounded-full transition",
-        label ? "h-11 px-4 text-sm font-bold ring-1" : "h-9 w-9 bg-white/95 shadow-md backdrop-blur hover:scale-105",
-        label && (on ? "bg-deal-red/10 text-deal-red ring-deal-red/30" : "bg-white text-cocoa ring-cocoa/15 hover:ring-cocoa/30"),
+        label ? "h-11 px-4 text-sm font-bold ring-1" : "h-9 w-9 bg-surface/95 shadow-md backdrop-blur hover:scale-105",
+        label && (on ? "bg-deal-red/10 text-deal-red ring-deal-red/30" : "bg-surface text-cocoa ring-cocoa/15 hover:ring-cocoa/30"),
         className,
       )}
     >

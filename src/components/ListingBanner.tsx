@@ -48,7 +48,7 @@ export function ListingBanner({
           <p className="mt-2 font-sinhala text-lg opacity-90">{subtitle}</p>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-cocoa shadow-lg">
+          <span className="rounded-full bg-surface px-4 py-2 text-sm font-extrabold text-cocoa shadow-lg">
             {count} live {count === 1 ? "deal" : "deals"}
           </span>
           {officialUrl && (

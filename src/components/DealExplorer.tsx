@@ -156,7 +156,7 @@ export function DealExplorer({
                   onChange({ ...filters, query: e.target.value })
                 }
                 placeholder={one(UI.searchPlaceholder, lang)}
-                className="h-10 w-full rounded-full bg-white pl-9 pr-9 text-sm text-cocoa shadow-sm outline-none ring-1 ring-cocoa/10 placeholder:text-cocoa-300 focus:ring-2 focus:ring-deal-orange [&::-webkit-search-cancel-button]:hidden"
+                className="h-10 w-full rounded-full bg-surface pl-9 pr-9 text-sm text-cocoa shadow-sm outline-none ring-1 ring-cocoa/10 placeholder:text-cocoa-300 focus:ring-2 focus:ring-deal-orange [&::-webkit-search-cancel-button]:hidden"
               />
               {filters.query && (
                 <button
@@ -175,7 +175,7 @@ export function DealExplorer({
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="h-10 appearance-none rounded-full bg-white pl-9 pr-4 text-sm font-semibold text-cocoa shadow-sm outline-none ring-1 ring-cocoa/10 focus:ring-2 focus:ring-deal-orange"
+              className="h-10 appearance-none rounded-full bg-surface pl-9 pr-4 text-sm font-semibold text-cocoa shadow-sm outline-none ring-1 ring-cocoa/10 focus:ring-2 focus:ring-deal-orange"
             >
               <option value="newest">{one(UI.sortNewest, lang)}</option>
               <option value="discount">{one(UI.sortDiscount, lang)}</option>
@@ -187,8 +187,8 @@ export function DealExplorer({
             className={cn(
               "relative grid h-10 w-10 shrink-0 place-items-center rounded-full shadow-sm ring-1 transition active:scale-95",
               advancedCount
-                ? "bg-cocoa text-white ring-cocoa"
-                : "bg-white text-cocoa ring-cocoa/10 hover:ring-cocoa/30",
+                ? "bg-cocoa text-cream ring-cocoa"
+                : "bg-surface text-cocoa ring-cocoa/10 hover:ring-cocoa/30",
             )}
             aria-label={one(UI.filters, lang)}
           >
@@ -224,7 +224,7 @@ export function DealExplorer({
             <p className="font-semibold">{one(UI.noResults, lang)}</p>
             <button
               onClick={() => onChange(EMPTY_FILTERS)}
-              className="rounded-full bg-cocoa px-5 py-2 text-sm font-bold text-white"
+              className="rounded-full bg-cocoa px-5 py-2 text-sm font-bold text-cream"
             >
               {one(UI.clearAll, lang)}
             </button>
@@ -394,7 +394,7 @@ const quickChipClass = (on: boolean) =>
     "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-95",
     on
       ? "bg-deal-red text-white shadow-badge"
-      : "bg-white text-cocoa-700 ring-1 ring-cocoa/10 hover:ring-cocoa/30",
+      : "bg-surface text-cocoa-700 ring-1 ring-cocoa/10 hover:ring-cocoa/30",
   );
 
 function QuickChip({
@@ -439,7 +439,7 @@ function Section({
           {icon}
         </span>
         {title}
-        <span className="ml-1 rounded-full bg-white px-2.5 py-0.5 font-sans text-sm font-bold text-cocoa-500 ring-1 ring-cocoa/10">
+        <span className="ml-1 rounded-full bg-surface px-2.5 py-0.5 font-sans text-sm font-bold text-cocoa-500 ring-1 ring-cocoa/10">
           {count}
         </span>
       </h2>

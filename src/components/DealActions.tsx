@@ -67,7 +67,7 @@ export function DealActions({ offer }: { offer: Offer }) {
       >
         <MessageCircle className="h-4 w-4" /> WhatsApp
       </a>
-      <button onClick={copy} className="flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-cocoa ring-1 ring-cocoa/15 hover:ring-cocoa/30">
+      <button onClick={copy} className="flex h-11 items-center gap-1.5 rounded-full bg-surface px-4 text-sm font-bold text-cocoa ring-1 ring-cocoa/15 hover:ring-cocoa/30">
         {copied ? <Check className="h-4 w-4 text-deal-green" /> : <Link2 className="h-4 w-4" />} {copied ? "Copied!" : "Copy link"}
       </button>
       <button
@@ -76,7 +76,7 @@ export function DealActions({ offer }: { offer: Offer }) {
           if (navigator.share) await navigator.share({ title: offer.title_en, text, url }).catch(() => {});
           else await copy();
         }}
-        className="grid h-11 w-11 place-items-center rounded-full bg-white text-cocoa ring-1 ring-cocoa/15 hover:ring-cocoa/30"
+        className="grid h-11 w-11 place-items-center rounded-full bg-surface text-cocoa ring-1 ring-cocoa/15 hover:ring-cocoa/30"
         aria-label="More share options"
       >
         <Share2 className="h-4 w-4" />

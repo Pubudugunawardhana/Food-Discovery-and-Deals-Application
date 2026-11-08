@@ -9,6 +9,7 @@ import { BRANDS } from "@/lib/catalog";
 import { cn } from "@/lib/format";
 import { Mascot } from "./Mascot";
 import { LangToggle } from "./LangToggle";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
   const { saved, hydrated, lang } = useApp();
@@ -19,8 +20,8 @@ export function SiteHeader() {
   }));
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-cocoa/5 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-full max-w-7xl items-center gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 h-16 border-b border-cocoa/5 bg-surface/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-full max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2"
@@ -47,7 +48,7 @@ export function SiteHeader() {
               className={cn(
                 "rounded-full px-3 py-1.5 text-sm font-semibold transition",
                 path === l.href
-                  ? "bg-cocoa text-white"
+                  ? "bg-cocoa text-cream"
                   : "text-cocoa-700 hover:bg-cream-200",
               )}
             >
@@ -59,7 +60,7 @@ export function SiteHeader() {
             className={cn(
               "rounded-full px-3 py-1.5 text-sm font-semibold transition",
               path === "/bank-offers"
-                ? "bg-cocoa text-white"
+                ? "bg-cocoa text-cream"
                 : "text-cocoa-700 hover:bg-cream-200",
             )}
           >
@@ -67,8 +68,9 @@ export function SiteHeader() {
           </Link>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <LangToggle />
+          <ThemeToggle />
           <Link
             href="/saved"
             className={cn(
@@ -85,7 +87,7 @@ export function SiteHeader() {
               {lang === "si" ? "සුරැකි" : "Saved"}
             </span>
             {hydrated && saved.size > 0 && (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-deal-red px-1 text-[10px] font-black text-white ring-2 ring-white">
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-deal-red px-1 text-[10px] font-black text-white ring-2 ring-surface">
                 {saved.size}
               </span>
             )}

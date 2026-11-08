@@ -45,14 +45,14 @@ export function Sheet({
         <div className="fixed inset-0 flex items-end justify-center" style={{ zIndex }} role="dialog" aria-modal="true">
           <motion.button
             aria-label="Close"
-            className="absolute inset-0 bg-cocoa/40 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-night/50 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.div
-            className="relative flex max-h-[85dvh] w-full max-w-[560px] flex-col rounded-t-3xl bg-white text-cocoa shadow-2xl sm:mb-6 sm:rounded-3xl"
+            className="relative flex max-h-[85dvh] w-full max-w-[560px] flex-col rounded-t-3xl bg-surface text-cocoa shadow-2xl sm:mb-6 sm:rounded-3xl"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}

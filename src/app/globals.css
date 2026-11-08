@@ -2,14 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme tokens as RGB channels so Tailwind opacity modifiers (bg-cocoa/10) work. */
 :root {
   color-scheme: light;
+  --cream-100: 255 248 240;
+  --cream-200: 255 239 220;
+  --cream-300: 255 226 194;
+  --cocoa: 36 20 10;
+  --cocoa-700: 61 38 21;
+  --cocoa-500: 122 91 68;
+  --cocoa-300: 181 154 133;
+  --surface: 255 255 255;
+}
+
+/* Dark theme: chosen in the header toggle, or the device setting when nothing is chosen. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cream-100: 20 14 10;
+  --cream-200: 39 28 20;
+  --cream-300: 54 39 28;
+  --cocoa: 248 236 222;
+  --cocoa-700: 226 209 191;
+  --cocoa-500: 176 152 132;
+  --cocoa-300: 122 102 86;
+  --surface: 31 22 16;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --cream-100: 20 14 10;
+    --cream-200: 39 28 20;
+    --cream-300: 54 39 28;
+    --cocoa: 248 236 222;
+    --cocoa-700: 226 209 191;
+    --cocoa-500: 176 152 132;
+    --cocoa-300: 122 102 86;
+    --surface: 31 22 16;
+  }
 }
 
 html,
 body {
-  background: #fff8f0;
-  color: #24140a;
+  background: rgb(var(--cream-100));
+  color: rgb(var(--cocoa));
   -webkit-tap-highlight-color: transparent;
 }
 

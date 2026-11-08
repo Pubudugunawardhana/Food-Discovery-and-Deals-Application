@@ -26,7 +26,7 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.35, delay: Math.min(index % 8, 7) * 0.04 }}
-      className="group relative flex flex-row overflow-hidden rounded-2xl min-[560px]:flex-col bg-white shadow-card ring-1 ring-cocoa/5 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+      className="group relative flex flex-row overflow-hidden rounded-2xl min-[560px]:flex-col bg-surface shadow-card ring-1 ring-cocoa/5 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
     >
       <Link href={`/deal/${offer.id}`} className="absolute inset-0 z-10" aria-label={offer.title_en} />
 
@@ -35,7 +35,7 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
         <div className="absolute left-2.5 top-2.5 z-20 flex flex-col items-start gap-1.5">
           <span className="rounded-lg bg-deal-red px-2 py-1 font-display text-sm leading-none text-white shadow-badge">{headline(offer)}</span>
           {fresh && (
-            <span className="flex items-center gap-1 rounded-md bg-deal-amber px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-cocoa">
+            <span className="flex items-center gap-1 rounded-md bg-deal-amber px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-night">
               <Sparkles className="h-3 w-3" /> {one(UI.new, lang)}
             </span>
           )}
@@ -83,7 +83,7 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
             href={offer.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative z-20 flex shrink-0 items-center gap-1 rounded-full bg-cocoa px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-deal-red"
+            className="relative z-20 flex shrink-0 items-center gap-1 rounded-full bg-cocoa px-3 py-1.5 text-[11px] font-bold text-cream transition hover:bg-deal-red hover:text-white"
           >
             {sourceSite(offer.source)} <ExternalLink className="h-3 w-3" />
           </a>

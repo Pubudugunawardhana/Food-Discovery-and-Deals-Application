@@ -87,7 +87,7 @@ export function Hero({
               e.preventDefault();
               document.getElementById("deals")?.scrollIntoView({ behavior: "smooth" });
             }}
-            className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 shadow-2xl"
+            className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-surface p-1.5 shadow-2xl"
           >
             <Search className="ml-3 h-5 w-5 shrink-0 text-cocoa-300" />
             <input
@@ -97,7 +97,7 @@ export function Hero({
               placeholder={one(UI.searchPlaceholder, lang)}
               className="h-11 min-w-0 flex-1 bg-transparent text-base text-cocoa outline-none placeholder:text-cocoa-300 [&::-webkit-search-cancel-button]:hidden"
             />
-            <button className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-cocoa px-5 text-sm font-extrabold text-white transition hover:bg-black">
+            <button className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-night px-5 text-sm font-extrabold text-white transition hover:bg-black">
               {lang === "si" ? "සොයන්න" : "Find deals"} <ArrowRight className="h-4 w-4" />
             </button>
           </form>
@@ -121,10 +121,10 @@ export function Hero({
         {deal && (
           <div className="relative mx-auto w-full max-w-md lg:max-w-none" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
             <Mascot className="absolute -left-10 -top-16 z-20 hidden w-28 -rotate-12 drop-shadow-xl sm:block" />
-            <div className="absolute -top-3 right-3 z-20 flex items-center gap-1.5 rounded-full bg-cocoa sm:-right-3 px-3 py-1.5 text-xs font-black uppercase tracking-wide shadow-xl">
+            <div className="absolute -top-3 right-3 z-20 flex items-center gap-1.5 rounded-full bg-night text-white sm:-right-3 px-3 py-1.5 text-xs font-black uppercase tracking-wide shadow-xl">
               <Radio className="h-3.5 w-3.5 text-deal-amber" /> {lang === "si" ? "උණුසුම්ම දීමනා" : "Hot right now"}
             </div>
-            <div className="relative overflow-hidden rounded-[28px] bg-white text-cocoa shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)] ring-4 ring-white/30">
+            <div className="relative overflow-hidden rounded-[28px] bg-surface text-cocoa shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)] ring-4 ring-white/30">
               <AnimatePresence mode="wait">
                 <motion.div key={deal.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.35 }}>
                   <Link href={`/deal/${deal.id}`} className="block">

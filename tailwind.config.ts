@@ -8,8 +8,13 @@ const config: Config = {
         // Admin (dark) surfaces
         ink: { DEFAULT: "#0B0B0F", 900: "#0B0B0F", 800: "#121218", 700: "#1A1A22", 600: "#24242E", 500: "#34343F" },
         // Public site
-        cream: { DEFAULT: "#FFF8F0", 100: "#FFF8F0", 200: "#FFEFDC", 300: "#FFE2C2" },
-        cocoa: { DEFAULT: "#24140A", 700: "#3D2615", 500: "#7A5B44", 300: "#B59A85" },
+        // Theme-aware (light / dark) — values live in globals.css as RGB channels.
+        cream: { DEFAULT: "rgb(var(--cream-100) / <alpha-value>)", 100: "rgb(var(--cream-100) / <alpha-value>)", 200: "rgb(var(--cream-200) / <alpha-value>)", 300: "rgb(var(--cream-300) / <alpha-value>)" },
+        cocoa: { DEFAULT: "rgb(var(--cocoa) / <alpha-value>)", 700: "rgb(var(--cocoa-700) / <alpha-value>)", 500: "rgb(var(--cocoa-500) / <alpha-value>)", 300: "rgb(var(--cocoa-300) / <alpha-value>)" },
+        /** Cards, inputs, sheets: white in light mode, warm dark brown in dark mode. */
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        /** Always-dark brown (footer, buttons on the red hero) in both themes. */
+        night: "#24140A",
         deal: { red: "#E3262F", orange: "#FF7A1A", amber: "#FFB21A", cream: "#FFF4E6", green: "#0F9D58" },
         giraffe: { DEFAULT: "#F5A623", dark: "#8A4B12", spot: "#B5651D" },
       },
