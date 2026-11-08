@@ -1,0 +1,75 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Loader2, Lock, Mail } from "lucide-react";
+import { getBrowserSupabase } from "@/lib/supabase/client";
+import { Mascot } from "@/components/Mascot";
+import { BRAND } from "@/lib/brand";
+
+function LoginForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(params.get("reason") === "forbidden" ? "Your account does not have editor access." : null);
+  const supabase = getBrowserSupabase();
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return router.push("/admin");
+    setBusy(true);
+    setError(null);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) return setError(error.message);
+    router.replace(params.get("next") || "/admin");
+    router.refresh();
+  };
+
+  return (
+    <main className="grid min-h-[100dvh] place-items-center bg-ink-900 px-4">
+      <form onSubmit={submit} className="w-full max-w-sm rounded-3xl bg-ink-800 p-6 ring-1 ring-white/10">
+        <Mascot className="mx-auto mb-2 w-20" />
+        <h1 className="text-center text-xl font-black">{BRAND.name} CMS</h1>
+        <p className="mb-6 text-center text-sm text-white/60">Editors &amp; admins only</p>
+
+        {!supabase && (
+          <p className="mb-4 rounded-xl bg-deal-amber/15 p-3 text-xs text-deal-amber">
+            Demo mode — Supabase isn&apos;t configured, so sign-in is skipped. Press continue.
+          </p>
+        )}
+
+        <label className="mb-3 block">
+          <span className="mb-1 block text-xs font-bold text-white/60">Email</span>
+          <span className="relative block">
+            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <input type="email" required={!!supabase} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email"
+              className="h-11 w-full rounded-xl bg-white/10 pl-9 pr-3 text-sm outline-none ring-deal-orange/60 focus:ring-2" />
+          </span>
+        </label>
+        <label className="mb-4 block">
+          <span className="mb-1 block text-xs font-bold text-white/60">Password</span>
+          <span className="relative block">
+            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <input type="password" required={!!supabase} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password"
+              className="h-11 w-full rounded-xl bg-white/10 pl-9 pr-3 text-sm outline-none ring-deal-orange/60 focus:ring-2" />
+          </span>
+        </label>
+        {error && <p className="mb-3 text-sm text-deal-red">{error}</p>}
+        <button disabled={busy} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-deal-red font-extrabold shadow-badge disabled:opacity-60">
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />} {supabase ? "Sign in" : "Continue"}
+        </button>
+      </form>
+    </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
