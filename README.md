@@ -60,6 +60,7 @@ npm run scrape                   # live sites → Supabase
 ### Option B: Supabase (admin dashboard, instant updates)
 1. In the Supabase SQL editor, run `supabase/schema.sql` and then `supabase/migrations/002_scraped_offers.sql`.
    Then run `supabase/migrations/003_more_banks.sql` (adds BOC, People's, Seylan, NTB and NDB).
+   Then run `supabase/migrations/004_my_cards.sql` ("My cards" on user profiles).
 2. Copy `.env.example` to `.env.local` and set the `NEXT_PUBLIC_SUPABASE_*` values and `REVALIDATE_SECRET`. Set the same values in Vercel.
 3. In GitHub, go to **Settings → Secrets and variables → Actions**:
    - Add the secrets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `REVALIDATE_SECRET`.
@@ -78,6 +79,7 @@ The admin dashboard is at **`/admin`**. It shows the health of each source, plus
 - **`/`**: hero with live-deal count and "updated X min ago", rotating hot deals, brand and bank tiles, search, quick filters (1+1, % off, buckets, card offers, brand, bank), sort, and price filter.
 - **`/brand/kfc` · `/brand/pizza-hut` · `/brand/dominos`** and **`/bank-offers`** (all bank card offers: bank tiles plus an All / Credit / Debit card switch, e.g. `/bank-offers?bank=hnb&card=debit`; old `/bank/{slug}` links redirect there)
 - **`/deal/[id]`**: big image, price, promo code with copy, which cards it works with, expiry, T&Cs, **"Get this deal on KFC.lk"**, WhatsApp share (with a preview image).
+- **`/profile`**: **My cards** (tick e.g. HNB Debit + NTB Credit; matching offers get a ✓ Your card badge and a *My cards* filter chip), saved deals, language and theme. Works without an account (stored in the browser); with Supabase, visitors can sign up at **`/login`** (email + password) and their cards follow them to any device.
 - **`/saved`**: deals saved with the heart button (stored in the browser).
 - The EN / සිං language toggle is in the header.
 

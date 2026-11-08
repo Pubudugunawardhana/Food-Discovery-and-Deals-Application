@@ -24,6 +24,7 @@ import { EMPTY_FILTERS } from "@/lib/types";
 import {
   isFiltering,
   offerMatches,
+  usableWith,
   sortOffers,
   type SortKey,
 } from "@/lib/filters";
@@ -63,17 +64,17 @@ export function DealExplorer({
   /** Bank offers page: quick chips are Credit / Debit and one per bank. */
   bankChips?: boolean;
 }) {
-  const { lang } = useApp();
+  const { lang, myCards } = useApp();
   const [sort, setSort] = useState<SortKey>("newest");
   const [sheet, setSheet] = useState(false);
 
   const results = useMemo(
     () =>
       sortOffers(
-        offers.filter((o) => offerMatches(o, filters)),
+        offers.filter((o) => offerMatches(o, filters, myCards)),
         sort,
       ),
-    [offers, filters, sort],
+    [offers, filters, sort, myCards],
   );
   const active = isFiltering(filters);
   const advancedCount = (filters.price !== "all" ? 1 : 0) + (filters.card !== "all" ? 1 : 0);
@@ -91,6 +92,17 @@ export function DealExplorer({
       on: !active,
       tap: () => onChange({ ...EMPTY_FILTERS, query: filters.query }),
     },
+    // Offers the visitor can use with the cards saved on their profile.
+    ...(myCards.length && offers.some((o) => o.banks.length)
+      ? [
+          {
+            key: "mine",
+            label: `✅ ${lang === "si" ? "මගේ කාඩ්පත්" : "My cards"} (${offers.filter((o) => usableWith(o, myCards)).length})`,
+            on: filters.mine,
+            tap: () => onChange({ ...filters, mine: !filters.mine }),
+          },
+        ]
+      : []),
     ...(bankChips
       ? [
           ...(
@@ -201,9 +213,14 @@ export function DealExplorer({
           role="toolbar"
           aria-label="Quick filters"
         >
-          {chips.slice(0, bankChips ? chips.length : 4).map((c) => (
+          {chips.slice(0, bankChips ? chips.length : 4 + (chips[1]?.key === "mine" ? 1 : 0)).map((c) => (
             <QuickChip {...c} key={c.key} />
           ))}
+          {bankChips && !myCards.length && (
+            <Link href="/profile#cards" className={cn(quickChipClass(false), "border border-dashed border-deal-red/50 text-deal-red ring-0")}>
+              + {lang === "si" ? "මගේ කාඩ්පත් එක් කරන්න" : "Add my cards"}
+            </Link>
+          )}
           {banks.length > 0 && !bankChips && (
             <Link href="/bank-offers" className={quickChipClass(false)}>
               <CreditCard className="h-3.5 w-3.5" />
@@ -211,7 +228,7 @@ export function DealExplorer({
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}
-          {!bankChips && chips.slice(4).map((c) => (
+          {!bankChips && chips.slice(4 + (chips[1]?.key === "mine" ? 1 : 0)).map((c) => (
             <QuickChip {...c} key={c.key} />
           ))}
         </div>

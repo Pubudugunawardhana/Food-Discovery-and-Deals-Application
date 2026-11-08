@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart } from "lucide-react";
+import { Heart, UserRound } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { BRAND } from "@/lib/brand";
 import { BRANDS } from "@/lib/catalog";
@@ -12,7 +12,7 @@ import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
-  const { saved, hydrated, lang } = useApp();
+  const { saved, hydrated, lang, user } = useApp();
   const path = usePathname();
   const links = BRANDS.map((b) => ({
     href: `/brand/${b.slug}`,
@@ -70,7 +70,22 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <LangToggle />
-          <ThemeToggle />
+          <ThemeToggle className="hidden sm:grid" />
+          <Link
+            href="/profile"
+            aria-label={user ? `Profile: ${user.name}` : "My profile"}
+            title={user ? user.name : lang === "si" ? "මගේ profile" : "My profile"}
+            className={cn(
+              "grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-black transition",
+              path === "/profile" || path === "/login"
+                ? "bg-cocoa text-cream"
+                : user
+                  ? "bg-gradient-to-br from-deal-amber to-deal-red text-white"
+                  : "bg-cream-200 text-cocoa hover:bg-cream-300",
+            )}
+          >
+            {user ? user.name.slice(0, 1).toUpperCase() : <UserRound className="h-4 w-4" />}
+          </Link>
           <Link
             href="/saved"
             className={cn(

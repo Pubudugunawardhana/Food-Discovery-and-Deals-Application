@@ -1,4 +1,4 @@
-import type { CardFilter, FeedFilters, Offer } from "./types";
+import type { CardFilter, FeedFilters, MyCard, Offer } from "./types";
 import { DEAL_TYPE_LABELS, PRICE_BUCKETS } from "./i18n";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKC");
@@ -50,7 +50,14 @@ export function cardMatches(o: Pick<Offer, "banks">, card: CardFilter, bank?: st
   return banks.some((b) => b.card_type === card || b.card_type === "credit_debit");
 }
 
-export function offerMatches(o: Offer, f: FeedFilters): boolean {
+/** Can the visitor use this offer with one of their own cards? */
+export function usableWith(o: Pick<Offer, "banks">, cards: MyCard[]): boolean {
+  if (!cards.length) return false;
+  return o.banks.some((b) => cards.some((c) => c.bank === b.slug && (b.card_type === c.card || b.card_type === "credit_debit")));
+}
+
+export function offerMatches(o: Offer, f: FeedFilters, cards: MyCard[] = []): boolean {
+  if (f.mine && !usableWith(o, cards)) return false;
   if (f.card !== "all" && !cardMatches(o, f.card)) return false;
   if (f.brands.length && !(o.brand && f.brands.includes(o.brand.slug))) return false;
   if (f.dealTypes.length && !f.dealTypes.includes(o.deal_type)) return false;
@@ -68,7 +75,7 @@ export function offerMatches(o: Offer, f: FeedFilters): boolean {
 }
 
 export function isFiltering(f: FeedFilters) {
-  return Boolean(f.query.trim() || f.brands.length || f.dealTypes.length || f.banks.length || f.price !== "all" || f.card !== "all");
+  return Boolean(f.query.trim() || f.brands.length || f.dealTypes.length || f.banks.length || f.price !== "all" || f.card !== "all" || f.mine);
 }
 
 export type SortKey = "newest" | "discount" | "price";

@@ -21,6 +21,7 @@ export function BankOffersView({ offers, banks }: { offers: Offer[]; banks: Bank
       ...EMPTY_FILTERS,
       banks: banks.some((b) => b.slug === bank) ? [bank!] : [],
       card: card === "credit" || card === "debit" ? (card as CardFilter) : "all",
+      mine: params.get("mine") === "1",
     };
   });
 
@@ -29,6 +30,7 @@ export function BankOffersView({ offers, banks }: { offers: Offer[]; banks: Bank
     const q = new URLSearchParams();
     if (f.banks.length === 1) q.set("bank", f.banks[0]);
     if (f.card !== "all") q.set("card", f.card);
+    if (f.mine) q.set("mine", "1");
     window.history.replaceState(null, "", q.size ? `${pathname}?${q}` : pathname);
   };
 

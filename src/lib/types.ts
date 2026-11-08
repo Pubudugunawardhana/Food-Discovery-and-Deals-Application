@@ -108,9 +108,17 @@ export interface FeedFilters {
   banks: string[]; // bank slugs
   price: PriceBucket;
   card: CardFilter;
+  /** Only offers that work with the visitor's saved cards. */
+  mine: boolean;
+}
+
+/** One of the visitor's own cards, e.g. { bank: "hnb", card: "debit" }. */
+export interface MyCard {
+  bank: string;
+  card: "credit" | "debit";
 }
 
 /** Which kind of bank card the visitor has. "credit_debit" offers match both. */
 export type CardFilter = "all" | "credit" | "debit";
 
-export const EMPTY_FILTERS: FeedFilters = { query: "", brands: [], dealTypes: [], banks: [], price: "all", card: "all" };
+export const EMPTY_FILTERS: FeedFilters = { query: "", brands: [], dealTypes: [], banks: [], price: "all", card: "all", mine: false };

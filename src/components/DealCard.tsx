@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Clock, CreditCard, ExternalLink, Sparkles } from "lucide-react";
+import { Check, Clock, CreditCard, ExternalLink, Sparkles } from "lucide-react";
 import type { Offer } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { sourceSite } from "@/lib/catalog";
 import { CARD_TYPE_LABELS, DEAL_TYPE_LABELS, UI, one } from "@/lib/i18n";
 import { cn, expiryLabel, formatLKR, isNew } from "@/lib/format";
+import { usableWith } from "@/lib/filters";
 import { DealVisual } from "./DealVisual";
 import { headline } from "@/lib/offerText";
 import { SaveButton } from "./SaveButton";
 
 export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number }) {
-  const { lang } = useApp();
+  const { lang, myCards } = useApp();
+  const mine = usableWith(offer, myCards);
   const expiry = expiryLabel(offer.expires_at);
   const fresh = isNew(offer.first_seen_at);
   const who = offer.brand?.name_en ?? offer.merchant_name ?? offer.banks[0]?.short_name ?? "";
@@ -26,7 +28,10 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.35, delay: Math.min(index % 8, 7) * 0.04 }}
-      className="group relative flex flex-row overflow-hidden rounded-2xl min-[560px]:flex-col bg-surface shadow-card ring-1 ring-cocoa/5 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+      className={cn(
+        "group relative flex flex-row overflow-hidden rounded-2xl bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift min-[560px]:flex-col",
+        mine ? "ring-2 ring-deal-green/70" : "ring-1 ring-cocoa/5",
+      )}
     >
       <Link href={`/deal/${offer.id}`} className="absolute inset-0 z-10" aria-label={offer.title_en} />
 
@@ -63,6 +68,11 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
                 <span className="font-semibold opacity-85">· {one(CARD_TYPE_LABELS[b.card_type], lang)}</span>
               </span>
             ))}
+            {mine && (
+              <span className="flex items-center gap-1 rounded-full bg-deal-green px-2 py-0.5 text-[10px] font-bold text-white">
+                <Check className="h-3 w-3" strokeWidth={3} /> {lang === "si" ? "ඔබේ කාඩ්පත" : "Your card"}
+              </span>
+            )}
           </div>
         )}
 
