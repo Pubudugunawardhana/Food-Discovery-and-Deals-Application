@@ -8,7 +8,6 @@ import { cn } from "@/lib/format";
 const OPTIONS: { id: Lang; label: string }[] = [
   { id: "en", label: "EN" },
   { id: "si", label: "සිං" },
-  { id: "both", label: "EN+සිං" },
 ];
 
 export function LangToggle({ className }: { className?: string }) {

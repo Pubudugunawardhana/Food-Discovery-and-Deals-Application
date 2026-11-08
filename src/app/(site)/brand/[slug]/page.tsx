@@ -36,7 +36,6 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
       <ListingBanner
         kicker="Restaurant deals"
         title={`${brand.name_en} offers`}
-        subtitle={brand.name_si}
         color={brand.brand_color}
         emoji={EMOJI[slug] ?? "🍽️"}
         count={list.length}

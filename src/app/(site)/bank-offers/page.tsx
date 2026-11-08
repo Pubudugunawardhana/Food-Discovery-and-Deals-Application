@@ -26,7 +26,6 @@ export default async function BankOffersPage() {
       <ListingBanner
         kicker="Bank card offers"
         title="Bank offers"
-        subtitle="බැංකු කාඩ්පත් දීමනා"
         color="#E3262F"
         emoji=""
         count={list.length}
