@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, UserRound } from "lucide-react";
+import { Heart, LogIn, UserRound } from "lucide-react";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { useApp } from "@/lib/store";
 import { BRAND } from "@/lib/brand";
 import { BRANDS } from "@/lib/catalog";
@@ -12,7 +13,7 @@ import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
-  const { saved, hydrated, lang, user } = useApp();
+  const { saved, hydrated, lang, user, authReady } = useApp();
   const path = usePathname();
   const links = BRANDS.map((b) => ({
     href: `/brand/${b.slug}`,
@@ -71,21 +72,49 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <LangToggle />
           <ThemeToggle className="hidden sm:grid" />
-          <Link
-            href="/profile"
-            aria-label={user ? `Profile: ${user.name}` : "My profile"}
-            title={user ? user.name : lang === "si" ? "මගේ profile" : "My profile"}
-            className={cn(
-              "grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-black transition",
-              path === "/profile" || path === "/login"
-                ? "bg-cocoa text-cream"
-                : user
-                  ? "bg-gradient-to-br from-deal-amber to-deal-red text-white"
-                  : "bg-cream-200 text-cocoa hover:bg-cream-300",
-            )}
-          >
-            {user ? user.name.slice(0, 1).toUpperCase() : <UserRound className="h-4 w-4" />}
-          </Link>
+          {user ? (
+            // Signed in: first letter of their name, opens the profile.
+            <Link
+              href="/profile"
+              aria-label={`Profile: ${user.name}`}
+              title={user.name}
+              className={cn(
+                "grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-black transition",
+                path === "/profile" ? "bg-cocoa text-cream" : "bg-gradient-to-br from-deal-amber to-deal-red text-white hover:brightness-110",
+              )}
+            >
+              {user.name.slice(0, 1).toUpperCase()}
+            </Link>
+          ) : !authReady ? (
+            // Still checking the session: keep the space so nothing jumps.
+            <span className="h-9 w-9 shrink-0" aria-hidden />
+          ) : isSupabaseConfigured ? (
+            // Signed out: a clear "Log in" button.
+            <Link
+              href="/login"
+              aria-label={lang === "si" ? "ලොග් වන්න" : "Log in"}
+              className={cn(
+                "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold transition sm:px-3.5",
+                path === "/login" ? "bg-cocoa text-cream" : "bg-cream-200 text-cocoa hover:bg-cream-300",
+              )}
+            >
+              <LogIn className="h-4 w-4" />
+              <span className="hidden sm:inline">{lang === "si" ? "ලොග් වන්න" : "Log in"}</span>
+            </Link>
+          ) : (
+            // Accounts not set up: My cards still lives on the profile page (this device only).
+            <Link
+              href="/profile"
+              aria-label="My cards"
+              title="My cards"
+              className={cn(
+                "grid h-9 w-9 shrink-0 place-items-center rounded-full transition",
+                path === "/profile" ? "bg-cocoa text-cream" : "bg-cream-200 text-cocoa hover:bg-cream-300",
+              )}
+            >
+              <UserRound className="h-4 w-4" />
+            </Link>
+          )}
           <Link
             href="/saved"
             className={cn(
