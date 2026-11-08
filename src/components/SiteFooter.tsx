@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import type { SourceStatus } from "@/lib/types";
 import { BRAND } from "@/lib/brand";
-import { BANKS, BRANDS } from "@/lib/catalog";
+import { BRANDS } from "@/lib/catalog";
 import { Mascot } from "./Mascot";
 
 export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
@@ -34,7 +34,6 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
               </li>
             ))}
             {[
-              ["/bank-offers", `Bank card offers (${BANKS.length} banks)`],
               ["/bank-offers?card=credit", "Credit card offers"],
               ["/bank-offers?card=debit", "Debit card offers"],
             ].map(([href, label]) => (
