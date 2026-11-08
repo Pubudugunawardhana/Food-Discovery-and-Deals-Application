@@ -168,7 +168,7 @@ export function BankOffersView({ offers, banks }: { offers: Offer[]; banks: Bank
       </section>
 
       {/* Sticky summary: what you picked + how many offers match */}
-      <div className="sticky top-16 z-20 -mx-4 mt-4 border-b border-cocoa/5 bg-cream px-4 py-2.5 shadow-[0_8px_16px_-12px_rgba(36,20,10,0.25)] sm:-mx-6 sm:px-6">
+      <div className="sticky top-16 z-30 -mx-4 mt-4 border-b border-cocoa/5 bg-cream px-4 py-2.5 shadow-[0_8px_16px_-12px_rgba(36,20,10,0.25)] sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-2 text-sm">
           <span className="shrink-0 font-semibold text-cocoa-700">
             <b className="text-cocoa">{results.length}</b> {si ? "දීමනා" : results.length === 1 ? "offer" : "offers"}
