@@ -29,6 +29,7 @@ import {
   categoryOf,
   sortOffers,
   popularBankOffers,
+  popularOffers,
   type SortKey,
 } from "@/lib/filters";
 import { DEAL_TYPE_LABELS, PRICE_BUCKETS, UI, one } from "@/lib/i18n";
@@ -36,7 +37,7 @@ import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
 import { Sheet } from "./Sheet";
 import { SortMenu } from "./SortMenu";
-import { DealGrid } from "./DealCard";
+import { DealCard, DealGrid } from "./DealCard";
 
 const toggle = <T,>(list: T[], v: T) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -295,7 +296,18 @@ export function DealExplorer({
                 title={one(UI.restaurantDeals, lang)}
                 count={restaurant.length}
               >
-                <DealGrid offers={restaurant} />
+                <div className="space-y-8">
+                  {brands
+                    .map((b) => ({ b, list: restaurant.filter((o) => o.brand?.slug === b.slug) }))
+                    .filter((x) => x.list.length > 0)
+                    .map(({ b, list }) => (
+                      <BrandRow key={b.slug} brand={b} offers={list} lang={lang} />
+                    ))}
+                  {/* Restaurant deals without a known brand, if any. */}
+                  {restaurant.some((o) => !brands.some((b) => b.slug === o.brand?.slug)) && (
+                    <DealGrid offers={restaurant.filter((o) => !brands.some((b) => b.slug === o.brand?.slug))} />
+                  )}
+                </div>
               </Section>
             )}
             {bank.length > 0 && (
@@ -508,6 +520,37 @@ function QuickChip({
       )}
       {label}
     </button>
+  );
+}
+
+/** One restaurant on the home page: its most popular deals in a row, plus "See all". */
+function BrandRow({ brand, offers, lang }: { brand: Brand; offers: Offer[]; lang: Lang }) {
+  const top = popularOffers(offers, 8);
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="flex items-center gap-2 text-lg font-extrabold text-cocoa">
+          <span className="h-3 w-3 rounded-full ring-4 ring-cocoa/5" style={{ background: brand.brand_color }} />
+          {brand.name_en}
+          <span className="text-sm font-bold text-cocoa-500">· {offers.length}</span>
+        </h3>
+        <Link
+          href={`/brand/${brand.slug}`}
+          className="flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110"
+          style={{ background: brand.brand_color }}
+        >
+          {lang === "si" ? "සියල්ල බලන්න" : "See all"}
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-0">
+        {top.map((o, i) => (
+          <div key={o.id} className="w-[230px] shrink-0 snap-start sm:w-[calc((100%-3rem)/4)] sm:min-w-[250px]">
+            <DealCard offer={o} index={i} vertical />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -113,18 +113,29 @@ export function featuredOffers(offers: Offer[], n = 5): Offer[] {
   return [...offers].sort((a, b) => score(b) - score(a)).slice(0, n);
 }
 
+/** How "popular" a deal is: pinned, then saves and shares, then the size of the saving. */
+export function popularityScore(o: Offer): number {
+  return (
+    (o.is_pinned ? 1000 : 0) +
+    o.save_count * 5 +
+    o.share_count * 3 +
+    (o.discount_percent ?? (o.deal_type === "bogo" || o.deal_type === "free_item" ? 50 : 0)) +
+    (o.image_url ? 10 : 0) +
+    (o.banks.length > 1 ? 5 : 0)
+  );
+}
+
+/** Top `n` deals by popularity (stable for ties). */
+export function popularOffers(offers: Offer[], n: number): Offer[] {
+  return [...offers].sort((a, b) => popularityScore(b) - popularityScore(a)).slice(0, n);
+}
+
 /**
  * The most popular bank card offers for the home page: pinned, most saved and shared,
  * biggest discount. Spread out so one bank or one restaurant can't fill the whole row.
  */
 export function popularBankOffers(offers: Offer[], n = 12, perBank = 3): Offer[] {
-  const score = (o: Offer) =>
-    (o.is_pinned ? 1000 : 0) +
-    o.save_count * 5 +
-    o.share_count * 3 +
-    (o.discount_percent ?? 0) +
-    (o.image_url ? 10 : 0) +
-    (o.banks.length > 1 ? 5 : 0);
+  const score = popularityScore;
   const byBank = new Map<string, number>();
   const places = new Set<string>();
   const out: Offer[] = [];
