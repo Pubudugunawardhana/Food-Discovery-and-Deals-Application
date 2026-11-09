@@ -6,20 +6,16 @@ import { Heart, LogIn, UserRound } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { useApp } from "@/lib/store";
 import { BRAND } from "@/lib/brand";
-import { BRANDS } from "@/lib/catalog";
 import { cn } from "@/lib/format";
 import { Mascot } from "./Mascot";
 import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { AccountMenu } from "./AccountMenu";
+import { RestaurantsMenu } from "./RestaurantsMenu";
 
 export function SiteHeader() {
   const { saved, hydrated, lang, user, authReady } = useApp();
   const path = usePathname();
-  const links = BRANDS.map((b) => ({
-    href: `/brand/${b.slug}`,
-    label: b.name_en,
-  }));
 
   return (
     <header className="sticky top-0 z-40 h-16 border-b border-cocoa/5 bg-surface/85 backdrop-blur-xl">
@@ -43,20 +39,7 @@ export function SiteHeader() {
           className="ml-4 hidden items-center gap-1 lg:flex"
           aria-label="Brands"
         >
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-sm font-semibold transition",
-                path === l.href
-                  ? "bg-cocoa text-cream"
-                  : "text-cocoa-700 hover:bg-cream-200",
-              )}
-            >
-              {l.label}
-            </Link>
-          ))}
+          <RestaurantsMenu />
           <Link
             href="/bank-offers"
             className={cn(
