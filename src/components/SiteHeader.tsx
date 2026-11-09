@@ -95,12 +95,12 @@ export function SiteHeader() {
           ) : (
             // Accounts not set up: My cards still lives on the profile page (this device only).
             <Link
-              href="/profile"
+              href="/my-cards"
               aria-label="My cards"
               title="My cards"
               className={cn(
                 "grid h-9 w-9 shrink-0 place-items-center rounded-full transition",
-                path === "/profile" ? "bg-cocoa text-cream" : "bg-cream-200 text-cocoa hover:bg-cream-300",
+                path === "/my-cards" ? "bg-cocoa text-cream" : "bg-cream-200 text-cocoa hover:bg-cream-300",
               )}
             >
               <UserRound className="h-4 w-4" />

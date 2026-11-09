@@ -57,7 +57,7 @@ export default function ResetPasswordPage() {
     setBusy(false);
     if (error) return setError(error.message);
     setState("done");
-    setTimeout(() => router.replace("/profile"), 1500);
+    setTimeout(() => router.replace("/"), 1500);
   };
 
   return (
@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
         </div>
       )}
 
-      {state === "done" && <AuthMessage kind="ok">{si ? "✓ මුරපදය වෙනස් කළා. ඔබව profile එකට ගෙනියනවා…" : "✓ Password changed. Taking you to your profile…"}</AuthMessage>}
+      {state === "done" && <AuthMessage kind="ok">{si ? "✓ මුරපදය වෙනස් කළා. ඔබව දීමනා වෙත ගෙනියනවා…" : "✓ Password changed. Taking you back to the deals…"}</AuthMessage>}
 
       {state === "ready" && (
         <form onSubmit={submit} className="space-y-4" noValidate>

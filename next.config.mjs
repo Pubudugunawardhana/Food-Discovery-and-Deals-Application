@@ -19,7 +19,11 @@ const nextConfig = {
   reactStrictMode: true,
   // Bank pages were merged into one /bank-offers page with a bank filter.
   async redirects() {
-    return [{ source: "/bank/:slug", destination: "/bank-offers?bank=:slug", permanent: true }];
+    return [
+      { source: "/bank/:slug", destination: "/bank-offers?bank=:slug", permanent: true },
+      // The profile page was folded into the header account panel.
+      { source: "/profile", destination: "/my-cards", permanent: false },
+    ];
   },
   images: {
     remotePatterns: OFFER_IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname })),

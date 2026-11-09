@@ -27,7 +27,7 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const next = params.get("next")?.startsWith("/") && !params.get("next")!.startsWith("//") ? params.get("next")! : "/profile";
+  const next = params.get("next")?.startsWith("/") && !params.get("next")!.startsWith("//") ? params.get("next")! : "/";
 
   const go = (m: Mode) => {
     setMode(m);
@@ -71,7 +71,7 @@ function LoginForm() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: name.trim() || undefined }, emailRedirectTo: `${origin}/profile` },
+      options: { data: { full_name: name.trim() || undefined }, emailRedirectTo: `${origin}/` },
     });
     setBusy(false);
     if (error) return setError(error.message);
@@ -98,7 +98,7 @@ function LoginForm() {
         <AuthMessage kind="ok">
           {si ? "Accounts තවම සක්‍රිය කර නැහැ. ඔබේ කාඩ්පත් මේ device එකේ save කරන්න පුළුවන්." : "Accounts aren't switched on yet. You can still save your cards on this device."}
         </AuthMessage>
-        <Link href="/profile" className="mt-4 flex h-12 items-center justify-center rounded-2xl bg-deal-red font-extrabold text-white shadow-badge">
+        <Link href="/my-cards" className="mt-4 flex h-12 items-center justify-center rounded-2xl bg-deal-red font-extrabold text-white shadow-badge">
           {si ? "මගේ කාඩ්පත් වෙත" : "Go to My cards"}
         </Link>
       </AuthShell>

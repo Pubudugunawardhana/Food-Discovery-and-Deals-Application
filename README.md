@@ -78,7 +78,7 @@ The admin dashboard is at **`/admin`**. It shows the health of each source, plus
 - **`/`**: hero with live-deal count and "updated X min ago", rotating hot deals, brand and bank tiles, search, quick filters (1+1, % off, buckets, card offers, brand, bank), sort, and price filter.
 - **`/brand/kfc` · `/brand/pizza-hut` · `/brand/dominos`** and **`/bank-offers`** (all bank card offers: bank tiles plus an All / Credit / Debit card switch, e.g. `/bank-offers?bank=hnb&card=debit`; old `/bank/{slug}` links redirect there)
 - **`/deal/[id]`**: big image, price, promo code with copy, which cards it works with, expiry, T&Cs, **"Get this deal on KFC.lk"**, WhatsApp share (with a preview image).
-- **`/profile`**: **My cards** (tick e.g. HNB Debit + NTB Credit; matching offers get a ✓ Your card badge and a *My cards* filter chip), saved deals, language and theme. Works without an account (stored in the browser); with Supabase, visitors can sign up at **`/login`** (email + password) and their cards follow them to any device.
+- **`/my-cards`**: **My cards** (tick e.g. HNB Debit + NTB Credit; matching offers get a ✓ Your card badge and a *My cards* filter chip). Saved deals live at **`/saved`**; name, language, theme and log out are in the avatar panel in the header. Works without an account (stored in the browser); with Supabase, visitors can sign up at **`/login`** (email + password) and their cards follow them to any device.
 - **`/saved`**: deals saved with the heart button (stored in the browser).
 - The EN / සිං language toggle is in the header.
 
