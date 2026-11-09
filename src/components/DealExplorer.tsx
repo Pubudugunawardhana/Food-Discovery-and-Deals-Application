@@ -306,7 +306,7 @@ export function DealExplorer({
                 subtitle={lang === "si" ? "වැඩිපුරම ජනප්‍රිය දීමනා" : "Most popular right now"}
                 action={
                   // One pill per bank, like the supermarket strip.
-                  <div className="flex flex-wrap gap-2">
+                  <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:justify-end sm:overflow-visible sm:px-0">
                     {banks
                       .map((b) => ({ b, count: bank.filter((o) => o.banks.some((x) => x.slug === b.slug)).length }))
                       .filter((x) => x.count > 0)
@@ -315,7 +315,7 @@ export function DealExplorer({
                         <Link
                           key={b.slug}
                           href={`/bank-offers?bank=${b.slug}`}
-                          className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110"
+                          className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110"
                           style={{ background: b.brand_color }}
                         >
                           {b.short_name} · {count}
@@ -528,20 +528,19 @@ function Section({
 }) {
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 font-display text-2xl tracking-tight text-cocoa sm:text-3xl">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-deal-red text-white shadow-badge">
-              {icon}
-            </span>
-            {title}
-            <span className="ml-1 rounded-full bg-surface px-2.5 py-0.5 font-sans text-sm font-bold text-cocoa-500 ring-1 ring-cocoa/10">
-              {count}
-            </span>
-          </h2>
-          {subtitle && <p className="ml-11 mt-0.5 text-sm text-cocoa-500">{subtitle}</p>}
-        </div>
-        {action}
+      {/* Desktop: title and pills share one line, subtitle underneath. Phone: title, subtitle, then a scrolling pill row. */}
+      <div className="mb-4 grid items-center gap-x-4 sm:grid-cols-[auto_1fr]">
+        <h2 className="flex items-center gap-2 font-display text-2xl tracking-tight text-cocoa sm:text-3xl">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-deal-red text-white shadow-badge">
+            {icon}
+          </span>
+          {title}
+          <span className="ml-1 rounded-full bg-surface px-2.5 py-0.5 font-sans text-sm font-bold text-cocoa-500 ring-1 ring-cocoa/10">
+            {count}
+          </span>
+        </h2>
+        {subtitle && <p className="ml-11 mt-0.5 text-sm text-cocoa-500 sm:col-start-1 sm:row-start-2">{subtitle}</p>}
+        {action && <div className="mt-3 min-w-0 sm:col-start-2 sm:row-start-1 sm:mt-0">{action}</div>}
       </div>
       {children}
     </div>
