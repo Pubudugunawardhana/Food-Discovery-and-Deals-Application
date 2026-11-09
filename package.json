@@ -10,6 +10,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "scrape": "tsx --env-file-if-exists=.env.local scraper/run.ts",
+    "test:unit": "tsx --test tests/unit/*.test.ts",
     "scrape:test": "tsx --test scraper/tests/adapters.test.ts",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "scrape:snapshot": "tsx scraper/run.ts --dry-run --out src/data/snapshot.json"
