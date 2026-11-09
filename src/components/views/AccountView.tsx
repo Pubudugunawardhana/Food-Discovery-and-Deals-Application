@@ -17,10 +17,12 @@ export function AccountView() {
   const { user, authReady, lang, needsLogin } = useApp();
   const si = lang === "si";
   const router = useRouter();
+  // Set while deleting, so the "not signed in" redirect below does not send them to /login.
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    if (needsLogin) router.replace("/login?next=/profile");
-  }, [needsLogin, router]);
+    if (needsLogin && !leaving) router.replace("/login?next=/profile");
+  }, [needsLogin, leaving, router]);
 
   if (!authReady || !user) {
     return (
@@ -48,7 +50,7 @@ export function AccountView() {
 
       <NameCard si={si} />
       <PasswordCard si={si} />
-      <DeleteCard si={si} />
+      <DeleteCard si={si} onDeleting={() => setLeaving(true)} />
     </div>
   );
 }
@@ -197,7 +199,7 @@ function PasswordCard({ si }: { si: boolean }) {
 }
 
 /* ---------------- Delete account ---------------- */
-function DeleteCard({ si }: { si: boolean }) {
+function DeleteCard({ si, onDeleting }: { si: boolean; onDeleting: () => void }) {
   const { signOut } = useApp();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -220,8 +222,9 @@ function DeleteCard({ si }: { si: boolean }) {
       );
       return;
     }
-    await signOut();
+    onDeleting();
     setOpen(false);
+    await signOut();
     router.replace("/");
   };
 
