@@ -1,5 +1,5 @@
 import type { Adapter, ScrapedOffer } from "../lib/types";
-import { brandSlugFor, detectDealType, isoEndOfDay, parsePercent } from "../lib/parse";
+import { brandSlugFor, isStoreSlug, detectDealType, isoEndOfDay, parsePercent } from "../lib/parse";
 import { fetchText } from "../lib/http";
 
 const API = "https://venus.hnb.lk/api/get_all_web_card_promos?limit=2000&page=1";
@@ -22,10 +22,13 @@ const IS_DEAL = /(\d+\s*%|free|buy\s*\d|1\s*\+\s*1|complimentary|\boff\b)/i;
 
 export function isHnbFood(p: Pick<HnbPromo, "title" | "merchant">) {
   const text = `${p.merchant} ${p.title}`;
-  return FOOD.test(text) && !NOT_FOOD.test(text) && IS_DEAL.test(p.title);
+  if (!IS_DEAL.test(p.title) || /install?ments?/i.test(p.title)) return false;
+  // Card offers at the supermarkets we list (Keells, Cargills) go on their store pages.
+  if (isStoreSlug(brandSlugFor(p.merchant))) return true;
+  return FOOD.test(text) && !NOT_FOOD.test(text);
 }
 
-/** HNB card promotions come from a public JSON API; we keep the dining ones. */
+/** HNB card promotions come from a public JSON API; we keep the dining ones (+ Keells / Cargills). */
 export function parseHnb(json: string | { data: HnbPromo[] }): ScrapedOffer[] {
   const res = typeof json === "string" ? JSON.parse(json) : json;
   // The API repeats some promotions; keep the first copy of each id.

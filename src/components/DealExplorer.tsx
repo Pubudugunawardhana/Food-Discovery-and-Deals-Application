@@ -24,6 +24,7 @@ import {
   isFiltering,
   offerMatches,
   usableWith,
+  cardMatches,
   sortOffers,
   type SortKey,
 } from "@/lib/filters";
@@ -80,6 +81,8 @@ export function DealExplorer({
     [offers, filters, sort, myCards],
   );
   const active = isFiltering(filters);
+  // Supermarket pages: card chips only when some of the store's offers are bank card offers.
+  const cardChips = bankChips || (market && offers.some((o) => o.banks.length > 0));
   const advancedCount = (filters.price !== "all" ? 1 : 0) + (filters.card !== "all" ? 1 : 0);
 
   const chips: {
@@ -106,20 +109,25 @@ export function DealExplorer({
           },
         ]
       : []),
-    ...(bankChips
+    ...(cardChips
       ? [
           ...(
             [
               ["credit", `💳 ${lang === "si" ? "ණය කාඩ්" : "Credit cards"}`],
               ["debit", `🏧 ${lang === "si" ? "හර කාඩ්" : "Debit cards"}`],
             ] as const
-          ).map(([k, label]) => ({
+          )
+            // On supermarket pages only show chips that would find something.
+            .filter(([k]) => !market || offers.some((o) => cardMatches(o, k)))
+            .map(([k, label]) => ({
             key: k,
             label,
             on: filters.card === k,
             tap: () => onChange({ ...filters, card: filters.card === k ? "all" : k }),
           })),
-          ...banks.map((b) => ({
+          ...banks
+            .filter((b) => !market || offers.some((o) => o.banks.some((ob) => ob.slug === b.slug)))
+            .map((b) => ({
             key: `bank-${b.slug}`,
             label: b.short_name,
             dot: b.brand_color,
@@ -224,7 +232,7 @@ export function DealExplorer({
           role="toolbar"
           aria-label="Quick filters"
         >
-          {chips.slice(0, bankChips ? chips.length : 4 + (chips[1]?.key === "mine" ? 1 : 0)).map((c) => (
+          {chips.slice(0, bankChips || market ? chips.length : 4 + (chips[1]?.key === "mine" ? 1 : 0)).map((c) => (
             <QuickChip {...c} key={c.key} />
           ))}
           {bankChips && !myCards.length && !needsLogin && (
@@ -239,7 +247,7 @@ export function DealExplorer({
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}
-          {!bankChips && chips.slice(4 + (chips[1]?.key === "mine" ? 1 : 0)).map((c) => (
+          {!bankChips && !market && chips.slice(4 + (chips[1]?.key === "mine" ? 1 : 0)).map((c) => (
             <QuickChip {...c} key={c.key} />
           ))}
         </div>

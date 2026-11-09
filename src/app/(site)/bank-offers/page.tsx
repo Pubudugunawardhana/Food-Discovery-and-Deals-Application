@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getFeedData } from "@/lib/data";
-import { BANKS } from "@/lib/catalog";
+import { BANKS, isSupermarketOffer } from "@/lib/catalog";
 import { sortOffers } from "@/lib/filters";
 import { ListingBanner } from "@/components/ListingBanner";
 import { BankOffersView } from "@/components/views/BankOffersView";
@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 export default async function BankOffersPage() {
   const { offers } = await getFeedData();
   const list = sortOffers(
-    offers.filter((o) => o.banks.length > 0),
+    // Food offers only; card offers at Keells / Cargills are on those store pages.
+    offers.filter((o) => o.banks.length > 0 && !isSupermarketOffer(o)),
     "discount",
   );
 

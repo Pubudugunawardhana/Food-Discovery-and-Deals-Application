@@ -16,10 +16,19 @@ export const getFeedData = cache(async (): Promise<FeedData> => {
   const supabase = await getServerSupabase();
   if (!supabase) return fromSnapshot();
 
-  const [offers, sources] = await Promise.all([
-    supabase.from("live_offers").select("*").limit(1000),
+  // Supabase returns at most 1000 rows per request; supermarkets alone list ~800, so read in pages.
+  const PAGE = 1000;
+  const page = (n: number) => supabase.from("live_offers").select("*").order("id").range(n * PAGE, n * PAGE + PAGE - 1);
+  const [first, sources] = await Promise.all([
+    page(0),
     supabase.from("sources").select("slug, name, kind, url, last_success_at, last_error").order("slug"),
   ]);
+  const offers = { error: first.error, data: first.data ?? [] };
+  for (let n = 1; !offers.error && offers.data.length === n * PAGE && n < 5; n++) {
+    const next = await page(n);
+    offers.error = next.error;
+    offers.data.push(...(next.data ?? []));
+  }
   if (offers.error || sources.error) {
     console.error("[getFeedData] falling back to snapshot:", offers.error?.message ?? sources.error?.message);
     return fromSnapshot();

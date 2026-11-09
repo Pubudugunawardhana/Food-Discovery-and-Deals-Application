@@ -42,16 +42,22 @@ test("dominos: coupon codes kept", () => {
   assert.ok(offers.some((o) => o.promoCode === "25OFF" && o.discountPercent === 25));
 });
 
-test("hnb: only food deals, not installments or supermarkets", () => {
+test("hnb: food deals + Keells / Cargills card offers, not installments or other supermarkets", () => {
   assert.equal(isHnbFood({ merchant: "Burger King", title: "20% off at Burger King outlets (Fridays)" }), true);
   assert.equal(isHnbFood({ merchant: "Lanka Grills", title: "Up to 06 months 0% installments at Lanka Grills" }), false);
-  assert.equal(isHnbFood({ merchant: "CARGILLS FOOD CITY", title: "20% Off On Dairy Items" }), false);
+  assert.equal(isHnbFood({ merchant: "CARGILLS FOOD CITY", title: "20% Off On Dairy Items" }), true);
+  assert.equal(isHnbFood({ merchant: "Arpico Super Centre", title: "15% off on total bill" }), false);
+  assert.equal(isHnbFood({ merchant: "Keells", title: "Up to 12 months 0% installments" }), false);
 });
 
-test("combank: only the food & restaurants section", () => {
+test("combank: food section + Keells / Cargills from the supermarket section", () => {
   const offers = bySlug("combank").parseFixture(fixture("combank.html"));
-  assert.equal(offers.length, 8);
+  const food = offers.filter((o) => !o.brandSlug || !["keells", "cargills"].includes(o.brandSlug));
+  assert.equal(food.length, 8);
   assert.ok(offers.some((o) => o.merchantName === "Sheraton Colombo" && o.discountPercent === 30));
+  assert.ok(offers.some((o) => o.brandSlug === "keells" && o.discountPercent === 25));
+  assert.equal(offers.filter((o) => o.brandSlug === "cargills").length, 2);
+  assert.ok(!offers.some((o) => /spar|glomark|arpico|laugfs/i.test(o.title)), "other supermarkets are skipped");
   assert.ok(offers.every((o) => o.expiresAt));
 });
 
@@ -64,9 +70,12 @@ test("peoples: separate credit and debit lists", () => {
   assert.ok(offers.every((o) => o.expiresAt));
 });
 
-test("ntb: dining tiles only, merchant in the title", () => {
+test("ntb: dining tiles + Keells / Cargills tiles, merchant in the title", () => {
   const offers = bySlug("ntb").parseFixture(fixture("ntb.html"));
-  assert.equal(offers.length, 78);
+  assert.equal(offers.length, 78 + 3);
+  assert.equal(offers.filter((o) => o.brandSlug === "cargills").length, 2);
+  assert.ok(offers.some((o) => o.brandSlug === "keells" && o.title === "25% Savings at Keells"));
+  assert.ok(!offers.some((o) => /glomark/i.test(o.title)));
   const kfc = offers.find((o) => o.merchantName === "KFC");
   assert.ok(kfc, "NTB lists a KFC offer");
   assert.equal(kfc.brandSlug, "kfc", "bank offers at KFC also show on the KFC page");
