@@ -25,7 +25,7 @@ export function HomeView({ data, brands, banks, market }: { data: FeedData; bran
       <BrandTiles brands={brands} banks={banks} offers={data.offers} stores={market.stores} />
       <SupermarketStrip market={market} />
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
-        <DealExplorer offers={data.offers} brands={brands} banks={banks} filters={filters} onChange={setFilters} sectioned />
+        <DealExplorer offers={data.offers} brands={brands} banks={banks} filters={filters} onChange={setFilters} sectioned toolbar={false} />
       </div>
     </>
   );

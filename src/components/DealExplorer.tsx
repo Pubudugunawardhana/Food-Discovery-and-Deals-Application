@@ -57,6 +57,7 @@ export function DealExplorer({
   showCardFilter = true,
   bankChips = false,
   market = false,
+  toolbar = true,
 }: {
   offers: Offer[];
   brands: Brand[];
@@ -71,6 +72,8 @@ export function DealExplorer({
   bankChips?: boolean;
   /** Supermarket page: biggest discounts first, % / Rs. off chips, no restaurant chips. */
   market?: boolean;
+  /** Search bar and chips. Off on the home page, where the hero has the search box. */
+  toolbar?: boolean;
 }) {
   const { lang, myCards, needsLogin } = useApp();
   const [sort, setSort] = useState<SortKey>(market ? "discount" : "newest");
@@ -177,6 +180,7 @@ export function DealExplorer({
 
   return (
     <section id="deals" className="scroll-mt-20">
+      {toolbar && (
       <div className="sticky top-16 z-30 -mx-4 border-b border-cocoa/5 bg-cream/90 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-2">
           {showSearch && (
@@ -253,6 +257,7 @@ export function DealExplorer({
           ))}
         </div>
       </div>
+      )}
 
       {/* Supermarket pages: aisles. Home feed and bank offers: kinds of place. */}
       {(market || bankChips) && (
