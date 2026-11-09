@@ -6,9 +6,21 @@ import type { Bank, Brand, Offer } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { UI, one } from "@/lib/i18n";
 
-const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🛵" };
+const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🛵", keells: "🛒", cargills: "🛍️" };
 
-export function BrandTiles({ brands, banks, offers }: { brands: Brand[]; banks: Bank[]; offers: Offer[] }) {
+/** Home shortcuts: every restaurant, every supermarket, then bank offers. */
+export function BrandTiles({
+  brands,
+  banks,
+  offers,
+  stores = [],
+}: {
+  brands: Brand[];
+  banks: Bank[];
+  offers: Offer[];
+  /** Supermarkets and their offer counts (their offers are not in `offers`). */
+  stores?: { store: Brand; count: number }[];
+}) {
   const { lang } = useApp();
   const tiles = [
     ...brands.map((b) => ({
@@ -19,6 +31,15 @@ export function BrandTiles({ brands, banks, offers }: { brands: Brand[]; banks: 
       emoji: EMOJI[b.slug],
       count: offers.filter((o) => o.brand?.slug === b.slug).length,
       kind: lang === "si" ? "අවන්හල" : "Restaurant",
+    })),
+    ...stores.map(({ store: b, count }) => ({
+      href: `/brand/${b.slug}`,
+      name: b.name_en,
+      sub: lang === "si" ? b.name_si : null,
+      color: b.brand_color,
+      emoji: EMOJI[b.slug] ?? "🛒",
+      count,
+      kind: lang === "si" ? "සුපර්මාර්කට්" : "Supermarket",
     })),
     {
       href: "/bank-offers",
@@ -34,7 +55,7 @@ export function BrandTiles({ brands, banks, offers }: { brands: Brand[]; banks: 
   return (
     <section className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6">
       <h2 className="sr-only">{one(UI.browseBrands, lang)}</h2>
-      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0">
+      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-6 sm:px-0">
         {tiles.map((t) => (
           <Link
             key={t.href}
