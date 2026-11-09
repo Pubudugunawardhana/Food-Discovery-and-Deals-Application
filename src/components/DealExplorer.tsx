@@ -88,6 +88,11 @@ export function DealExplorer({
     [offers, filters, sort, myCards],
   );
   const active = isFiltering(filters);
+  // Category counts follow every other filter (card type, bank, search…), just not the category itself.
+  const forCounts = useMemo(
+    () => offers.filter((o) => offerMatches(o, { ...filters, category: null }, myCards)),
+    [offers, filters, myCards],
+  );
   // Supermarket pages: card chips only when some of the store's offers are bank card offers.
   const cardChips = bankChips || (market && offers.some((o) => o.banks.length > 0));
   const advancedCount = (filters.price !== "all" ? 1 : 0) + (filters.card !== "all" ? 1 : 0);
@@ -263,6 +268,7 @@ export function DealExplorer({
       {(market || bankChips) && (
         <AisleRow
           offers={offers}
+          counted={forCounts}
           lang={lang}
           groups={market ? ITEM_CATEGORIES : DINING_CATEGORIES}
           title={
@@ -648,13 +654,17 @@ function Chip({
  */
 function AisleRow({
   offers,
+  counted,
   lang,
   groups,
   title,
   value,
   onPick,
 }: {
+  /** Every offer on the page: decides which groups exist, so the row doesn't jump around. */
   offers: Offer[];
+  /** Offers matching the other filters: the numbers shown on each group. */
+  counted: Offer[];
   lang: Lang;
   groups: readonly { key: string; emoji: string; en: string; si: string }[];
   title: string;
@@ -662,8 +672,8 @@ function AisleRow({
   onPick: (category: string | null) => void;
 }) {
   const aisles = groups
-    .map((c) => ({ ...c, count: offers.filter((o) => categoryOf(o) === c.key).length }))
-    .filter((c) => c.count > 0);
+    .filter((c) => offers.some((o) => categoryOf(o) === c.key))
+    .map((c) => ({ ...c, count: counted.filter((o) => categoryOf(o) === c.key).length }));
   // E.g. before a store's items are categorised everything is "other": nothing to browse yet.
   if (aisles.length < 2) return null;
 
@@ -675,14 +685,19 @@ function AisleRow({
       <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {aisles.map((c) => {
           const on = value === c.key;
+          // Nothing here with the current filters: dimmed, but still clickable to turn it off if it's selected.
+          const empty = c.count === 0 && !on;
           return (
             <button
               key={c.key}
               onClick={() => onPick(on ? null : c.key)}
               aria-pressed={on}
+              disabled={empty}
               className={cn(
-                "flex shrink-0 items-center gap-2.5 rounded-2xl py-2 pl-2 pr-4 text-left shadow-sm ring-1 transition active:scale-95",
-                on ? "bg-cocoa text-cream ring-cocoa" : "bg-surface text-cocoa ring-cocoa/10 hover:ring-cocoa/30",
+                "flex shrink-0 items-center gap-2.5 rounded-2xl py-2 pl-2 pr-4 text-left shadow-sm ring-1 transition",
+                on ? "bg-cocoa text-cream ring-cocoa active:scale-95" : "bg-surface text-cocoa ring-cocoa/10",
+                !on && !empty && "hover:ring-cocoa/30 active:scale-95",
+                empty && "cursor-not-allowed opacity-40 shadow-none",
               )}
             >
               <span className={cn("grid h-9 w-9 place-items-center rounded-xl text-lg", on ? "bg-cream/15" : "bg-cream-100")}>{c.emoji}</span>
