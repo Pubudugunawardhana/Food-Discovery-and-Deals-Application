@@ -77,7 +77,7 @@ test("UT-07 price buckets: boundaries and offers without a price", () => {
 test("UT-08 supermarket aisle filter; bank card offers are in no aisle", () => {
   const biscuit = offer({ item_category: "snacks" });
   const cardOffer = offer({ item_category: null, banks: [bank("ntb", "credit")] });
-  const uncategorised = offer({ item_category: null });
+  const uncategorised = offer({ item_category: null, brand: null });
   assert.equal(offerMatches(biscuit, filters({ category: "snacks" })), true);
   assert.equal(offerMatches(biscuit, filters({ category: "dairy" })), false);
   assert.equal(offerMatches(cardOffer, filters({ category: "other" })), false);
@@ -163,5 +163,6 @@ test("UT-17 bank dining offers are grouped by kind of place", async () => {
   assert.equal(diningCategory(at("The Verandah - High Tea and Dinner (Buffet)- At Galle Face Hotel")), "hotels");
   assert.equal(diningCategory(at("Tea Avenue")), "cafes");
   assert.equal(diningCategory(at("Colombo Steak House")), "restaurants");
-  assert.equal(diningCategory(offer()), null, "not a bank offer");
+  assert.equal(diningCategory(offer()), "fastfood", "restaurant deals (KFC) count too");
+  assert.equal(diningCategory(offer({ brand: null })), null, "neither a restaurant nor a bank offer");
 });

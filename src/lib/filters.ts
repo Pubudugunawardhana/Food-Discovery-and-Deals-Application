@@ -58,14 +58,13 @@ export function usableWith(o: Pick<Offer, "banks">, cards: MyCard[]): boolean {
 }
 
 /**
- * The category chip an offer belongs to: a supermarket aisle for store items, a kind of
- * place for bank dining offers, "other" for anything uncategorised. Bank card offers at
- * a supermarket have none; they are under the card chips instead.
+ * The category tile an offer belongs to: a supermarket aisle for store items, a kind of
+ * place for restaurant deals and bank dining offers, "other" for anything uncategorised.
+ * Bank card offers at a supermarket have none; they are under the card chips instead.
  */
 export function categoryOf(o: Pick<Offer, "item_category" | "merchant_name" | "title_en" | "brand" | "banks">): string | null {
   if (o.item_category) return o.item_category;
-  if (o.banks.length) return diningCategory(o);
-  return "other";
+  return diningCategory(o) ?? (o.banks.length ? null : "other");
 }
 
 export function offerMatches(o: Offer, f: FeedFilters, cards: MyCard[] = []): boolean {

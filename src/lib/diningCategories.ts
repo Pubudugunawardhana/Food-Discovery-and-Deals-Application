@@ -19,7 +19,7 @@ export const DINING_CATEGORIES = [
 export type DiningCategory = (typeof DINING_CATEGORIES)[number]["key"];
 
 const RULES: [DiningCategory, RegExp][] = [
-  ["fastfood", /\b(kfc|burger|popeyes|subway|pizza|domino'?s|harpo'?s|pastamania|mc ?donald'?s|food studio|street burger)/i],
+  ["fastfood", /\b(kfc|burger|popeyes|subway|pizza|domino|harpo|pastamania|mc ?donald'?s|food studio|street burger)/i],
   [
     "asian",
     /\b(chinese|china|lotus|jade|great ?wall|dragon|shanghai|emperor'?s den|red orchids|japanese|sushi|samurai|tenkai|yamato|shikisen|kobe|thai|malay|yazu|asiana|ayu\b|korean|bayu|monsoon)/i,
@@ -34,9 +34,12 @@ const RULES: [DiningCategory, RegExp][] = [
   ["cafes", /\b(caf[eéè]|caff[eè]|coffee|tea avenue|daily brew|tea tang|halpe tea|high tea|barista|bakery|cake|baskin|ice ?cream|delifrance|brewtique|kingsbru|dessert)/i],
 ];
 
-/** Dining group of a bank card offer; null for offers that aren't bank dining offers. */
+/**
+ * Kind of place for a restaurant deal (KFC, Pizza Hut… → fast food) or a bank card
+ * dining offer. Null for supermarket offers and anything that isn't a dining deal.
+ */
 export function diningCategory(o: Pick<Offer, "merchant_name" | "title_en" | "brand" | "banks">): DiningCategory | null {
-  if (!o.banks.length || o.brand?.category === "supermarket") return null;
+  if (o.brand?.category === "supermarket" || (!o.banks.length && !o.brand)) return null;
   const text = `${o.merchant_name ?? o.brand?.name_en ?? ""} ${o.title_en}`;
   return RULES.find(([, re]) => re.test(text))?.[0] ?? "restaurants";
 }

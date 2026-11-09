@@ -252,7 +252,8 @@ export function DealExplorer({
         </div>
       </div>
 
-      {(market || bankChips) && (
+      {/* Supermarket pages: aisles. Home feed and bank offers: kinds of place. */}
+      {(market || bankChips || sectioned) && (
         <AisleRow
           offers={offers}
           lang={lang}
