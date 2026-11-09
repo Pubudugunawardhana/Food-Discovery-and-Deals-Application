@@ -2,12 +2,30 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, CheckCircle2, ExternalLink, Eye, EyeOff, Loader2, LogOut, Pin, PinOff, Play, Search } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  CreditCard,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  LayoutGrid,
+  Loader2,
+  LogOut,
+  Pin,
+  PinOff,
+  Play,
+  Search,
+  ShoppingCart,
+  UtensilsCrossed,
+} from "lucide-react";
 import type { SourceSlug, SourceStatus } from "@/lib/types";
 import { cn, timeAgo } from "@/lib/format";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { BRAND } from "@/lib/brand";
 import { thumbSrc } from "@/lib/images";
+import { SOURCES, SUPERMARKETS } from "@/lib/catalog";
 
 export interface AdminOffer {
   id: string;
@@ -31,11 +49,24 @@ export interface AdminSource extends SourceStatus {
 
 type StatusFilter = "all" | AdminOffer["status"];
 
+/** Same split as the site header: Restaurants · Supermarkets · Bank offers (by where we scraped it). */
+type Group = "all" | "restaurants" | "supermarkets" | "banks";
+const SUPERMARKET_SOURCES = new Set<string>(SUPERMARKETS.map((b) => b.slug));
+const groupOf = (source: SourceSlug): Exclude<Group, "all"> =>
+  SUPERMARKET_SOURCES.has(source) ? "supermarkets" : SOURCES[source]?.kind === "bank" ? "banks" : "restaurants";
+const GROUPS: { key: Group; label: string; icon: typeof LayoutGrid }[] = [
+  { key: "all", label: "All", icon: LayoutGrid },
+  { key: "restaurants", label: "Restaurants", icon: UtensilsCrossed },
+  { key: "supermarkets", label: "Supermarkets", icon: ShoppingCart },
+  { key: "banks", label: "Bank offers", icon: CreditCard },
+];
+
 export function AdminDashboard({ offers: initial, sources, demo }: { offers: AdminOffer[]; sources: AdminSource[]; demo: boolean }) {
   const [offers, setOffers] = useState(initial);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<StatusFilter>("live");
   const [source, setSource] = useState<SourceSlug | "all">("all");
+  const [group, setGroup] = useState<Group>("all");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,10 +75,14 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
     return offers.filter(
       (o) =>
         (status === "all" || o.status === status) &&
+        (group === "all" || groupOf(o.source) === group) &&
         (source === "all" || o.source === source) &&
         (!needle || `${o.title_en} ${o.title_si ?? ""} ${o.who}`.toLowerCase().includes(needle)),
     );
-  }, [offers, q, status, source]);
+  }, [offers, q, status, source, group]);
+
+  // Tab counts follow the Live / Hidden / Expired switch.
+  const groupCount = (g: Group) => offers.filter((o) => (status === "all" || o.status === status) && (g === "all" || groupOf(o.source) === g)).length;
 
   const counts = useMemo(
     () => ({
@@ -152,6 +187,31 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
 
         {/* -------- Offers table -------- */}
         <section className="rounded-2xl bg-surface shadow-card ring-1 ring-cocoa/10">
+          {/* Restaurants · Supermarkets · Bank offers tabs */}
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-cocoa/10 p-3 pb-0">
+            {GROUPS.map(({ key, label, icon: Icon }) => {
+              const on = group === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => {
+                    setGroup(key);
+                    setSource("all");
+                  }}
+                  className={cn(
+                    "-mb-px flex shrink-0 items-center gap-2 rounded-t-xl border-b-2 px-4 py-2.5 text-sm font-bold transition",
+                    on ? "border-deal-red bg-cream-200 text-cocoa" : "border-transparent text-cocoa-500 hover:bg-cream-200/60 hover:text-cocoa",
+                  )}
+                >
+                  <Icon className={cn("h-4 w-4", on && "text-deal-red")} />
+                  {label}
+                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-extrabold", on ? "bg-deal-red text-white" : "bg-cream-200 text-cocoa-500")}>
+                    {groupCount(key)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
           <div className="flex flex-wrap items-center gap-2 border-b border-cocoa/10 p-3">
             <label className="relative min-w-[200px] flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa-300" />
@@ -164,7 +224,7 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
             </label>
             <select value={source} onChange={(e) => setSource(e.target.value as SourceSlug | "all")} className="h-9 rounded-lg bg-surface px-2 text-sm ring-1 ring-cocoa/10">
               <option value="all">All sources</option>
-              {sources.map((s) => (
+              {sources.filter((s) => group === "all" || groupOf(s.slug) === group).map((s) => (
                 <option key={s.slug} value={s.slug}>
                   {s.name}
                 </option>
