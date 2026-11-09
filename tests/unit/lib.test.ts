@@ -148,3 +148,20 @@ test("UT-16 timeAgo", () => {
   assert.equal(timeAgo("2026-11-08T12:00:00Z", now), "1 day ago");
   assert.equal(timeAgo("2026-11-09T12:05:00Z", now), "just now", "future dates don't go negative");
 });
+
+test("UT-17 bank dining offers are grouped by kind of place", async () => {
+  // Arrange
+  const { diningCategory } = await import("../../src/lib/diningCategories");
+  const at = (merchant_name: string) => offer({ merchant_name, brand: null, title_en: `20% off at ${merchant_name}`, banks: [bank("hnb", "credit")] });
+  // Act + Assert: cuisine beats location, hotels beat cafés, unknown → other restaurants
+  assert.equal(diningCategory(at("Burger King")), "fastfood");
+  assert.equal(diningCategory(at("Thai Rasa by Pullman Colombo Downtown")), "asian");
+  assert.equal(diningCategory(at("Pullman Colombo Downtown")), "hotels");
+  assert.equal(diningCategory(at("Dindigul Thalappakatti")), "indian");
+  assert.equal(diningCategory(at("Fish & Co")), "seafood");
+  assert.equal(diningCategory(at("Treehouse Rooftop Bar by Morven Colombo")), "bars");
+  assert.equal(diningCategory(at("The Verandah - High Tea and Dinner (Buffet)- At Galle Face Hotel")), "hotels");
+  assert.equal(diningCategory(at("Tea Avenue")), "cafes");
+  assert.equal(diningCategory(at("Colombo Steak House")), "restaurants");
+  assert.equal(diningCategory(offer()), null, "not a bank offer");
+});

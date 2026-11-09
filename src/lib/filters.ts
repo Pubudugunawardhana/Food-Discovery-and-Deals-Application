@@ -1,5 +1,6 @@
 import type { CardFilter, FeedFilters, MyCard, Offer } from "./types";
 import { DEAL_TYPE_LABELS, PRICE_BUCKETS } from "./i18n";
+import { diningCategory } from "./diningCategories";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKC");
 
@@ -56,12 +57,22 @@ export function usableWith(o: Pick<Offer, "banks">, cards: MyCard[]): boolean {
   return o.banks.some((b) => cards.some((c) => c.bank === b.slug && (b.card_type === c.card || b.card_type === "credit_debit")));
 }
 
+/**
+ * The category chip an offer belongs to: a supermarket aisle for store items, a kind of
+ * place for bank dining offers, "other" for anything uncategorised. Bank card offers at
+ * a supermarket have none; they are under the card chips instead.
+ */
+export function categoryOf(o: Pick<Offer, "item_category" | "merchant_name" | "title_en" | "brand" | "banks">): string | null {
+  if (o.item_category) return o.item_category;
+  if (o.banks.length) return diningCategory(o);
+  return "other";
+}
+
 export function offerMatches(o: Offer, f: FeedFilters, cards: MyCard[] = []): boolean {
   // "My cards" only filters once the visitor has cards (signed out it has none).
   if (f.mine && cards.length && !usableWith(o, cards)) return false;
   if (f.card !== "all" && !cardMatches(o, f.card)) return false;
-  // Bank card offers at a store have no aisle; they are under the card chips instead.
-  if (f.category && (o.item_category ?? (o.banks.length ? null : "other")) !== f.category) return false;
+  if (f.category && categoryOf(o) !== f.category) return false;
   if (f.brands.length && !(o.brand && f.brands.includes(o.brand.slug))) return false;
   if (f.dealTypes.length && !f.dealTypes.includes(o.deal_type)) return false;
   if (f.banks.length && !o.banks.some((b) => f.banks.includes(b.slug))) return false;

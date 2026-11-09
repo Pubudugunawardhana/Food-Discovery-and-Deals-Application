@@ -21,10 +21,12 @@ import type {
 } from "@/lib/types";
 import { EMPTY_FILTERS } from "@/lib/types";
 import { ITEM_CATEGORIES } from "@/lib/categories";
+import { DINING_CATEGORIES } from "@/lib/diningCategories";
 import {
   isFiltering,
   offerMatches,
   usableWith,
+  categoryOf,
   sortOffers,
   type SortKey,
 } from "@/lib/filters";
@@ -250,10 +252,16 @@ export function DealExplorer({
         </div>
       </div>
 
-      {market && (
+      {(market || bankChips) && (
         <AisleRow
           offers={offers}
           lang={lang}
+          groups={market ? ITEM_CATEGORIES : DINING_CATEGORIES}
+          title={
+            market
+              ? lang === "si" ? "කාණ්ඩ අනුව බලන්න" : "Shop by category"
+              : lang === "si" ? "ස්ථානය අනුව බලන්න" : "Browse by place"
+          }
           value={filters.category ?? null}
           onPick={(category) => onChange({ ...filters, category })}
         />
@@ -543,29 +551,35 @@ function Chip({
   );
 }
 
-/** Supermarket pages: browse by aisle. Only aisles with offers are shown, with their counts. */
+/**
+ * Category tiles: supermarket aisles on store pages, kinds of place on the bank offers
+ * page. Only groups with offers are shown, with their counts.
+ */
 function AisleRow({
   offers,
   lang,
+  groups,
+  title,
   value,
   onPick,
 }: {
   offers: Offer[];
   lang: Lang;
+  groups: readonly { key: string; emoji: string; en: string; si: string }[];
+  title: string;
   value: string | null;
   onPick: (category: string | null) => void;
 }) {
-  const aisles = ITEM_CATEGORIES.map((c) => ({
-    ...c,
-    count: offers.filter((o) => (o.item_category ?? (o.banks.length ? null : "other")) === c.key).length,
-  })).filter((c) => c.count > 0);
-  // Before the store's items are categorised everything is "other": nothing to browse yet.
+  const aisles = groups
+    .map((c) => ({ ...c, count: offers.filter((o) => categoryOf(o) === c.key).length }))
+    .filter((c) => c.count > 0);
+  // E.g. before a store's items are categorised everything is "other": nothing to browse yet.
   if (aisles.length < 2) return null;
 
   return (
     <div className="pt-5">
       <h2 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-cocoa-500">
-        {lang === "si" ? "කාණ්ඩ අනුව බලන්න" : "Shop by category"}
+        {title}
       </h2>
       <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {aisles.map((c) => {
