@@ -215,7 +215,7 @@ export function DealExplorer({
             <QuickChip {...c} key={c.key} />
           ))}
           {bankChips && !myCards.length && !needsLogin && (
-            <Link href="/profile#cards" className={cn(quickChipClass(false), "border border-dashed border-deal-red/50 text-deal-red ring-0")}>
+            <Link href="/my-cards" className={cn(quickChipClass(false), "border border-dashed border-deal-red/50 text-deal-red ring-0")}>
               + {lang === "si" ? "මගේ කාඩ්පත් එක් කරන්න" : "Add my cards"}
             </Link>
           )}

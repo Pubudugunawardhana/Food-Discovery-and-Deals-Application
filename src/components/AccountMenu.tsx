@@ -3,16 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Heart, Languages, LogOut, Moon, UserRound, Wallet, X } from "lucide-react";
-import type { MyCard } from "@/lib/types";
-import { BANKS, bankCode } from "@/lib/catalog";
+import { ChevronRight, Heart, Languages, LogOut, Moon, UserRound, Wallet, X } from "lucide-react";
+import { BANKS } from "@/lib/catalog";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
 import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { LogOutConfirm } from "./ConfirmDialog";
-
-const CARD_TYPES: MyCard["card"][] = ["credit", "debit"];
 
 /**
  * Avatar button + account panel (Google-account style). Everything the profile
@@ -20,11 +17,10 @@ const CARD_TYPES: MyCard["card"][] = ["credit", "debit"];
  * header, without leaving the page.
  */
 export function AccountMenu() {
-  const { user, lang, myCards, toggleCard, saved, hydrated, signOut } = useApp();
+  const { user, lang, myCards, saved, hydrated, signOut } = useApp();
   const si = lang === "si";
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState<"main" | "cards">("main");
   const [confirmOut, setConfirmOut] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -41,9 +37,6 @@ export function AccountMenu() {
     };
   }, [open]);
   useEffect(() => setOpen(false), [path]);
-  useEffect(() => {
-    if (!open) setView("main");
-  }, [open]);
 
   if (!user) return null;
   const initial = user.name.slice(0, 1).toUpperCase();
@@ -81,84 +74,7 @@ export function AccountMenu() {
           aria-label={si ? "ගිණුම" : "Account"}
           className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-[1.75rem] bg-cream-200 p-3 shadow-2xl ring-1 ring-cocoa/10 sm:absolute sm:inset-x-auto sm:right-6 sm:top-full sm:mt-2 sm:w-[380px]"
         >
-          {view === "cards" ? (
-            /* ---------- My cards screen ---------- */
-            <div key="cards" className="animate-slide-in">
-              <div className="mb-2 flex items-center gap-1">
-                <button
-                  onClick={() => setView("main")}
-                  className="grid h-9 w-9 place-items-center rounded-full text-cocoa transition hover:bg-cream-300"
-                  aria-label={si ? "ආපසු" : "Back"}
-                >
-                  <ArrowLeft className="h-5 w-5" />
-                </button>
-                <h2 className="flex-1 font-display text-lg tracking-tight text-cocoa">{si ? "මගේ කාඩ්පත්" : "My cards"}</h2>
-                <CloseButton onClick={() => setOpen(false)} />
-              </div>
-
-              <p className="mb-3 px-2 text-sm text-cocoa-500">
-                {si ? "ඔබ ළඟ තියෙන කාඩ්පත් තෝරන්න." : "Tick the cards you have. Offers that work with them get a ✓ Your card badge."}
-              </p>
-
-              <ul className="mb-2 divide-y divide-cocoa/5 overflow-hidden rounded-3xl bg-surface">
-                {BANKS.map((b) => {
-                  const picked = myCards.filter((c) => c.bank === b.slug).length;
-                  return (
-                    <li key={b.slug} className="flex items-center gap-3 px-4 py-3">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[9px] font-black text-white" style={{ background: b.brand_color }}>
-                        {bankCode(b)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-extrabold text-cocoa">{b.short_name}</span>
-                        <span className={cn("block truncate text-[11px]", picked ? "font-bold text-deal-green" : "text-cocoa-500")}>
-                          {picked ? (si ? `කාඩ්පත් ${picked}ක්` : `${picked} card${picked > 1 ? "s" : ""} added`) : b.name_en}
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 gap-1.5">
-                        {CARD_TYPES.map((card) => {
-                          const on = myCards.some((c) => c.bank === b.slug && c.card === card);
-                          return (
-                            <button
-                              key={card}
-                              onClick={() => toggleCard({ bank: b.slug, card })}
-                              aria-pressed={on}
-                              aria-label={`${b.short_name} ${card} card`}
-                              className={cn(
-                                "flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95",
-                                on ? "bg-deal-green text-white" : "bg-cream-200 text-cocoa-700 hover:bg-cream-300",
-                              )}
-                            >
-                              {on && <Check className="h-3 w-3" strokeWidth={3} />}
-                              {card === "credit" ? (si ? "ණය" : "Credit") : si ? "හර" : "Debit"}
-                            </button>
-                          );
-                        })}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <Link
-                href={myCards.length ? "/bank-offers?mine=1" : "/bank-offers"}
-                className={cn(
-                  "flex h-12 items-center justify-center gap-2 rounded-full text-sm font-extrabold transition",
-                  myCards.length ? "bg-deal-red text-white shadow-badge hover:brightness-105" : "bg-surface text-cocoa-500",
-                )}
-              >
-                {myCards.length
-                  ? si
-                    ? `කාඩ්පත් ${myCards.length}ට දීමනා බලන්න`
-                    : `See offers for my ${myCards.length} card${myCards.length > 1 ? "s" : ""}`
-                  : si
-                    ? "කාඩ්පතක් තෝරන්න"
-                    : "Pick a card to see your offers"}
-                {myCards.length > 0 && <ArrowRight className="h-4 w-4" />}
-              </Link>
-            </div>
-          ) : (
-            /* ---------- Main screen ---------- */
-            <div key="main" className="animate-fade">
+            <div className="animate-fade">
               <div className="flex justify-end">
                 <CloseButton onClick={() => setOpen(false)} />
               </div>
@@ -183,14 +99,14 @@ export function AccountMenu() {
 
               {/* Cards + saved */}
               <div className="mb-2 divide-y divide-cocoa/5 overflow-hidden rounded-3xl bg-surface">
-                <button onClick={() => setView("cards")} className={row}>
+                <Link href="/my-cards" className={row}>
                   <Wallet className="h-5 w-5 shrink-0 text-cocoa-700" />
                   <span className="min-w-0 flex-1">
                     <span className="block">{si ? "මගේ කාඩ්පත්" : "My cards"}</span>
                     <span className="block truncate text-xs font-medium text-cocoa-500">{cardSummary}</span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-cocoa-300" />
-                </button>
+                </Link>
                 <Link href="/saved" className={row}>
                   <Heart className="h-5 w-5 text-cocoa-700" />
                   <span className="flex-1">{si ? "සුරැකි දීමනා" : "Saved deals"}</span>
@@ -225,7 +141,6 @@ export function AccountMenu() {
                 </button>
               </div>
             </div>
-          )}
         </div>
       )}
 
