@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Heart, Languages, LogOut, Loader2, Moon, Pencil, UserRound, Wallet, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Heart, Languages, LogOut, Loader2, Moon, Pencil, UserRound, Wallet, X } from "lucide-react";
 import { BANKS } from "@/lib/catalog";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
 import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { LogOutConfirm } from "./ConfirmDialog";
+import { ProfileSettings } from "./views/AccountView";
 
 /**
  * Avatar button + account panel (Google-account style). Everything the profile
@@ -22,13 +23,16 @@ export function AccountMenu() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [confirmOut, setConfirmOut] = useState(false);
+  const [view, setView] = useState<"main" | "profile">("main");
   const root = useRef<HTMLDivElement>(null);
 
   // Close on outside click, Esc and page change.
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // A confirm box opened from the panel lives outside it (portal): leave the panel open for it.
+    const inDialog = (t: EventTarget | null) => !!(t as Element | null)?.closest?.("[data-keep-menu]") || !!document.querySelector("[data-keep-menu]");
+    const onDown = (e: MouseEvent) => !root.current?.contains(e.target as Node) && !inDialog(e.target) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !inDialog(e.target) && setOpen(false);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -37,6 +41,9 @@ export function AccountMenu() {
     };
   }, [open]);
   useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) setView("main");
+  }, [open]);
 
   if (!user) return null;
   const initial = user.name.slice(0, 1).toUpperCase();
@@ -74,7 +81,23 @@ export function AccountMenu() {
           aria-label={si ? "ගිණුම" : "Account"}
           className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-[1.75rem] bg-cream-200 p-3 shadow-2xl ring-1 ring-cocoa/10 sm:absolute sm:inset-x-auto sm:right-6 sm:top-full sm:mt-2 sm:w-[380px]"
         >
-            <div className="animate-fade">
+          {view === "profile" ? (
+            <div key="profile" className="animate-slide-in">
+              <div className="mb-2 flex items-center gap-1">
+                <button
+                  onClick={() => setView("main")}
+                  className="grid h-9 w-9 place-items-center rounded-full text-cocoa transition hover:bg-cream-300"
+                  aria-label={si ? "ආපසු" : "Back"}
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </button>
+                <h2 className="flex-1 font-display text-lg tracking-tight text-cocoa">{si ? "ඔබේ profile එක" : "Your profile"}</h2>
+                <CloseButton onClick={() => setOpen(false)} />
+              </div>
+              <ProfileSettings si={si} compact />
+            </div>
+          ) : (
+            <div key="main" className="animate-fade">
               <div className="flex justify-end">
                 <CloseButton onClick={() => setOpen(false)} />
               </div>
@@ -88,11 +111,11 @@ export function AccountMenu() {
               </div>
 
               <div className="mb-2 overflow-hidden rounded-3xl bg-surface">
-                <Link href="/profile" className={row}>
+                <button onClick={() => setView("profile")} className={row}>
                   <UserRound className="h-5 w-5 text-deal-red" />
                   <span className="flex-1">{si ? "ඔබේ profile එක" : "Manage your profile"}</span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-cocoa-300" />
-                </Link>
+                </button>
               </div>
 
               {/* Cards + saved */}
@@ -139,6 +162,7 @@ export function AccountMenu() {
                 </button>
               </div>
             </div>
+          )}
         </div>
       )}
 

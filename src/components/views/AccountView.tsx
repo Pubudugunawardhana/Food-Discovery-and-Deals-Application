@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Check, KeyRound, Loader2, Lock, Mail, Trash2, UserRound } from "lucide-react";
@@ -48,17 +48,38 @@ export function AccountView() {
         </div>
       </header>
 
-      <NameCard si={si} />
-      <PasswordCard si={si} />
-      <DeleteCard si={si} onDeleting={() => setLeaving(true)} />
+      <ProfileSettings si={si} onDeleting={() => setLeaving(true)} />
     </div>
   );
 }
 
-function Card({ icon, title, sub, children, danger }: { icon: React.ReactNode; title: string; sub?: string; children: React.ReactNode; danger?: boolean }) {
+/** Smaller cards when shown inside the header account panel. */
+const Compact = createContext(false);
+
+/** Name, password and delete-account cards; used on /profile and in the header panel. */
+export function ProfileSettings({ si, compact = false, onDeleting }: { si: boolean; compact?: boolean; onDeleting?: () => void }) {
   return (
-    <section className={cn("rounded-3xl bg-surface p-5 shadow-card ring-1 sm:p-6", danger ? "ring-deal-red/20" : "ring-cocoa/5")}>
-      <div className="mb-5 flex items-start gap-3">
+    <Compact.Provider value={compact}>
+      <div className={compact ? "space-y-2" : "space-y-5"}>
+        <NameCard si={si} />
+        <PasswordCard si={si} />
+        <DeleteCard si={si} onDeleting={onDeleting ?? (() => {})} />
+      </div>
+    </Compact.Provider>
+  );
+}
+
+function Card({ icon, title, sub, children, danger }: { icon: React.ReactNode; title: string; sub?: string; children: React.ReactNode; danger?: boolean }) {
+  const compact = useContext(Compact);
+  return (
+    <section
+      className={cn(
+        "rounded-3xl bg-surface",
+        compact ? "p-4" : "p-5 shadow-card ring-1 sm:p-6",
+        !compact && (danger ? "ring-deal-red/20" : "ring-cocoa/5"),
+      )}
+    >
+      <div className={cn("flex items-start gap-3", compact ? "mb-4" : "mb-5")}>
         <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", danger ? "bg-deal-red/10 text-deal-red" : "bg-cream-200 text-deal-red")}>{icon}</span>
         <div>
           <h2 className="font-display text-lg tracking-tight text-cocoa">{title}</h2>

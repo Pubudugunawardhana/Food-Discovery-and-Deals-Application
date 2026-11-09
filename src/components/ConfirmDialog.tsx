@@ -54,7 +54,8 @@ export function ConfirmDialog({
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] grid place-items-center p-4">
+    // data-keep-menu: clicks in here must not close the header account panel behind it.
+    <div data-keep-menu className="fixed inset-0 z-[100] grid place-items-center p-4">
       <div className="absolute inset-0 animate-fade bg-night/50 backdrop-blur-sm" onClick={onCancel} />
       <div
         role="alertdialog"
