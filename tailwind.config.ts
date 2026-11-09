@@ -30,8 +30,10 @@ const config: Config = {
       },
       keyframes: {
         marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
+        fade: { from: { opacity: "0" }, to: { opacity: "1" } },
+        pop: { from: { opacity: "0", transform: "scale(.95) translateY(8px)" }, to: { opacity: "1", transform: "none" } },
       },
-      animation: { marquee: "marquee 40s linear infinite" },
+      animation: { marquee: "marquee 40s linear infinite", fade: "fade 150ms ease-out", pop: "pop 180ms ease-out" },
     },
   },
   plugins: [],

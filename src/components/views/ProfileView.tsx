@@ -11,6 +11,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { cn } from "@/lib/format";
 import { LangToggle } from "../LangToggle";
 import { ThemeToggle } from "../ThemeToggle";
+import { LogOutConfirm } from "../ConfirmDialog";
 
 type BankOffer = Pick<Offer, "id" | "banks">;
 const CARD_TYPES: MyCard["card"][] = ["credit", "debit"];
@@ -18,6 +19,7 @@ const CARD_TYPES: MyCard["card"][] = ["credit", "debit"];
 export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Bank[] }) {
   const { lang, user, authReady, myCards, toggleCard, saved, signOut, hydrated, needsLogin } = useApp();
   const si = lang === "si";
+  const [confirmOut, setConfirmOut] = useState(false);
   const usable = offers.filter((o) => usableWith(o, myCards)).length;
   const countFor = (card: MyCard) => offers.filter((o) => usableWith(o, [card])).length;
 
@@ -168,13 +170,24 @@ export function ProfileView({ offers, banks }: { offers: BankOffer[]; banks: Ban
 
         {user && (
           <button
-            onClick={() => void signOut()}
+            onClick={() => setConfirmOut(true)}
             className="flex h-12 items-center justify-center gap-2 rounded-3xl bg-surface text-sm font-extrabold text-cocoa-500 shadow-card ring-1 ring-cocoa/5 transition hover:text-deal-red sm:col-span-2 lg:col-span-1"
           >
             <LogOut className="h-4 w-4" /> {si ? "ලොග් අවුට් වන්න" : "Log out"}
           </button>
         )}
       </aside>
+
+      <LogOutConfirm
+        open={confirmOut}
+        si={si}
+        icon={<LogOut className="h-6 w-6" />}
+        onCancel={() => setConfirmOut(false)}
+        onConfirm={async () => {
+          await signOut();
+          setConfirmOut(false);
+        }}
+      />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
 import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
+import { LogOutConfirm } from "./ConfirmDialog";
 
 const CARD_TYPES: MyCard["card"][] = ["credit", "debit"];
 
@@ -24,6 +25,7 @@ export function AccountMenu() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
+  const [confirmOut, setConfirmOut] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
   // Close on outside click, Esc and page change.
@@ -181,7 +183,7 @@ export function AccountMenu() {
             <button
               onClick={() => {
                 setOpen(false);
-                void signOut();
+                setConfirmOut(true);
               }}
               className={cn(row, "hover:text-deal-red")}
             >
@@ -191,6 +193,17 @@ export function AccountMenu() {
           </div>
         </div>
       )}
+
+      <LogOutConfirm
+        open={confirmOut}
+        si={si}
+        icon={<LogOut className="h-6 w-6" />}
+        onCancel={() => setConfirmOut(false)}
+        onConfirm={async () => {
+          await signOut();
+          setConfirmOut(false);
+        }}
+      />
     </div>
   );
 }
