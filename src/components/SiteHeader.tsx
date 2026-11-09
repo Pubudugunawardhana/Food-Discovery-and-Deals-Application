@@ -11,7 +11,7 @@ import { Mascot } from "./Mascot";
 import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { AccountMenu } from "./AccountMenu";
-import { RestaurantsMenu } from "./RestaurantsMenu";
+import { BankOffersMenu, RestaurantsMenu } from "./RestaurantsMenu";
 
 export function SiteHeader() {
   const { saved, hydrated, lang, user, authReady } = useApp();
@@ -40,17 +40,7 @@ export function SiteHeader() {
           aria-label="Brands"
         >
           <RestaurantsMenu />
-          <Link
-            href="/bank-offers"
-            className={cn(
-              "rounded-full px-3 py-1.5 text-sm font-semibold transition",
-              path === "/bank-offers"
-                ? "bg-cocoa text-cream"
-                : "text-cocoa-700 hover:bg-cream-200",
-            )}
-          >
-            {lang === "si" ? "බැංකු දීමනා" : "Bank offers"}
-          </Link>
+          <BankOffersMenu />
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
