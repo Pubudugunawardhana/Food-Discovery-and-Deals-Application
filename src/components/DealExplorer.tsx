@@ -28,6 +28,7 @@ import {
   usableWith,
   categoryOf,
   sortOffers,
+  popularBankOffers,
   type SortKey,
 } from "@/lib/filters";
 import { DEAL_TYPE_LABELS, PRICE_BUCKETS, UI, one } from "@/lib/i18n";
@@ -302,8 +303,40 @@ export function DealExplorer({
                 icon={<CreditCard className="h-5 w-5" />}
                 title={one(UI.bankDeals, lang)}
                 count={bank.length}
+                subtitle={lang === "si" ? "වැඩිපුරම ජනප්‍රිය දීමනා" : "Most popular right now"}
+                action={
+                  // One pill per bank, like the supermarket strip.
+                  <div className="flex flex-wrap gap-2">
+                    {banks
+                      .map((b) => ({ b, count: bank.filter((o) => o.banks.some((x) => x.slug === b.slug)).length }))
+                      .filter((x) => x.count > 0)
+                      .sort((x, y) => y.count - x.count)
+                      .map(({ b, count }) => (
+                        <Link
+                          key={b.slug}
+                          href={`/bank-offers?bank=${b.slug}`}
+                          className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110"
+                          style={{ background: b.brand_color }}
+                        >
+                          {b.short_name} · {count}
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      ))}
+                  </div>
+                }
               >
-                <DealGrid offers={bank} />
+                <DealGrid offers={popularBankOffers(bank, 12)} />
+                {bank.length > 12 && (
+                  <div className="mt-6 flex justify-center">
+                    <Link
+                      href="/bank-offers"
+                      className="flex items-center gap-2 rounded-full bg-cocoa px-6 py-3 text-sm font-extrabold text-cream shadow-card transition hover:-translate-y-0.5 hover:bg-deal-red hover:text-white"
+                    >
+                      {lang === "si" ? `බැංකු දීමනා ${bank.length}ම බලන්න` : `See all ${bank.length} bank offers`}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                )}
               </Section>
             )}
           </div>
@@ -482,24 +515,34 @@ function Section({
   icon,
   title,
   count,
+  subtitle,
+  action,
   children,
 }: {
   icon: React.ReactNode;
   title: string;
   count: number;
+  subtitle?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div>
-      <h2 className="mb-4 flex items-center gap-2 font-display text-2xl tracking-tight text-cocoa sm:text-3xl">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-deal-red text-white shadow-badge">
-          {icon}
-        </span>
-        {title}
-        <span className="ml-1 rounded-full bg-surface px-2.5 py-0.5 font-sans text-sm font-bold text-cocoa-500 ring-1 ring-cocoa/10">
-          {count}
-        </span>
-      </h2>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 font-display text-2xl tracking-tight text-cocoa sm:text-3xl">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-deal-red text-white shadow-badge">
+              {icon}
+            </span>
+            {title}
+            <span className="ml-1 rounded-full bg-surface px-2.5 py-0.5 font-sans text-sm font-bold text-cocoa-500 ring-1 ring-cocoa/10">
+              {count}
+            </span>
+          </h2>
+          {subtitle && <p className="ml-11 mt-0.5 text-sm text-cocoa-500">{subtitle}</p>}
+        </div>
+        {action}
+      </div>
       {children}
     </div>
   );

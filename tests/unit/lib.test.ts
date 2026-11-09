@@ -166,3 +166,22 @@ test("UT-17 bank dining offers are grouped by kind of place", async () => {
   assert.equal(diningCategory(offer()), "fastfood", "restaurant deals (KFC) count too");
   assert.equal(diningCategory(offer({ brand: null })), null, "neither a restaurant nor a bank offer");
 });
+
+test("UT-18 popular bank offers: saves count, max per bank, one per place", async () => {
+  // Arrange
+  const { popularBankOffers } = await import("../../src/lib/filters");
+  const at = (id: string, bankSlug: string, merchant_name: string, over: Partial<Offer> = {}) =>
+    offer({ id, merchant_name, brand: null, source_kind: "bank", banks: [bank(bankSlug, "credit")], discount_percent: 15, ...over });
+  const list = [
+    at("a1", "ntb", "Pullman", { discount_percent: 50 }),
+    at("a2", "ntb", "Pullman", { discount_percent: 45 }), // same place → skipped
+    at("a3", "ntb", "Hilton", { discount_percent: 40 }),
+    at("a4", "ntb", "Cinnamon", { discount_percent: 35 }), // third NTB with perBank 2 → skipped
+    at("b1", "hnb", "Grillo's", { save_count: 20 }), // popular beats a bigger discount
+  ];
+  // Act
+  const ids = popularBankOffers(list, 3, 2).map((o) => o.id);
+  // Assert
+  assert.deepEqual(ids, ["b1", "a1", "a3"]);
+  assert.equal(popularBankOffers(list, 5, 2).length, 5, "tops up when there isn't enough variety");
+});

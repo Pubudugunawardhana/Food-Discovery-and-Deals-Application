@@ -112,3 +112,43 @@ export function featuredOffers(offers: Offer[], n = 5): Offer[] {
     (o.discount_percent ?? 0);
   return [...offers].sort((a, b) => score(b) - score(a)).slice(0, n);
 }
+
+/**
+ * The most popular bank card offers for the home page: pinned, most saved and shared,
+ * biggest discount. Spread out so one bank or one restaurant can't fill the whole row.
+ */
+export function popularBankOffers(offers: Offer[], n = 12, perBank = 3): Offer[] {
+  const score = (o: Offer) =>
+    (o.is_pinned ? 1000 : 0) +
+    o.save_count * 5 +
+    o.share_count * 3 +
+    (o.discount_percent ?? 0) +
+    (o.image_url ? 10 : 0) +
+    (o.banks.length > 1 ? 5 : 0);
+  const byBank = new Map<string, number>();
+  const places = new Set<string>();
+  const out: Offer[] = [];
+  for (const o of [...offers].sort((a, b) => score(b) - score(a))) {
+    const bank = o.banks[0]?.slug ?? "";
+    // "The Blue Water Hotel & Spa - Seven Seas" and "Blue Water Hotel and Spa" are one place.
+    const place = (o.merchant_name ?? o.title_en)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/^\s*the\s+/, "")
+      .trim()
+      .split(" ")
+      .slice(0, 2)
+      .join(" ");
+    if ((byBank.get(bank) ?? 0) >= perBank || places.has(place)) continue;
+    out.push(o);
+    byBank.set(bank, (byBank.get(bank) ?? 0) + 1);
+    places.add(place);
+    if (out.length === n) return out;
+  }
+  // Not enough variety: top up with the next best.
+  for (const o of [...offers].sort((a, b) => score(b) - score(a))) {
+    if (out.length === n) break;
+    if (!out.includes(o)) out.push(o);
+  }
+  return out;
+}
