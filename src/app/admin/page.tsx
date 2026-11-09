@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AdminDashboard, type AdminOffer, type AdminSource } from "@/components/admin/AdminDashboard";
 import { getFeedData } from "@/lib/data";
 import { getServerSupabase } from "@/lib/supabase/server";
+import { DEV_ADMIN_BYPASS } from "@/lib/devAdmin";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -10,8 +11,9 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const supabase = await getServerSupabase();
 
-  // Demo mode: read-only view of the snapshot.
-  if (!supabase) {
+  // Demo mode: read-only view of the snapshot. Also used on localhost for non-editors.
+  const editor = supabase ? await isEditor(supabase) : false;
+  if (!supabase || (DEV_ADMIN_BYPASS && !editor)) {
     const data = await getFeedData();
     const offers: AdminOffer[] = data.offers.map((o) => ({
       id: o.id,
@@ -81,4 +83,11 @@ export default async function AdminPage() {
   }));
 
   return <AdminDashboard offers={offers} sources={sources} demo={false} />;
+}
+
+async function isEditor(supabase: NonNullable<Awaited<ReturnType<typeof getServerSupabase>>>) {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return false;
+  const { data } = await supabase.from("profiles").select("role").eq("id", auth.user.id).maybeSingle();
+  return !!data && ["editor", "admin"].includes(data.role);
 }

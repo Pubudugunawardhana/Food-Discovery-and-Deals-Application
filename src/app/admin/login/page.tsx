@@ -6,6 +6,7 @@ import { Loader2, Lock, User } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { Mascot } from "@/components/Mascot";
 import { BRAND } from "@/lib/brand";
+import { DEV_ADMIN_BYPASS } from "@/lib/devAdmin";
 
 /**
  * Editors can sign in with a short username: "admin" → admin@offergiraffe.lk.
@@ -41,6 +42,8 @@ function LoginForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return router.push("/admin");
+    // localhost: Sign in with empty fields goes straight to the (read-only) panel.
+    if (DEV_ADMIN_BYPASS && !email && !password) return router.push(next);
     setBusy(true);
     setError(null);
     const { data, error } = await supabase.auth.signInWithPassword({ email: toEmail(email), password });
@@ -75,7 +78,7 @@ function LoginForm() {
           <span className="mb-1 block text-xs font-bold text-white/60">Username or email</span>
           <span className="relative block">
             <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
-            <input type="text" required={!!supabase} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username"
+            <input type="text" required={!!supabase && !DEV_ADMIN_BYPASS} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username"
               autoCapitalize="none" spellCheck={false} placeholder="admin"
               className="h-11 w-full rounded-xl bg-white/10 pl-9 pr-3 text-sm outline-none ring-deal-orange/60 focus:ring-2" />
           </span>
@@ -84,10 +87,15 @@ function LoginForm() {
           <span className="mb-1 block text-xs font-bold text-white/60">Password</span>
           <span className="relative block">
             <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
-            <input type="password" required={!!supabase} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password"
+            <input type="password" required={!!supabase && !DEV_ADMIN_BYPASS} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password"
               className="h-11 w-full rounded-xl bg-white/10 pl-9 pr-3 text-sm outline-none ring-deal-orange/60 focus:ring-2" />
           </span>
         </label>
+        {DEV_ADMIN_BYPASS && (
+          <p className="mb-3 rounded-xl bg-deal-amber/15 p-3 text-xs text-deal-amber">
+            Localhost: press Sign in with the fields empty to open the panel (read-only). The live site always needs an editor account.
+          </p>
+        )}
         {error && <p className="mb-3 text-sm text-deal-red">{error}</p>}
         <button disabled={busy} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-deal-red font-extrabold shadow-badge disabled:opacity-60">
           {busy && <Loader2 className="h-4 w-4 animate-spin" />} {supabase ? "Sign in" : "Continue"}

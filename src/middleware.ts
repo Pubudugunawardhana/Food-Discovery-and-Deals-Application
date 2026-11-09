@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/config";
+import { DEV_ADMIN_BYPASS } from "@/lib/devAdmin";
 
 /**
  * Refreshes the Supabase session cookie and guards /admin.
@@ -29,6 +30,8 @@ export async function middleware(req: NextRequest) {
 
   const isAdminRoute = req.nextUrl.pathname.startsWith("/admin") && !req.nextUrl.pathname.startsWith("/admin/login");
   if (!isAdminRoute) return res;
+  // localhost only: the page itself falls back to a read-only demo for non-editors.
+  if (DEV_ADMIN_BYPASS) return res;
 
   const redirect = (reason: string) => {
     const url = req.nextUrl.clone();
