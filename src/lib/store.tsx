@@ -95,6 +95,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setAuthReady(true);
         return;
       }
+      // Mark them signed in straight away (name refined below), so pages that need
+      // an account don't bounce back to /login while their data is still loading.
+      const fallbackName = (u.email ?? "").split("@")[0];
+      setUser((prev) => (prev?.id === u.id ? prev : { id: u.id, email: u.email ?? "", name: fallbackName }));
       // Saved deals: the account's bookmarks, plus anything saved in this browser before.
       const { data: marks } = await sb.from("user_bookmarks").select("offer_id").eq("user_id", u.id);
       const remoteSaved = new Set((marks ?? []).map((m) => m.offer_id as string));
@@ -109,7 +113,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const merged = mergeCards(remote, cardsRef.current);
       setMyCards(merged);
       if (merged.length !== remote.length) await sb.from("profiles").update({ my_cards: merged }).eq("id", u.id);
-      setUser({ id: u.id, email: u.email ?? "", name: data?.display_name || (u.email ?? "").split("@")[0] });
+      setUser({ id: u.id, email: u.email ?? "", name: data?.display_name || fallbackName });
       setAuthReady(true);
     };
 

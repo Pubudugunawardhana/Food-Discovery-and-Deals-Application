@@ -16,6 +16,8 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   onCancel,
+  confirmDisabled,
+  children,
 }: {
   open: boolean;
   icon?: React.ReactNode;
@@ -25,6 +27,10 @@ export function ConfirmDialog({
   cancelLabel: string;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
+  /** Keep the confirm button off until e.g. a typed check passes. */
+  confirmDisabled?: boolean;
+  /** Extra content under the message (inputs, errors). */
+  children?: React.ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -61,6 +67,7 @@ export function ConfirmDialog({
           {title}
         </h2>
         {message && <p className="mt-2 text-sm text-cocoa-500">{message}</p>}
+        {children && <div className="mt-4 text-left">{children}</div>}
         <div className="mt-6 grid grid-cols-2 gap-2.5">
           <button
             ref={cancelRef}
@@ -70,10 +77,14 @@ export function ConfirmDialog({
             {cancelLabel}
           </button>
           <button
-            disabled={busy}
+            disabled={busy || confirmDisabled}
             onClick={async () => {
               setBusy(true);
-              await onConfirm();
+              try {
+                await onConfirm();
+              } finally {
+                setBusy(false);
+              }
             }}
             className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-deal-red text-sm font-extrabold text-white shadow-badge transition hover:brightness-105 disabled:opacity-60"
           >

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Heart, Languages, LogOut, Loader2, Moon, Pencil, Wallet, X } from "lucide-react";
+import { ChevronRight, Heart, Languages, LogOut, Loader2, Moon, Pencil, UserRound, Wallet, X } from "lucide-react";
 import { BANKS } from "@/lib/catalog";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
@@ -85,6 +85,14 @@ export function AccountMenu() {
                   {initial}
                 </div>
                 <NameAndEmail />
+              </div>
+
+              <div className="mb-2 overflow-hidden rounded-3xl bg-surface">
+                <Link href="/profile" className={row}>
+                  <UserRound className="h-5 w-5 text-deal-red" />
+                  <span className="flex-1">{si ? "ඔබේ profile එක" : "Manage your profile"}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-cocoa-300" />
+                </Link>
               </div>
 
               {/* Cards + saved */}
