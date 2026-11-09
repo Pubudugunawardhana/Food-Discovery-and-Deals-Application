@@ -1,11 +1,13 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Lock, Mail } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { Mascot } from "@/components/Mascot";
 import { BRAND } from "@/lib/brand";
+
+const FORBIDDEN = "Signed in, but this account isn't an editor or admin. Ask an admin to give it the editor role.";
 
 function LoginForm() {
   const router = useRouter();
@@ -13,18 +15,35 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(params.get("reason") === "forbidden" ? "Your account does not have editor access." : null);
+  const reason = params.get("reason");
+  const [error, setError] = useState<string | null>(null);
   const supabase = getBrowserSupabase();
+  // Only allow a same-site path after sign-in (no "//evil.com" or "/\evil.com").
+  const nextRaw = params.get("next") || "/admin";
+  const next = /^\/(?![/\\])/.test(nextRaw) ? nextRaw : "/admin";
+
+  // The middleware sends signed-in users without the editor role back here with ?reason=forbidden.
+  useEffect(() => {
+    if (reason === "forbidden") setError(FORBIDDEN);
+  }, [reason]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return router.push("/admin");
     setBusy(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) return setError(error.message);
-    router.replace(params.get("next") || "/admin");
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setBusy(false);
+      return setError(error.message);
+    }
+    // Check the role here so a non-editor gets a clear message instead of bouncing back.
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+    if (!profile || !["editor", "admin"].includes(profile.role)) {
+      setBusy(false);
+      return setError(FORBIDDEN);
+    }
+    router.replace(next);
     router.refresh();
   };
 
