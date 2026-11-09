@@ -20,6 +20,7 @@ import type {
   Offer,
 } from "@/lib/types";
 import { EMPTY_FILTERS } from "@/lib/types";
+import { ITEM_CATEGORIES } from "@/lib/categories";
 import {
   isFiltering,
   offerMatches,
@@ -248,6 +249,15 @@ export function DealExplorer({
           ))}
         </div>
       </div>
+
+      {market && (
+        <AisleRow
+          offers={offers}
+          lang={lang}
+          value={filters.category ?? null}
+          onPick={(category) => onChange({ ...filters, category })}
+        />
+      )}
 
       <div className="pt-6">
         {results.length === 0 ? (
@@ -530,5 +540,57 @@ function Chip({
       )}
       {children}
     </button>
+  );
+}
+
+/** Supermarket pages: browse by aisle. Only aisles with offers are shown, with their counts. */
+function AisleRow({
+  offers,
+  lang,
+  value,
+  onPick,
+}: {
+  offers: Offer[];
+  lang: Lang;
+  value: string | null;
+  onPick: (category: string | null) => void;
+}) {
+  const aisles = ITEM_CATEGORIES.map((c) => ({
+    ...c,
+    count: offers.filter((o) => (o.item_category ?? (o.banks.length ? null : "other")) === c.key).length,
+  })).filter((c) => c.count > 0);
+  // Before the store's items are categorised everything is "other": nothing to browse yet.
+  if (aisles.length < 2) return null;
+
+  return (
+    <div className="pt-5">
+      <h2 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-cocoa-500">
+        {lang === "si" ? "කාණ්ඩ අනුව බලන්න" : "Shop by category"}
+      </h2>
+      <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {aisles.map((c) => {
+          const on = value === c.key;
+          return (
+            <button
+              key={c.key}
+              onClick={() => onPick(on ? null : c.key)}
+              aria-pressed={on}
+              className={cn(
+                "flex shrink-0 items-center gap-2.5 rounded-2xl py-2 pl-2 pr-4 text-left shadow-sm ring-1 transition active:scale-95",
+                on ? "bg-cocoa text-cream ring-cocoa" : "bg-surface text-cocoa ring-cocoa/10 hover:ring-cocoa/30",
+              )}
+            >
+              <span className={cn("grid h-9 w-9 place-items-center rounded-xl text-lg", on ? "bg-cream/15" : "bg-cream-100")}>{c.emoji}</span>
+              <span>
+                <span className="block whitespace-nowrap text-sm font-extrabold leading-tight">{lang === "si" ? c.si : c.en}</span>
+                <span className={cn("block text-xs", on ? "text-cream/70" : "text-cocoa-500")}>
+                  {c.count} {lang === "si" ? "දීමනා" : c.count === 1 ? "deal" : "deals"}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

@@ -34,6 +34,7 @@ export function toOffer(
     save_count: 0,
     share_count: 0,
     merchant_name: s.merchantName,
+    item_category: s.category ?? null,
     brand: brands.find((b) => b.slug === s.brandSlug) ?? null,
     banks: s.banks.flatMap((x) => {
       const bank = banks.find((b) => b.slug === x.bankSlug);

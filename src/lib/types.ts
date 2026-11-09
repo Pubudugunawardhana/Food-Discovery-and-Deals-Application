@@ -78,6 +78,8 @@ export interface Offer {
   share_count: number;
   /** Restaurant for bank offers outside our brand list (e.g. "Hilton Colombo"). */
   merchant_name: string | null;
+  /** Supermarket aisle (groceries, snacks…); null for restaurant and bank offers. */
+  item_category?: string | null;
   brand: Brand | null;
   banks: OfferBank[];
 }
@@ -108,6 +110,8 @@ export interface FeedFilters {
   banks: string[]; // bank slugs
   price: PriceBucket;
   card: CardFilter;
+  /** Supermarket aisle (an ITEM_CATEGORIES key). */
+  category?: string | null;
   /** Only offers that work with the visitor's saved cards. */
   mine: boolean;
 }
@@ -121,4 +125,4 @@ export interface MyCard {
 /** Which kind of bank card the visitor has. "credit_debit" offers match both. */
 export type CardFilter = "all" | "credit" | "debit";
 
-export const EMPTY_FILTERS: FeedFilters = { query: "", brands: [], dealTypes: [], banks: [], price: "all", card: "all", mine: false };
+export const EMPTY_FILTERS: FeedFilters = { query: "", brands: [], dealTypes: [], banks: [], price: "all", card: "all", mine: false, category: null };

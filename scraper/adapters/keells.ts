@@ -1,5 +1,6 @@
 import type { Adapter, ScrapedOffer } from "../lib/types";
 import { captureJsonAll } from "../lib/http";
+import { keellsCategory } from "../lib/categories";
 
 const SITE = "https://www.keellssuper.com";
 /** Promotions page; its "View All Keells Deals" list loads 20 items per batch as you scroll. */
@@ -16,6 +17,8 @@ interface KItem {
   isPromotionApplied: boolean;
   promotionDiscountValue: number; // rupees off per unit
   uom: string | null;
+  departmentCode?: string | null;
+  subDepartmentCode?: string | null;
 }
 interface KPromo {
   itemID: number;
@@ -51,7 +54,7 @@ export function parseKeells(input: string | KBatch[]): ScrapedOffer[] {
     const price = Math.round(i.amount - off); // the site shows whole rupees (475 − 71.96 → Rs 403.00)
     const pct = promo?.isPercentagePromotion && promo.discountPercentage > 0 ? Math.round(promo.discountPercentage) : Math.round((off / i.amount) * 100);
     const nexus = !!promo?.isNexusDeal;
-    const name = i.name.trim();
+    const name = i.name.replace(/<\(>&<\)>/g, "&").replace(/\s+/g, " ").trim(); // site escapes "&" as "<(>&<)>"
     offers.push({
       externalId: `keells-${i.itemCode}`,
       title: name,
@@ -69,6 +72,7 @@ export function parseKeells(input: string | KBatch[]): ScrapedOffer[] {
       brandSlug: "keells",
       merchantName: null,
       banks: [],
+      category: keellsCategory(i.departmentCode, i.subDepartmentCode, name),
     });
   }
   // Biggest discounts first, capped so one store can't flood the site.

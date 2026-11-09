@@ -60,6 +60,8 @@ export function offerMatches(o: Offer, f: FeedFilters, cards: MyCard[] = []): bo
   // "My cards" only filters once the visitor has cards (signed out it has none).
   if (f.mine && cards.length && !usableWith(o, cards)) return false;
   if (f.card !== "all" && !cardMatches(o, f.card)) return false;
+  // Bank card offers at a store have no aisle; they are under the card chips instead.
+  if (f.category && (o.item_category ?? (o.banks.length ? null : "other")) !== f.category) return false;
   if (f.brands.length && !(o.brand && f.brands.includes(o.brand.slug))) return false;
   if (f.dealTypes.length && !f.dealTypes.includes(o.deal_type)) return false;
   if (f.banks.length && !o.banks.some((b) => f.banks.includes(b.slug))) return false;
@@ -76,7 +78,7 @@ export function offerMatches(o: Offer, f: FeedFilters, cards: MyCard[] = []): bo
 }
 
 export function isFiltering(f: FeedFilters) {
-  return Boolean(f.query.trim() || f.brands.length || f.dealTypes.length || f.banks.length || f.price !== "all" || f.card !== "all" || f.mine);
+  return Boolean(f.query.trim() || f.brands.length || f.dealTypes.length || f.banks.length || f.price !== "all" || f.card !== "all" || f.mine || !!f.category);
 }
 
 export type SortKey = "newest" | "discount" | "price";

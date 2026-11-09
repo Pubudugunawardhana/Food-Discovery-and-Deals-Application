@@ -213,6 +213,8 @@ async function syncSource(sb: SupabaseClient, r: Result) {
         expires_at: o.expiresAt,
         last_seen_at: startedAt,
         missed_runs: 0,
+        // Only supermarket adapters send it (needs migration 007).
+        ...(o.category !== undefined ? { item_category: o.category } : {}),
       }));
       const { data: saved, error } = await sb
         .from("offers")

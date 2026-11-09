@@ -1,4 +1,5 @@
 import type { CardType, DealType, SourceSlug } from "../../src/lib/types";
+import type { ItemCategory } from "../../src/lib/categories";
 
 export type { SourceSlug };
 
@@ -25,6 +26,8 @@ export interface ScrapedOffer {
   merchantName: string | null;
   /** Bank card partners (bank sources always set this). */
   banks: { bankSlug: string; cardType: CardType; discountPercent: number | null }[];
+  /** Supermarket aisle (Keells / Cargills items only). */
+  category?: ItemCategory | null;
 }
 
 export interface Adapter {

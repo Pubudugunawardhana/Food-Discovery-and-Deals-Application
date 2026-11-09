@@ -1,6 +1,7 @@
 import type { Adapter, ScrapedOffer } from "../lib/types";
 import { captureJsonAll } from "../lib/http";
 import { parsePercent } from "../lib/parse";
+import { cargillsCategory } from "../lib/categories";
 
 const SITE = "https://cargillsonline.com";
 const MAX_ITEMS = 400;
@@ -17,6 +18,7 @@ interface CItem {
   Mrp: string; // normal price
   DiscountAmount: string | null; // "25.00%" or "Rs. 175.00"
   EnId: string;
+  CategoryCode?: string | null;
 }
 
 const slug = (s: string) =>
@@ -58,6 +60,7 @@ export function parseCargills(input: string | CItem[] | CItem[][]): ScrapedOffer
       validFrom: null,
       expiresAt: null,
       brandSlug: "cargills",
+      category: cargillsCategory(i.CategoryCode, name),
       merchantName: null,
       banks: [],
     });

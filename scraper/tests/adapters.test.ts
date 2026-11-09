@@ -131,3 +131,21 @@ test("cargills: only items below the normal price, absolute links", () => {
   assert.ok(biscuit.sourceUrl.startsWith("https://cargillsonline.com/ProductDetails/Deals-of-the-Month/Maliban-Chocolate-Cream-Biscuit?ID="));
   assert.ok(offers.every((o) => o.offerPrice! < o.originalPrice!));
 });
+
+test("supermarket aisles from the stores' own category codes", async () => {
+  const { keellsCategory, cargillsCategory } = await import("../lib/categories");
+  assert.equal(keellsCategory("B", "B0H", "Watawala Tea 200g"), "drinks");
+  assert.equal(keellsCategory("B", "B0G", "Ambewela Non-Fat Milk 1L"), "dairy");
+  assert.equal(keellsCategory("G", "GBS", "Munchee Chocolate Chip Cookies 100g"), "snacks");
+  assert.equal(keellsCategory("H", "H2L", "Vim Liquid Refill Pouch 500ml"), "household");
+  assert.equal(keellsCategory("H", "H2A", "Pears Baby Cream 300ml"), "baby", "the name wins for baby items");
+  assert.equal(keellsCategory("H", "H2H", "Friends Adult Diaper Medium 10S"), "personal");
+  assert.equal(keellsCategory("Z", "Z99", "Bairaha Chicken Sausage 500g"), "meat", "unknown codes fall back to the name");
+  assert.equal(cargillsCategory("SC", "Maliban Chocolate Cream Biscuit"), "snacks");
+  assert.equal(cargillsCategory("HB", "Lux Magical Orchid Bodywash"), "personal");
+  assert.equal(cargillsCategory("ST", "Atlas Drawing Book"), "other");
+  const keells = bySlug("keells").parseFixture(fixture("keells.json"));
+  const cargills = bySlug("cargills").parseFixture(fixture("cargills.json"));
+  assert.ok([...keells, ...cargills].every((o) => o.category), "every store item gets an aisle");
+  assert.ok(!keells.some((o) => o.title.includes("<(>")), "Keells' escaped & is cleaned");
+});
