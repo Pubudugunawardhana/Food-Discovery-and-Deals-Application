@@ -13,7 +13,8 @@ import { DealVisual } from "./DealVisual";
 import { headline } from "@/lib/offerText";
 import { SaveButton } from "./SaveButton";
 
-export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number }) {
+/** `vertical`: always the tall card (image on top), e.g. in narrow horizontal scrollers on phones. */
+export function DealCard({ offer, index = 0, vertical = false }: { offer: Offer; index?: number; vertical?: boolean }) {
   const { lang, myCards } = useApp();
   const mine = usableWith(offer, myCards);
   const expiry = expiryLabel(offer.expires_at);
@@ -29,14 +30,21 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.35, delay: Math.min(index % 8, 7) * 0.04 }}
       className={cn(
-        "group relative flex flex-row overflow-hidden rounded-2xl bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift min-[560px]:flex-col",
+        "group relative flex overflow-hidden rounded-2xl bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift",
+        vertical ? "h-full flex-col" : "flex-row min-[560px]:flex-col",
         mine ? "ring-2 ring-deal-green/70" : "ring-1 ring-cocoa/5",
       )}
     >
       <Link href={`/deal/${offer.id}`} className="absolute inset-0 z-10" aria-label={offer.title_en} />
 
-      <div className="relative w-[38%] shrink-0 overflow-hidden min-[560px]:w-auto">
-        <DealVisual offer={offer} className="h-full min-h-[148px] min-[560px]:aspect-[4/3] min-[560px]:h-auto transition duration-500 group-hover:scale-[1.03]" />
+      <div className={cn("relative shrink-0 overflow-hidden", vertical ? "w-auto" : "w-[38%] min-[560px]:w-auto")}>
+        <DealVisual
+          offer={offer}
+          className={cn(
+            "transition duration-500 group-hover:scale-[1.03]",
+            vertical ? "aspect-[4/3] h-auto" : "h-full min-h-[148px] min-[560px]:aspect-[4/3] min-[560px]:h-auto",
+          )}
+        />
         <div className="absolute left-2.5 top-2.5 z-20 flex flex-col items-start gap-1.5">
           <span className="rounded-lg bg-deal-red px-2 py-1 font-display text-sm leading-none text-white shadow-badge">{headline(offer)}</span>
           {fresh && (
@@ -45,10 +53,16 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
             </span>
           )}
         </div>
-        <SaveButton offerId={offer.id} className="absolute bottom-2 left-2 z-20 min-[560px]:bottom-auto min-[560px]:left-auto min-[560px]:right-2.5 min-[560px]:top-2.5" />
+        <SaveButton
+          offerId={offer.id}
+          className={cn(
+            "absolute z-20",
+            vertical ? "right-2.5 top-2.5" : "bottom-2 left-2 min-[560px]:bottom-auto min-[560px]:left-auto min-[560px]:right-2.5 min-[560px]:top-2.5",
+          )}
+        />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col p-3 min-[560px]:p-3.5">
+      <div className={cn("flex min-w-0 flex-1 flex-col", vertical ? "p-3.5" : "p-3 min-[560px]:p-3.5")}>
         <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide">
           <span className="h-2 w-2 rounded-full" style={{ background: color }} />
           <span className="truncate text-cocoa-500">{who}</span>
@@ -77,9 +91,9 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
         )}
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-          <div className="min-w-0">
+          <div className="shrink-0">
             {offer.offer_price != null ? (
-              <div className="font-display text-xl leading-none text-cocoa">{formatLKR(offer.offer_price)}</div>
+              <div className="whitespace-nowrap font-display text-xl leading-none text-cocoa">{formatLKR(offer.offer_price)}</div>
             ) : offer.promo_code ? (
               <div className="font-mono text-sm font-bold tracking-wider text-deal-red">{offer.promo_code}</div>
             ) : null}
@@ -93,9 +107,9 @@ export function DealCard({ offer, index = 0 }: { offer: Offer; index?: number })
             href={offer.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative z-20 flex shrink-0 items-center gap-1 rounded-full bg-cocoa px-3 py-1.5 text-[11px] font-bold text-cream transition hover:bg-deal-red hover:text-white"
+            className="relative z-20 flex min-w-0 items-center gap-1 rounded-full bg-cocoa px-3 py-1.5 text-[11px] font-bold text-cream transition hover:bg-deal-red hover:text-white"
           >
-            {sourceSite(offer.source)} <ExternalLink className="h-3 w-3" />
+            <span className="truncate">{sourceSite(offer.source)}</span> <ExternalLink className="h-3 w-3 shrink-0" />
           </a>
         </div>
       </div>

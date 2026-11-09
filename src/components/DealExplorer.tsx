@@ -51,6 +51,7 @@ export function DealExplorer({
   showSearch = true,
   showCardFilter = true,
   bankChips = false,
+  market = false,
 }: {
   offers: Offer[];
   brands: Brand[];
@@ -63,9 +64,11 @@ export function DealExplorer({
   showCardFilter?: boolean;
   /** Bank offers page: quick chips are Credit / Debit and one per bank. */
   bankChips?: boolean;
+  /** Supermarket page: biggest discounts first, % / Rs. off chips, no restaurant chips. */
+  market?: boolean;
 }) {
   const { lang, myCards, needsLogin } = useApp();
-  const [sort, setSort] = useState<SortKey>("newest");
+  const [sort, setSort] = useState<SortKey>(market ? "discount" : "newest");
   const [sheet, setSheet] = useState(false);
 
   const results = useMemo(
@@ -126,12 +129,22 @@ export function DealExplorer({
         ]
       : []),
     ...(
-      (bankChips ? [] : [
-        ["bogo", "🔥 1+1"],
-        ["percentage_off", `% ${lang === "si" ? "වට්ටම්" : "Off"}`],
-        ["bucket", `🍗 ${lang === "si" ? "බකට්" : "Buckets"}`],
-      ]) as [DealType, string][]
-    ).map(([d, label]) => ({
+      (bankChips
+        ? []
+        : market
+          ? [
+              ["percentage_off", `% ${lang === "si" ? "වට්ටම්" : "Off"}`],
+              ["flat_off", `🏷️ ${lang === "si" ? "රු. අඩු" : "Rs. off"}`],
+            ]
+          : [
+              ["bogo", "🔥 1+1"],
+              ["percentage_off", `% ${lang === "si" ? "වට්ටම්" : "Off"}`],
+              ["bucket", `🍗 ${lang === "si" ? "බකට්" : "Buckets"}`],
+            ]) as [DealType, string][]
+    )
+      // On supermarket pages only offer chips that would find something.
+      .filter(([d]) => !market || offers.some((o) => o.deal_type === d))
+      .map(([d, label]) => ({
       key: d,
       label,
       on: filters.dealTypes.includes(d),
@@ -167,7 +180,7 @@ export function DealExplorer({
                 onChange={(e) =>
                   onChange({ ...filters, query: e.target.value })
                 }
-                placeholder={one(UI.searchPlaceholder, lang)}
+                placeholder={market ? (lang === "si" ? "සොයන්න: biscuits, rice, shampoo…" : "Search: biscuits, rice, shampoo…") : one(UI.searchPlaceholder, lang)}
                 className="h-10 w-full rounded-full bg-surface pl-9 pr-9 text-sm text-cocoa shadow-sm outline-none ring-1 ring-cocoa/10 placeholder:text-cocoa-300 focus:ring-2 focus:ring-deal-orange [&::-webkit-search-cancel-button]:hidden"
               />
               {filters.query && (
@@ -219,7 +232,7 @@ export function DealExplorer({
               + {lang === "si" ? "මගේ කාඩ්පත් එක් කරන්න" : "Add my cards"}
             </Link>
           )}
-          {banks.length > 0 && !bankChips && (
+          {banks.length > 0 && !bankChips && !market && (
             <Link href="/bank-offers" className={quickChipClass(false)}>
               <CreditCard className="h-3.5 w-3.5" />
               {lang === "si" ? "බැංකු දීමනා" : "Bank offers"}

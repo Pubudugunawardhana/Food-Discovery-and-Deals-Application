@@ -47,7 +47,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         officialUrl={source.url}
         officialLabel={`Open ${source.site}`}
       />
-      <ListingView offers={list} brands={[]} banks={BANKS} />
+      <ListingView offers={list} brands={[]} banks={BANKS} market={market} />
     </>
   );
 }

@@ -49,8 +49,8 @@ export function SupermarketStrip({ market }: { market: MarketSummary }) {
 
       <div className="no-scrollbar -mx-4 mt-5 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
         {market.top.map((o, i) => (
-          <div key={o.id} className="w-[250px] shrink-0 snap-start sm:w-[270px]">
-            <DealCard offer={o} index={i} />
+          <div key={o.id} className="w-[230px] shrink-0 snap-start sm:w-[270px]">
+            <DealCard offer={o} index={i} vertical />
           </div>
         ))}
       </div>
