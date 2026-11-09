@@ -115,3 +115,52 @@ export async function captureJson<T>(pageUrl: string, match: RegExp, timeoutMs =
     await ctx.close();
   }
 }
+
+/**
+ * Like captureJson, but keeps every matching JSON response: for pages that load
+ * their list in batches as you scroll (infinite scroll). `prepare` can move the
+ * page first (e.g. follow a link whose id changes monthly). Scrolls until no new
+ * batch arrives for `idleMs`, or `maxResponses` batches were read.
+ */
+export async function captureJsonAll<T>(
+  pageUrl: string,
+  match: RegExp,
+  opts: { scroll?: boolean; maxResponses?: number; idleMs?: number; timeoutMs?: number; prepare?: (page: import("playwright").Page) => Promise<void> } = {},
+): Promise<T[]> {
+  const { scroll = false, maxResponses = 30, idleMs = 6_000, timeoutMs = 90_000 } = opts;
+  await assertAllowed(pageUrl);
+  const browser = await getBrowser();
+  const ctx = await browser.newContext({ userAgent: USER_AGENT, viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const page = await ctx.newPage();
+  const bodies: T[] = [];
+  let last = Date.now();
+  page.on("response", async (r: Response) => {
+    if (!match.test(r.url()) || r.status() !== 200 || r.request().method() === "OPTIONS") return;
+    try {
+      bodies.push((await r.json()) as T);
+      last = Date.now();
+    } catch {
+      /* body discarded or not JSON */
+    }
+  });
+  try {
+    await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    if (opts.prepare) await opts.prepare(page);
+    const started = Date.now();
+    // Wait for the first batch.
+    while (!bodies.length && Date.now() - started < timeoutMs) await page.waitForTimeout(500);
+    if (!bodies.length) throw new Error(`no readable response matching ${match} within ${timeoutMs / 1000}s`);
+    if (scroll) {
+      last = Date.now();
+      while (bodies.length < maxResponses && Date.now() - last < idleMs && Date.now() - started < timeoutMs * 3) {
+        await page.mouse.wheel(0, 4000);
+        await page.waitForTimeout(1200); // gentle: one batch at a time
+      }
+    } else {
+      await page.waitForTimeout(1500);
+    }
+    return bodies;
+  } finally {
+    await ctx.close();
+  }
+}

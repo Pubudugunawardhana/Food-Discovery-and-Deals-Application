@@ -9,5 +9,7 @@ import { peoples } from "./peoples";
 import { seylan } from "./seylan";
 import { ntb } from "./ntb";
 import { ndb } from "./ndb";
+import { keells } from "./keells";
+import { cargills } from "./cargills";
 
-export const ADAPTERS: Adapter[] = [kfc, pizzaHut, dominos, hnb, comBank, boc, peoples, seylan, ntb, ndb];
+export const ADAPTERS: Adapter[] = [kfc, pizzaHut, dominos, hnb, comBank, boc, peoples, seylan, ntb, ndb, keells, cargills];

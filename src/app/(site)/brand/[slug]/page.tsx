@@ -10,7 +10,7 @@ import type { SourceSlug } from "@/lib/types";
 export const revalidate = 1800;
 export const dynamicParams = false;
 
-const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🍕" };
+const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🍕", keells: "🛒", cargills: "🛒" };
 
 export function generateStaticParams() {
   return BRANDS.map((b) => ({ slug: b.slug }));
@@ -19,7 +19,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const brand = BRANDS.find((b) => b.slug === slug);
-  return brand ? { title: `${brand.name_en} offers today`, description: `All current ${brand.name_en} Sri Lanka deals, plus bank card discounts at ${brand.name_en}.` } : {};
+  if (!brand) return {};
+  return brand.category === "supermarket"
+    ? { title: `${brand.name_en} promotions today`, description: `Every current ${brand.name_en} Sri Lanka promotion and discount, biggest savings first.` }
+    : { title: `${brand.name_en} offers today`, description: `All current ${brand.name_en} Sri Lanka deals, plus bank card discounts at ${brand.name_en}.` };
 }
 
 export default async function BrandPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,14 +31,16 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   if (!brand) notFound();
   const { offers } = await getFeedData();
   // Includes bank card offers at this brand (e.g. "HNB: 50% off @ Pizza Hut").
-  const list = sortOffers(offers.filter((o) => o.brand?.slug === slug), "newest");
+  const market = brand.category === "supermarket";
+  // Supermarkets list hundreds of items: biggest savings first is the useful order there.
+  const list = sortOffers(offers.filter((o) => o.brand?.slug === slug), market ? "discount" : "newest");
   const source = SOURCES[slug as SourceSlug];
 
   return (
     <>
       <ListingBanner
-        kicker="Restaurant deals"
-        title={`${brand.name_en} offers`}
+        kicker={market ? "Supermarket deals" : "Restaurant deals"}
+        title={market ? `${brand.name_en} promotions` : `${brand.name_en} offers`}
         color={brand.brand_color}
         emoji={EMOJI[slug] ?? "🍽️"}
         count={list.length}

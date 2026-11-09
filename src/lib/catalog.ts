@@ -7,7 +7,16 @@ export const BRANDS: Brand[] = [
   { id: "b-kfc", slug: "kfc", name_en: "KFC", name_si: "කේඑෆ්සී", category: "fast_food", logo_url: null, brand_color: "#E4002B" },
   { id: "b-ph", slug: "pizza-hut", name_en: "Pizza Hut", name_si: "පීසා හට්", category: "pizza", logo_url: null, brand_color: "#C8102E" },
   { id: "b-dom", slug: "dominos", name_en: "Domino's", name_si: "ඩොමිනෝස්", category: "pizza", logo_url: null, brand_color: "#006491" },
+  { id: "b-keells", slug: "keells", name_en: "Keells", name_si: "කීල්ස්", category: "supermarket", logo_url: null, brand_color: "#0B8B44" },
+  { id: "b-cargills", slug: "cargills", name_en: "Cargills Food City", name_si: "කාගිල්ස් ෆුඩ් සිටි", category: "supermarket", logo_url: null, brand_color: "#E2231A" },
 ];
+
+/** Restaurants and fast food (the main feed). */
+export const RESTAURANTS = BRANDS.filter((b) => b.category !== "supermarket");
+/** Supermarkets: shown in their own section, not in the main feed. */
+export const SUPERMARKETS = BRANDS.filter((b) => b.category === "supermarket");
+const SUPERMARKET_SLUGS = new Set(SUPERMARKETS.map((b) => b.slug));
+export const isSupermarketOffer = (o: { brand: { slug: string } | null }) => !!o.brand && SUPERMARKET_SLUGS.has(o.brand.slug);
 
 export const BANKS: Bank[] = [
   { id: "k-hnb", slug: "hnb", name_en: "Hatton National Bank", name_si: "හැටන් නැෂනල් බැංකුව", short_name: "HNB", brand_color: "#F28C00" },
@@ -31,6 +40,8 @@ export const SOURCES: Record<SourceSlug, { name: string; site: string; kind: "br
   seylan: { name: "Seylan", site: "Seylan.lk", kind: "bank", url: "https://www.seylan.lk/promotions/cards/dining" },
   ntb: { name: "NTB", site: "NationsTrust.com", kind: "bank", url: "https://www.nationstrust.com/promotions" },
   ndb: { name: "NDB", site: "NDBBank.com", kind: "bank", url: "https://www.ndbbank.com/cards/card-offers/restaurants-pubs" },
+  keells: { name: "Keells", site: "KeellsSuper.com", kind: "brand", url: "https://www.keellssuper.com/keells-promotions" },
+  cargills: { name: "Cargills Food City", site: "CargillsOnline.com", kind: "brand", url: "https://cargillsonline.com/" },
 };
 
 /** bank slug (catalog) ↔ source slug (scraper) */

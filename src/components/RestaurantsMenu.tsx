@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, X } from "lucide-react";
-import { BANKS, BRANDS, bankCode } from "@/lib/catalog";
+import { BANKS, RESTAURANTS, SUPERMARKETS, bankCode } from "@/lib/catalog";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
 
@@ -12,6 +12,8 @@ const BRAND_INFO: Record<string, { emoji: string; en: string; si: string }> = {
   kfc: { emoji: "🍗", en: "Fried chicken, buckets & combos", si: "බැදපු චිකන්, බකට් සහ කොම්බෝ" },
   "pizza-hut": { emoji: "🍕", en: "Pizzas, pastas & meal deals", si: "පීසා, පැස්ටා සහ meal deals" },
   dominos: { emoji: "🍕", en: "Pizzas, sides & 1+1 offers", si: "පීසා, sides සහ 1+1 දීමනා" },
+  keells: { emoji: "🛒", en: "Keells Deals & Nexus prices", si: "Keells Deals සහ Nexus මිල" },
+  cargills: { emoji: "🛒", en: "Deals of the Month", si: "මාසයේ දීමනා" },
 };
 
 interface MenuItem {
@@ -31,14 +33,38 @@ export function RestaurantsMenu() {
   return (
     <NavMenu
       label={si ? "අවන්හල්" : "Restaurants"}
-      active={path.startsWith("/brand/")}
-      items={BRANDS.map((b) => {
+      active={RESTAURANTS.some((b) => path === `/brand/${b.slug}`)}
+      items={RESTAURANTS.map((b) => {
         const info = BRAND_INFO[b.slug];
         return {
           href: `/brand/${b.slug}`,
           name: b.name_en,
           sub: info ? (si ? info.si : info.en) : "",
           tile: <span className="text-xl">{info?.emoji ?? "🍽️"}</span>,
+          color: b.brand_color,
+          current: path === `/brand/${b.slug}`,
+        };
+      })}
+    />
+  );
+}
+
+/** Header "Supermarkets" item: Keells, Cargills… */
+export function SupermarketsMenu() {
+  const { lang } = useApp();
+  const si = lang === "si";
+  const path = usePathname();
+  return (
+    <NavMenu
+      label={si ? "සුපර්මාර්කට්" : "Supermarkets"}
+      active={SUPERMARKETS.some((b) => path === `/brand/${b.slug}`)}
+      items={SUPERMARKETS.map((b) => {
+        const info = BRAND_INFO[b.slug];
+        return {
+          href: `/brand/${b.slug}`,
+          name: b.name_en,
+          sub: info ? (si ? info.si : info.en) : "",
+          tile: <span className="text-xl">{info?.emoji ?? "🛒"}</span>,
           color: b.brand_color,
           current: path === `/brand/${b.slug}`,
         };

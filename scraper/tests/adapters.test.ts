@@ -95,3 +95,30 @@ test("parse helpers", () => {
   assert.equal(parseValidTill("every Friday from 30th October to 25th December 2026"), "2026-12-25T23:59:00+05:30");
   assert.equal(tidyTitle("8PCS H&C BUCKET+ZESTY FULL CHICKEN"), "8 Pcs H&C Bucket + Zesty Full Chicken");
 });
+
+test("keells: offer price from the promotion, biggest discounts first", () => {
+  const offers = bySlug("keells").parseFixture(fixture("keells.json"));
+  const flora = offers.find((o) => o.externalId === "keells-5654");
+  assert.ok(flora, "expected the Flora tissue box");
+  assert.equal(flora.originalPrice, 475);
+  assert.equal(flora.offerPrice, 403);
+  assert.equal(flora.discountPercent, 15);
+  assert.equal(flora.brandSlug, "keells");
+  assert.equal(flora.sourceUrl, "https://www.keellssuper.com/productDetail?itemcode=5654");
+  assert.ok(flora.imageUrl!.startsWith("https://essstr.blob.core.windows.net/"));
+  assert.ok(offers.every((o) => o.offerPrice! < o.originalPrice!));
+  for (let i = 1; i < offers.length; i++) assert.ok((offers[i - 1].discountPercent ?? 0) >= (offers[i].discountPercent ?? 0));
+});
+
+test("cargills: only items below the normal price, absolute links", () => {
+  const offers = bySlug("cargills").parseFixture(fixture("cargills.json"));
+  const biscuit = offers.find((o) => o.externalId === "cargills-SC10330");
+  assert.ok(biscuit, "expected Maliban Chocolate Cream Biscuit");
+  assert.equal(biscuit.offerPrice, 360);
+  assert.equal(biscuit.originalPrice, 480);
+  assert.equal(biscuit.discountPercent, 25);
+  assert.match(biscuit.title, /400g$/);
+  assert.ok(biscuit.imageUrl!.startsWith("https://cargillsonline.com/VendorItems/"));
+  assert.ok(biscuit.sourceUrl.startsWith("https://cargillsonline.com/ProductDetails/Deals-of-the-Month/Maliban-Chocolate-Cream-Biscuit?ID="));
+  assert.ok(offers.every((o) => o.offerPrice! < o.originalPrice!));
+});

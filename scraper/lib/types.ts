@@ -37,4 +37,6 @@ export interface Adapter {
   /** Parse a saved fixture (offline tests and demo snapshot). */
   parseFixture(raw: string): ScrapedOffer[];
   fixture: string;
+  /** Check this source at most this often (default: every run). Supermarket promotions change weekly. */
+  minIntervalMinutes?: number;
 }

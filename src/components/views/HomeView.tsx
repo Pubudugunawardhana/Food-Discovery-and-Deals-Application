@@ -7,8 +7,9 @@ import { featuredOffers } from "@/lib/filters";
 import { Hero } from "../Hero";
 import { BrandTiles } from "../BrandTiles";
 import { DealExplorer } from "../DealExplorer";
+import { SupermarketStrip, type MarketSummary } from "../SupermarketStrip";
 
-export function HomeView({ data, brands, banks }: { data: FeedData; brands: Brand[]; banks: Bank[] }) {
+export function HomeView({ data, brands, banks, market }: { data: FeedData; brands: Brand[]; banks: Bank[]; market: MarketSummary }) {
   const [filters, setFilters] = useState<FeedFilters>(EMPTY_FILTERS);
   const featured = useMemo(() => featuredOffers(data.offers), [data.offers]);
 
@@ -16,12 +17,13 @@ export function HomeView({ data, brands, banks }: { data: FeedData; brands: Bran
     <>
       <Hero
         featured={featured}
-        total={data.offers.length}
+        total={data.offers.length + market.total}
         updatedAt={data.updatedAt}
         query={filters.query}
         onQuery={(query) => setFilters((f) => ({ ...f, query }))}
       />
       <BrandTiles brands={brands} banks={banks} offers={data.offers} />
+      <SupermarketStrip market={market} />
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         <DealExplorer offers={data.offers} brands={brands} banks={banks} filters={filters} onChange={setFilters} sectioned />
       </div>

@@ -6,6 +6,7 @@
  *   npm run scrape -- --fixtures       saved fixtures instead of live sites
  *   npm run scrape -- --out <file>     also write a FeedData JSON snapshot (demo mode data)
  *   npm run scrape -- --only kfc,hnb   run some sources only
+ *   npm run scrape -- --force          ignore minIntervalMinutes (supermarkets: every 6 h)
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,6 +29,7 @@ const DRY = flag("--dry-run");
 const FIXTURES = flag("--fixtures");
 const OUT = opt("--out");
 const ONLY = opt("--only")?.split(",");
+const FORCE = flag("--force");
 
 interface Result {
   adapter: Adapter;
@@ -52,7 +54,9 @@ async function collect(a: Adapter): Promise<Result> {
 }
 
 async function main() {
-  const adapters = ADAPTERS.filter((a) => !ONLY || ONLY.includes(a.slug));
+  const recent = await recentlyChecked();
+  const adapters = ADAPTERS.filter((a) => (!ONLY || ONLY.includes(a.slug)) && !recent.has(a.slug));
+  if (recent.size) console.log(`skipped (checked recently): ${[...recent].join(", ")}`);
   const results: Result[] = [];
   // Sequential: gentle on the sites and on the shared browser.
   for (const a of adapters) {
@@ -148,6 +152,25 @@ function signature(offers: Offer[]) {
 function sameHealth(a: SourceStatus[], b: SourceStatus[]) {
   const h = (list: SourceStatus[]) => JSON.stringify(list.map((s) => [s.slug, Boolean(s.last_error)]));
   return h(a) === h(b);
+}
+
+/**
+ * Sources with minIntervalMinutes whose last success is newer than that, so a
+ * 30-minute schedule checks e.g. supermarkets only every few hours.
+ */
+async function recentlyChecked(): Promise<Set<string>> {
+  const skip = new Set<string>();
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const slow = ADAPTERS.filter((a) => a.minIntervalMinutes);
+  if (DRY || FIXTURES || FORCE || !url || !key || !slow.length) return skip;
+  const sb = createClient(url, key, { auth: { persistSession: false } });
+  const { data } = await sb.from("sources").select("slug, last_success_at").in("slug", slow.map((a) => a.slug));
+  for (const a of slow) {
+    const last = data?.find((s) => s.slug === a.slug)?.last_success_at;
+    if (last && Date.now() - new Date(last).getTime() < a.minIntervalMinutes! * 60_000) skip.add(a.slug);
+  }
+  return skip;
 }
 
 async function syncSource(sb: SupabaseClient, r: Result) {

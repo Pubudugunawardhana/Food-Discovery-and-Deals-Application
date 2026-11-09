@@ -11,6 +11,8 @@ export const OFFER_IMAGE_HOSTS = [
   "www.seylan.lk", // Seylan
   "assets.nationstrust.com", // Nations Trust
   "ndbbankweb.ndbbank.com", // NDB
+  "essstr.blob.core.windows.net", // Keells
+  "cargillsonline.com", // Cargills
   "**.supabase.co",
 ];
 

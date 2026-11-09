@@ -151,5 +151,7 @@ export function brandSlugFor(merchant: string): string | null {
   if (/\bkfc\b/.test(m)) return "kfc";
   if (/pizza\s*hut/.test(m)) return "pizza-hut";
   if (/domino/.test(m)) return "dominos";
+  if (/keells/.test(m)) return "keells";
+  if (/cargills/.test(m)) return "cargills";
   return null;
 }

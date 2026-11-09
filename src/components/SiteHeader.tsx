@@ -11,7 +11,7 @@ import { Mascot } from "./Mascot";
 import { LangToggle } from "./LangToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { AccountMenu } from "./AccountMenu";
-import { BankOffersMenu, RestaurantsMenu } from "./RestaurantsMenu";
+import { BankOffersMenu, RestaurantsMenu, SupermarketsMenu } from "./RestaurantsMenu";
 
 export function SiteHeader() {
   const { saved, hydrated, lang, user, authReady } = useApp();
@@ -40,6 +40,7 @@ export function SiteHeader() {
           aria-label="Brands"
         >
           <RestaurantsMenu />
+          <SupermarketsMenu />
           <BankOffersMenu />
         </nav>
 
