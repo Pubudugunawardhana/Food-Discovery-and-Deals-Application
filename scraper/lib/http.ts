@@ -125,7 +125,15 @@ export async function captureJson<T>(pageUrl: string, match: RegExp, timeoutMs =
 export async function captureJsonAll<T>(
   pageUrl: string,
   match: RegExp,
-  opts: { scroll?: boolean; maxResponses?: number; idleMs?: number; timeoutMs?: number; prepare?: (page: import("playwright").Page) => Promise<void> } = {},
+  opts: {
+    scroll?: boolean;
+    maxResponses?: number;
+    idleMs?: number;
+    timeoutMs?: number;
+    prepare?: (page: import("playwright").Page) => Promise<void>;
+    /** True when this batch is the end of the list (e.g. fewer items than a full page). */
+    isLast?: (body: T) => boolean;
+  } = {},
 ): Promise<T[]> {
   const { scroll = false, maxResponses = 30, idleMs = 6_000, timeoutMs = 90_000 } = opts;
   await assertAllowed(pageUrl);
@@ -152,8 +160,19 @@ export async function captureJsonAll<T>(
     if (!bodies.length) throw new Error(`no readable response matching ${match} within ${timeoutMs / 1000}s`);
     if (scroll) {
       last = Date.now();
-      while (bodies.length < maxResponses && Date.now() - last < idleMs && Date.now() - started < timeoutMs * 3) {
-        await page.mouse.wheel(0, 4000);
+      let nudges = 0;
+      const ended = () => !!opts.isLast && bodies.length > 0 && opts.isLast(bodies[bodies.length - 1]);
+      while (bodies.length < maxResponses && !ended() && Date.now() - started < timeoutMs * 3) {
+        if (Date.now() - last >= idleMs) {
+          // A slow batch looks like the end of the list. Scroll up a little and back
+          // down so the page asks again, a few times before giving up.
+          if (++nudges > 3) break;
+          await page.mouse.wheel(0, -2500);
+          await page.waitForTimeout(800);
+          last = Date.now();
+        }
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.mouse.wheel(0, 1500);
         await page.waitForTimeout(1200); // gentle: one batch at a time
       }
     } else {

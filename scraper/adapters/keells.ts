@@ -5,7 +5,8 @@ import { keellsCategory } from "../lib/categories";
 const SITE = "https://www.keellssuper.com";
 /** Promotions page; its "View All Keells Deals" list loads 20 items per batch as you scroll. */
 const PROMOS = `${SITE}/keells-promotions`;
-const MAX_ITEMS = 400;
+/** Safety net only: Keells lists every promoted item (a few hundred to ~1,000). */
+const MAX_ITEMS = 3000;
 
 interface KItem {
   itemID: number;
@@ -75,7 +76,7 @@ export function parseKeells(input: string | KBatch[]): ScrapedOffer[] {
       category: keellsCategory(i.departmentCode, i.subDepartmentCode, name),
     });
   }
-  // Biggest discounts first, capped so one store can't flood the site.
+  // Biggest discounts first (the cap is only a safety net).
   return offers.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0)).slice(0, MAX_ITEMS);
 }
 
@@ -90,11 +91,25 @@ export const keells: Adapter = {
     parseKeells(
       await captureJsonAll<KBatch>(PROMOS, /zebraliveback\.keellssuper\.com\/2\.0\/Web\/GetItemDetails\?/, {
         scroll: true,
-        maxResponses: 25,
+        // Scroll to the end of the list (a short batch), nudging the page if a batch is slow.
+        maxResponses: 300,
+        idleMs: 10_000,
+        timeoutMs: 180_000,
+        // Batches hold 20 items; a shorter one is the end of the list.
+        isLast: (b) => {
+          const n = b.result?.itemDetailsList?.length;
+          return n != null && n > 0 && n < 20;
+        },
         // The full list only loads when you arrive from the promotions page, as a visitor does.
         prepare: async (page) => {
           const viewAll = page.getByText("View All Keells Deals").first();
-          await viewAll.waitFor({ timeout: 60_000 });
+          // The site is sometimes slow to start; reload once before giving up.
+          try {
+            await viewAll.waitFor({ timeout: 60_000 });
+          } catch {
+            await page.reload({ waitUntil: "domcontentloaded", timeout: 90_000 });
+            await viewAll.waitFor({ timeout: 90_000 });
+          }
           await viewAll.click();
         },
       }),
