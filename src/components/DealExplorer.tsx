@@ -24,7 +24,6 @@ import {
   isFiltering,
   offerMatches,
   usableWith,
-  cardMatches,
   sortOffers,
   type SortKey,
 } from "@/lib/filters";
@@ -116,10 +115,7 @@ export function DealExplorer({
               ["credit", `💳 ${lang === "si" ? "ණය කාඩ්" : "Credit cards"}`],
               ["debit", `🏧 ${lang === "si" ? "හර කාඩ්" : "Debit cards"}`],
             ] as const
-          )
-            // On supermarket pages only show chips that would find something.
-            .filter(([k]) => !market || offers.some((o) => cardMatches(o, k)))
-            .map(([k, label]) => ({
+          ).map(([k, label]) => ({
             key: k,
             label,
             on: filters.card === k,
@@ -257,7 +253,13 @@ export function DealExplorer({
         {results.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-20 text-center text-cocoa-500">
             <SearchX className="h-12 w-12 text-cocoa-300" />
-            <p className="font-semibold">{one(UI.noResults, lang)}</p>
+            <p className="font-semibold">
+              {market && filters.card !== "all"
+                ? filters.card === "debit"
+                  ? lang === "si" ? "දැනට මෙම සුපර්මාර්කට් එකේ හර කාඩ් දීමනා නැත" : "No debit card offers at this store right now"
+                  : lang === "si" ? "දැනට මෙම සුපර්මාර්කට් එකේ ණය කාඩ් දීමනා නැත" : "No credit card offers at this store right now"
+                : one(UI.noResults, lang)}
+            </p>
             <button
               onClick={() => onChange(EMPTY_FILTERS)}
               className="rounded-full bg-cocoa px-5 py-2 text-sm font-bold text-cream"
