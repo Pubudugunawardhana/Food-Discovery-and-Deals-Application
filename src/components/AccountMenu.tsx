@@ -54,7 +54,8 @@ export function AccountMenu() {
   const row = "flex w-full items-center gap-3.5 px-4 py-3.5 text-left text-[15px] font-semibold text-cocoa transition hover:bg-cream-100";
 
   return (
-    <div ref={root} className="relative">
+    // No `relative` here: the panel anchors to the header row so it lines up with its right edge.
+    <div ref={root}>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
@@ -73,7 +74,7 @@ export function AccountMenu() {
         <div
           role="dialog"
           aria-label={si ? "ගිණුම" : "Account"}
-          className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-[1.75rem] bg-cream-200 p-3 shadow-2xl ring-1 ring-cocoa/10 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[380px]"
+          className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-[1.75rem] bg-cream-200 p-3 shadow-2xl ring-1 ring-cocoa/10 sm:absolute sm:inset-x-auto sm:right-6 sm:top-full sm:mt-2 sm:w-[380px]"
         >
           <div className="flex justify-end">
             <button
