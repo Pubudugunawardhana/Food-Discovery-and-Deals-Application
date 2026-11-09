@@ -62,42 +62,42 @@ function LoginForm() {
   };
 
   return (
-    <main className="grid min-h-[100dvh] place-items-center bg-ink-900 px-4 text-white">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-3xl bg-ink-800 p-6 ring-1 ring-white/10">
+    <main className="grid min-h-[100dvh] place-items-center bg-cream px-4 text-cocoa">
+      <form onSubmit={submit} className="w-full max-w-sm rounded-3xl bg-surface shadow-card p-6 ring-1 ring-cocoa/10">
         <Mascot className="mx-auto mb-2 w-20" />
         <h1 className="text-center text-xl font-black">{BRAND.name} CMS</h1>
-        <p className="mb-6 text-center text-sm text-white/60">Editors &amp; admins only</p>
+        <p className="mb-6 text-center text-sm text-cocoa-500">Editors &amp; admins only</p>
 
         {!supabase && (
-          <p className="mb-4 rounded-xl bg-deal-amber/15 p-3 text-xs text-deal-amber">
+          <p className="mb-4 rounded-xl bg-deal-amber/15 p-3 text-xs text-[#B7791F]">
             Demo mode — Supabase isn&apos;t configured, so sign-in is skipped. Press continue.
           </p>
         )}
 
         <label className="mb-3 block">
-          <span className="mb-1 block text-xs font-bold text-white/60">Username or email</span>
+          <span className="mb-1 block text-xs font-bold text-cocoa-500">Username or email</span>
           <span className="relative block">
-            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa-300" />
             <input type="text" required={!!supabase && !DEV_ADMIN_BYPASS} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username"
               autoCapitalize="none" spellCheck={false} placeholder="admin"
-              className="h-11 w-full rounded-xl bg-white/10 pl-9 pr-3 text-sm outline-none ring-deal-orange/60 focus:ring-2" />
+              className="h-11 w-full rounded-xl bg-cream-200 pl-9 pr-3 text-sm outline-none ring-deal-orange/60 focus:ring-2" />
           </span>
         </label>
         <label className="mb-4 block">
-          <span className="mb-1 block text-xs font-bold text-white/60">Password</span>
+          <span className="mb-1 block text-xs font-bold text-cocoa-500">Password</span>
           <span className="relative block">
-            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa-300" />
             <input type="password" required={!!supabase && !DEV_ADMIN_BYPASS} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password"
-              className="h-11 w-full rounded-xl bg-white/10 pl-9 pr-3 text-sm outline-none ring-deal-orange/60 focus:ring-2" />
+              className="h-11 w-full rounded-xl bg-cream-200 pl-9 pr-3 text-sm outline-none ring-deal-orange/60 focus:ring-2" />
           </span>
         </label>
         {DEV_ADMIN_BYPASS && (
-          <p className="mb-3 rounded-xl bg-deal-amber/15 p-3 text-xs text-deal-amber">
+          <p className="mb-3 rounded-xl bg-deal-amber/15 p-3 text-xs text-[#B7791F]">
             Localhost: press Sign in with the fields empty to open the panel (read-only). The live site always needs an editor account.
           </p>
         )}
         {error && <p className="mb-3 text-sm text-deal-red">{error}</p>}
-        <button disabled={busy} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-deal-red font-extrabold shadow-badge disabled:opacity-60">
+        <button disabled={busy} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-deal-red font-extrabold text-white shadow-badge disabled:opacity-60">
           {busy && <Loader2 className="h-4 w-4 animate-spin" />} {supabase ? "Sign in" : "Continue"}
         </button>
       </form>

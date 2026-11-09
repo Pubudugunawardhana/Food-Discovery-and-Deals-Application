@@ -80,18 +80,18 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
   };
 
   return (
-    <div className="min-h-[100dvh] bg-ink-900 text-white">
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/10 bg-ink-900/90 px-4 py-3 backdrop-blur">
-        <Link href="/" className="rounded-full p-1.5 hover:bg-white/10" aria-label="Back to site">
+    <div className="min-h-[100dvh] bg-cream text-cocoa">
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-cocoa/10 bg-surface/90 px-4 py-3 backdrop-blur">
+        <Link href="/" className="rounded-full p-1.5 hover:bg-cream-200" aria-label="Back to site">
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <h1 className="flex-1 text-base font-black">
-          {BRAND.name} <span className="text-white/50">Admin</span>
+          {BRAND.name} <span className="text-cocoa-500">Admin</span>
         </h1>
         {demo ? (
-          <span className="rounded-full bg-deal-amber/15 px-2.5 py-1 text-[11px] font-bold text-deal-amber">Demo mode · changes are not saved</span>
+          <span className="rounded-full bg-deal-amber/15 px-2.5 py-1 text-[11px] font-bold text-[#B7791F]">Demo mode · changes are not saved</span>
         ) : (
-          <button onClick={signOut} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-white/70 hover:bg-white/10">
+          <button onClick={signOut} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-cocoa-700 hover:bg-cream-200">
             <LogOut className="h-4 w-4" /> Sign out
           </button>
         )}
@@ -101,14 +101,14 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
         {/* -------- Stats -------- */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            ["Live offers", counts.live, "text-emerald-300"],
+            ["Live offers", counts.live, "text-deal-green"],
             ["New in 24 h", counts.new24h, "text-deal-amber"],
-            ["Expired", counts.expired, "text-white/60"],
-            ["Hidden by you", counts.hidden, "text-white/60"],
+            ["Expired", counts.expired, "text-cocoa-500"],
+            ["Hidden by you", counts.hidden, "text-cocoa-500"],
           ].map(([label, n, color]) => (
-            <div key={label as string} className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+            <div key={label as string} className="rounded-2xl bg-surface shadow-card p-4 ring-1 ring-cocoa/10">
               <div className={cn("text-2xl font-black", color as string)}>{n}</div>
-              <div className="text-xs text-white/50">{label}</div>
+              <div className="text-xs text-cocoa-500">{label}</div>
             </div>
           ))}
         </div>
@@ -116,33 +116,33 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
         {/* -------- Source health -------- */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-black uppercase tracking-widest text-white/60">Sources (checked every 30 min)</h2>
+            <h2 className="text-sm font-black uppercase tracking-widest text-cocoa-500">Sources (checked every 30 min)</h2>
             <a
               href={`${BRAND.repoUrl}/actions/workflows/scrape.yml`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-lg bg-deal-red px-3 py-1.5 text-xs font-bold shadow-badge"
+              className="flex items-center gap-1.5 rounded-lg bg-deal-red px-3 py-1.5 text-xs font-bold text-white shadow-badge"
             >
               <Play className="h-3.5 w-3.5" /> Run now on GitHub
             </a>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {sources.map((s) => (
-              <div key={s.slug} className={cn("rounded-2xl p-4 ring-1", s.last_error ? "bg-deal-red/10 ring-deal-red/40" : "bg-white/5 ring-white/10")}>
+              <div key={s.slug} className={cn("rounded-2xl p-4 ring-1", s.last_error ? "bg-deal-red/10 ring-deal-red/40" : "bg-surface shadow-card ring-cocoa/10")}>
                 <div className="flex items-center gap-2">
-                  {s.last_error ? <AlertTriangle className="h-4 w-4 text-deal-amber" /> : <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
+                  {s.last_error ? <AlertTriangle className="h-4 w-4 text-deal-amber" /> : <CheckCircle2 className="h-4 w-4 text-deal-green" />}
                   <span className="truncate text-sm font-extrabold">{s.name}</span>
-                  {!s.is_enabled && <span className="ml-auto rounded bg-white/10 px-1.5 text-[10px]">off</span>}
+                  {!s.is_enabled && <span className="ml-auto rounded bg-cream-200 px-1.5 text-[10px]">off</span>}
                 </div>
-                <div className="mt-2 text-xs text-white/60">Last success: {timeAgo(s.last_success_at)}</div>
-                <div className="text-xs text-white/60">Live: {offers.filter((o) => o.source === s.slug && o.status === "live").length}</div>
+                <div className="mt-2 text-xs text-cocoa-500">Last success: {timeAgo(s.last_success_at)}</div>
+                <div className="text-xs text-cocoa-500">Live: {offers.filter((o) => o.source === s.slug && o.status === "live").length}</div>
                 {s.last_run && (
-                  <div className="text-xs text-white/40">
+                  <div className="text-xs text-cocoa-300">
                     Last run: +{s.last_run.inserted} new, {s.last_run.expired} expired
                   </div>
                 )}
-                {s.last_error && <p className="mt-2 line-clamp-3 text-[11px] text-red-300">{s.last_error}</p>}
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-white/50 hover:text-white">
+                {s.last_error && <p className="mt-2 line-clamp-3 text-[11px] text-deal-red">{s.last_error}</p>}
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-cocoa-500 hover:text-cocoa">
                   Open site <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
@@ -151,18 +151,18 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
         </section>
 
         {/* -------- Offers table -------- */}
-        <section className="rounded-2xl bg-white/5 ring-1 ring-white/10">
-          <div className="flex flex-wrap items-center gap-2 border-b border-white/10 p-3">
+        <section className="rounded-2xl bg-surface shadow-card ring-1 ring-cocoa/10">
+          <div className="flex flex-wrap items-center gap-2 border-b border-cocoa/10 p-3">
             <label className="relative min-w-[200px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa-300" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search offers…"
-                className="h-9 w-full rounded-lg bg-white/[0.07] pl-9 pr-3 text-sm outline-none ring-1 ring-white/10 focus:ring-deal-orange"
+                className="h-9 w-full rounded-lg bg-surface pl-9 pr-3 text-sm outline-none ring-1 ring-cocoa/10 focus:ring-deal-orange"
               />
             </label>
-            <select value={source} onChange={(e) => setSource(e.target.value as SourceSlug | "all")} className="h-9 rounded-lg bg-white/[0.07] px-2 text-sm ring-1 ring-white/10 [color-scheme:dark]">
+            <select value={source} onChange={(e) => setSource(e.target.value as SourceSlug | "all")} className="h-9 rounded-lg bg-surface px-2 text-sm ring-1 ring-cocoa/10">
               <option value="all">All sources</option>
               {sources.map((s) => (
                 <option key={s.slug} value={s.slug}>
@@ -170,17 +170,17 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
                 </option>
               ))}
             </select>
-            <div className="flex rounded-lg bg-white/[0.07] p-0.5 ring-1 ring-white/10">
+            <div className="flex rounded-lg bg-surface p-0.5 ring-1 ring-cocoa/10">
               {(["live", "hidden", "expired", "all"] as StatusFilter[]).map((s) => (
-                <button key={s} onClick={() => setStatus(s)} className={cn("rounded-md px-2.5 py-1 text-xs font-bold capitalize", status === s ? "bg-white text-ink-900" : "text-white/60")}>
+                <button key={s} onClick={() => setStatus(s)} className={cn("rounded-md px-2.5 py-1 text-xs font-bold capitalize", status === s ? "bg-cocoa text-cream" : "text-cocoa-500")}>
                   {s}
                 </button>
               ))}
             </div>
           </div>
-          {error && <p className="border-b border-white/10 bg-deal-red/10 px-3 py-2 text-sm text-red-300">{error}</p>}
+          {error && <p className="border-b border-cocoa/10 bg-deal-red/10 px-3 py-2 text-sm text-deal-red">{error}</p>}
 
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-cocoa/5">
             {list.map((o) => (
               <li key={o.id} className={cn("flex items-center gap-3 p-3", o.status !== "live" && "opacity-60")}>
                 <div className="h-12 w-16 shrink-0 overflow-hidden rounded-md bg-white">
@@ -190,24 +190,24 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-white/50">
+                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-cocoa-500">
                     {o.source} · {o.who}
                     {o.is_pinned && <span className="rounded bg-deal-amber px-1 text-ink-900">pinned</span>}
-                    {o.status !== "live" && <span className="rounded bg-white/15 px-1">{o.status}</span>}
+                    {o.status !== "live" && <span className="rounded bg-cream-300 px-1">{o.status}</span>}
                   </div>
                   <a href={o.source_url} target="_blank" rel="noopener noreferrer" className="line-clamp-1 text-sm font-semibold hover:underline">
                     {o.title_en}
                   </a>
                   <SinhalaTitle value={o.title_si} onSave={(v) => update(o.id, { title_si: v || null })} />
                 </div>
-                <div className="hidden text-right text-[11px] text-white/40 md:block">
+                <div className="hidden text-right text-[11px] text-cocoa-300 md:block">
                   <div>first seen {timeAgo(o.first_seen_at)}</div>
                   <div>last seen {timeAgo(o.last_seen_at)}</div>
                 </div>
-                {busy === o.id && <Loader2 className="h-4 w-4 animate-spin text-white/50" />}
+                {busy === o.id && <Loader2 className="h-4 w-4 animate-spin text-cocoa-500" />}
                 <button
                   onClick={() => update(o.id, { is_pinned: !o.is_pinned })}
-                  className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-2 text-cocoa-500 hover:bg-cream-200 hover:text-cocoa"
                   aria-label={o.is_pinned ? "Unpin" : "Pin to top"}
                   title={o.is_pinned ? "Unpin" : "Pin to top of the site"}
                 >
@@ -215,7 +215,7 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
                 </button>
                 <button
                   onClick={() => update(o.id, { status: o.status === "hidden" ? "live" : "hidden" })}
-                  className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-2 text-cocoa-500 hover:bg-cream-200 hover:text-cocoa"
                   aria-label={o.status === "hidden" ? "Show on site" : "Hide from site"}
                   title={o.status === "hidden" ? "Show on site" : "Hide from site"}
                 >
@@ -223,7 +223,7 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
                 </button>
               </li>
             ))}
-            {list.length === 0 && <li className="p-8 text-center text-sm text-white/50">No offers match.</li>}
+            {list.length === 0 && <li className="p-8 text-center text-sm text-cocoa-500">No offers match.</li>}
           </ul>
         </section>
       </div>
@@ -237,7 +237,7 @@ function SinhalaTitle({ value, onSave }: { value: string | null; onSave: (v: str
   const [text, setText] = useState(value ?? "");
   if (!editing)
     return (
-      <button onClick={() => setEditing(true)} className={cn("block text-left text-xs", value ? "font-sinhala text-white/70" : "text-white/35 hover:text-white/60")}>
+      <button onClick={() => setEditing(true)} className={cn("block text-left text-xs", value ? "font-sinhala text-cocoa-700" : "text-cocoa-300 hover:text-cocoa-500")}>
         {value || "+ Add Sinhala title"}
       </button>
     );
@@ -255,10 +255,10 @@ function SinhalaTitle({ value, onSave }: { value: string | null; onSave: (v: str
         lang="si"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="h-7 flex-1 rounded bg-white/10 px-2 font-sinhala text-xs outline-none ring-1 ring-white/20 focus:ring-deal-orange"
+        className="h-7 flex-1 rounded bg-cream-200 px-2 font-sinhala text-xs outline-none ring-1 ring-cocoa/20 focus:ring-deal-orange"
       />
-      <button className="rounded bg-deal-red px-2 text-xs font-bold">Save</button>
-      <button type="button" onClick={() => setEditing(false)} className="rounded px-2 text-xs text-white/60">
+      <button className="rounded bg-deal-red px-2 text-xs font-bold text-white">Save</button>
+      <button type="button" onClick={() => setEditing(false)} className="rounded px-2 text-xs text-cocoa-500">
         Cancel
       </button>
     </form>
