@@ -92,6 +92,16 @@ export function DealCard({ offer, index = 0, vertical = false }: { offer: Offer;
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div className="shrink-0">
+            {/* Normal price, struck through, and how much you save. */}
+            {offer.offer_price != null && offer.original_price != null && offer.original_price > offer.offer_price && (
+              <div className="mb-1 flex items-baseline gap-1.5 whitespace-nowrap text-[11px] font-bold leading-none">
+                <span className="text-cocoa-300 line-through">{formatLKR(offer.original_price)}</span>
+                {/* Phone row layout is too narrow for it; the % badge already shows the saving there. */}
+                <span className={cn("text-deal-green", !vertical && "hidden min-[560px]:inline")}>
+                  {lang === "si" ? "ඉතිරි" : "Save"} {formatLKR(offer.original_price - offer.offer_price)}
+                </span>
+              </div>
+            )}
             {offer.offer_price != null ? (
               <div className="whitespace-nowrap font-display text-xl leading-none text-cocoa">{formatLKR(offer.offer_price)}</div>
             ) : offer.promo_code ? (
