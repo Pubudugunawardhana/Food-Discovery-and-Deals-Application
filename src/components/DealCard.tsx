@@ -127,9 +127,11 @@ export function DealCard({ offer, index = 0, vertical = false }: { offer: Offer;
   );
 }
 
+export const DEAL_GRID = "grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
+
 export function DealGrid({ offers }: { offers: Offer[] }) {
   return (
-    <div className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+    <div className={DEAL_GRID}>
       {offers.map((o, i) => (
         <DealCard key={o.id} offer={o} index={i} />
       ))}

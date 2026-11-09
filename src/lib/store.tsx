@@ -25,6 +25,8 @@ interface AppState {
   setLang: (l: Lang) => void;
   saved: Set<string>;
   toggleSave: (offerId: string) => void;
+  /** Save or unsave several deals at once (one database call). */
+  setSavedMany: (offerIds: string[], on: boolean) => void;
   myCards: MyCard[];
   toggleCard: (card: MyCard) => void;
   user: AppUser | null;
@@ -174,12 +176,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const setSavedMany = useCallback((offerIds: string[], on: boolean) => {
+    if (!offerIds.length) return;
+    setSaved((prev) => {
+      const next = new Set(prev);
+      for (const id of offerIds) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+    void (async () => {
+      const sb = getBrowserSupabase();
+      const ids = offerIds.filter(isUuid);
+      if (!sb || !ids.length) return;
+      const { data } = await sb.auth.getUser();
+      const uid = data.user?.id;
+      if (!uid) return;
+      if (on) await sb.from("user_bookmarks").upsert(ids.map((offer_id) => ({ user_id: uid, offer_id })));
+      else await sb.from("user_bookmarks").delete().eq("user_id", uid).in("offer_id", ids);
+    })();
+  }, []);
+
   const needsLogin = isSupabaseConfigured && authReady && !user;
   // With accounts on, cards only count once we know someone is signed in.
   const visibleCards = isSupabaseConfigured && !user ? NO_CARDS : myCards;
   const value = useMemo(
-    () => ({ lang, setLang, saved, toggleSave, myCards: visibleCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin }),
-    [lang, saved, toggleSave, visibleCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin],
+    () => ({ lang, setLang, saved, toggleSave, setSavedMany, myCards: visibleCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin }),
+    [lang, saved, toggleSave, setSavedMany, visibleCards, toggleCard, user, authReady, updateName, signOut, hydrated, needsLogin],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
