@@ -35,7 +35,7 @@ export default async function AdminPage() {
 
   // Defence in depth: the middleware already guards /admin.
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/admin/login?next=/admin");
+  if (!auth.user) redirect("/login?next=/admin");
 
   const [offersRes, sourcesRes, runsRes] = await Promise.all([
     supabase

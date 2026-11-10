@@ -28,6 +28,7 @@ export async function middleware(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // /admin/login just redirects to /login, so it needs no guard.
   const isAdminRoute = req.nextUrl.pathname.startsWith("/admin") && !req.nextUrl.pathname.startsWith("/admin/login");
   if (!isAdminRoute) return res;
   // localhost only: the page itself falls back to a read-only demo for non-editors.
@@ -35,7 +36,7 @@ export async function middleware(req: NextRequest) {
 
   const redirect = (reason: string) => {
     const url = req.nextUrl.clone();
-    url.pathname = "/admin/login";
+    url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(req.nextUrl.pathname)}&reason=${reason}`;
     return NextResponse.redirect(url);
   };

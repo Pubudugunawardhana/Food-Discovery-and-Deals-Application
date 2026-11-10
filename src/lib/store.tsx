@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Lang, MyCard } from "./types";
 import { getBrowserSupabase } from "./supabase/client";
 import { isSupabaseConfigured } from "./supabase/config";
+import { isEditorRole } from "./authHelpers";
 
 const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
@@ -18,6 +19,8 @@ export interface AppUser {
   id: string;
   email: string;
   name: string;
+  /** profiles.role is editor or admin: show the Admin panel shortcut. */
+  isEditor?: boolean;
 }
 
 interface AppState {
@@ -109,13 +112,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (missing.length) void sb.from("user_bookmarks").upsert(missing.map((offer_id) => ({ user_id: u.id, offer_id })));
         return new Set([...remoteSaved, ...local].filter(isUuid));
       });
-      const { data } = await sb.from("profiles").select("display_name, my_cards").eq("id", u.id).maybeSingle();
+      const { data } = await sb.from("profiles").select("display_name, my_cards, role").eq("id", u.id).maybeSingle();
       const remote = Array.isArray(data?.my_cards) ? (data.my_cards as unknown[]).filter(isCard) : [];
       // Cards picked before signing in are kept and added to the account.
       const merged = mergeCards(remote, cardsRef.current);
       setMyCards(merged);
       if (merged.length !== remote.length) await sb.from("profiles").update({ my_cards: merged }).eq("id", u.id);
-      setUser({ id: u.id, email: u.email ?? "", name: data?.display_name || fallbackName });
+      setUser({ id: u.id, email: u.email ?? "", name: data?.display_name || fallbackName, isEditor: isEditorRole(data?.role) });
       setAuthReady(true);
     };
 

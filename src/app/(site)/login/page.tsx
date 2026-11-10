@@ -1,12 +1,14 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Lock, Mail, User } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
+import { isEditorRole, safeNext, toEmail } from "@/lib/authHelpers";
+import { DEV_ADMIN_BYPASS } from "@/lib/devAdmin";
 import { AuthButton, AuthField, AuthMessage, AuthShell, StrengthMeter } from "@/components/auth/AuthShell";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -27,7 +29,16 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const next = params.get("next")?.startsWith("/") && !params.get("next")!.startsWith("//") ? params.get("next")! : "/";
+  const next = safeNext(params.get("next"));
+  // Coming from /admin: same form, but for editors and admins.
+  const forAdmin = next.startsWith("/admin");
+  const forbiddenMsg = si
+    ? "මේ account එක editor හෝ admin එකක් නෙවෙයි. Admin කෙනෙක්ගෙන් editor role එක ඉල්ලන්න."
+    : "This account isn't an editor or admin. Ask an admin to give it the editor role.";
+  useEffect(() => {
+    if (params.get("reason") === "forbidden") setError(forbiddenMsg);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
 
   const go = (m: Mode) => {
     setMode(m);
@@ -51,9 +62,22 @@ function LoginForm() {
     const origin = window.location.origin;
 
     if (mode === "signin") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email: toEmail(email), password });
+      if (error) {
+        setBusy(false);
+        return setError(/invalid/i.test(error.message) ? (si ? "Email හෝ මුරපදය වැරදියි." : "Wrong email or password.") : error.message);
+      }
+      if (forAdmin) {
+        // Check the role here so a normal account gets a clear message instead of bouncing back.
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+        if (!isEditorRole(profile?.role)) {
+          setBusy(false);
+          return setError(forbiddenMsg);
+        }
+        // Full page load so the /admin middleware sees the new session cookie.
+        return window.location.assign(next);
+      }
       setBusy(false);
-      if (error) return setError(/invalid/i.test(error.message) ? (si ? "Email හෝ මුරපදය වැරදියි." : "Wrong email or password.") : error.message);
       return router.replace(next);
     }
 
@@ -84,7 +108,9 @@ function LoginForm() {
   };
 
   const copy = {
-    signin: { title: si ? "ආයුබෝවන්! 👋" : "Welcome back 👋", sub: si ? "ඔබේ account එකට ලොග් වන්න." : "Log in to see offers for your cards." },
+    signin: forAdmin
+      ? { title: si ? "Admin ලොග් වීම" : "Admin sign in", sub: si ? "Editors සහ admins සඳහා. Username (උදා: admin) හෝ email එක දාන්න." : "For editors and admins. Use your username (e.g. admin) or email." }
+      : { title: si ? "ආයුබෝවන්! 👋" : "Welcome back 👋", sub: si ? "ඔබේ account එකට ලොග් වන්න." : "Log in to see offers for your cards." },
     signup: { title: si ? "Account එකක් හදන්න" : "Create your account", sub: si ? "විනාඩියක් ඇතුළත, නොමිලේ." : "Takes a minute. Always free." },
     forgot: {
       title: si ? "මුරපදය අමතකද?" : "Forgot password?",
@@ -107,7 +133,7 @@ function LoginForm() {
 
   return (
     <AuthShell title={copy.title} subtitle={copy.sub}>
-      {mode !== "forgot" && (
+      {mode !== "forgot" && !forAdmin && (
         <div role="tablist" className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-cream-200 p-1">
           {(["signin", "signup"] as const).map((m) => (
             <button
@@ -133,12 +159,14 @@ function LoginForm() {
         )}
         <AuthField
           icon={<Mail />}
-          label="Email"
-          type="email"
+          label={mode === "signin" ? (si ? "Email හෝ username" : "Email or username") : "Email"}
+          type={mode === "signin" ? "text" : "email"}
           value={email}
           onChange={setEmail}
-          autoComplete="email"
-          placeholder="you@example.com"
+          autoComplete={mode === "signin" ? "username" : "email"}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={forAdmin ? "admin" : "you@example.com"}
           required
         />
 
@@ -189,6 +217,11 @@ function LoginForm() {
           />
         )}
 
+        {forAdmin && DEV_ADMIN_BYPASS && (
+          <Link href="/admin" className="block rounded-xl bg-deal-amber/15 p-3 text-xs font-bold text-[#B7791F] hover:underline">
+            Localhost only: open the admin panel without signing in (read-only) →
+          </Link>
+        )}
         {error && <AuthMessage kind="error">{error}</AuthMessage>}
         {notice && <AuthMessage kind="ok">{notice}</AuthMessage>}
 
@@ -203,7 +236,7 @@ function LoginForm() {
         )}
       </form>
 
-      {mode !== "forgot" && (
+      {mode !== "forgot" && !forAdmin && (
         <p className="mt-6 text-center text-sm text-cocoa-500">
           {mode === "signin" ? (si ? "Account එකක් නැද්ද? " : "New here? ") : si ? "දැනටමත් account එකක් තියෙනවද? " : "Already have an account? "}
           <button type="button" onClick={() => go(mode === "signin" ? "signup" : "signin")} className="font-extrabold text-deal-red hover:underline">

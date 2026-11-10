@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Heart, Languages, LogOut, Moon, UserRound, Wallet, X } from "lucide-react";
+import { ChevronRight, Heart, Languages, LogOut, Moon, ShieldCheck, UserRound, Wallet, X } from "lucide-react";
 import { BANKS } from "@/lib/catalog";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
@@ -98,6 +98,13 @@ export function AccountMenu() {
                   <span className="flex-1">{si ? "ඔබේ profile එක" : "Manage your profile"}</span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-cocoa-300" />
                 </Link>
+                {user.isEditor && (
+                  <Link href="/admin" className={cn(row, "border-t border-cocoa/5")}>
+                    <ShieldCheck className="h-5 w-5 text-deal-red" />
+                    <span className="flex-1">{si ? "Admin panel එක" : "Admin panel"}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-cocoa-300" />
+                  </Link>
+                )}
               </div>
 
               {/* Cards + saved */}

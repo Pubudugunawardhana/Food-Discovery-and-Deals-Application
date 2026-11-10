@@ -12,7 +12,7 @@
 | Account | `/login` (sign in / sign up / forgot), `/reset-password`, `/profile` (name, password, delete account), `/my-cards`, account panel (avatar menu), log-out confirm |
 | Header | Restaurants ▾, Supermarkets ▾, Bank offers ▾ menus, language EN/සිං, dark mode |
 | Filters | search, quick chips (1+1, % Off, Buckets, Credit/Debit, bank chips, Rs. off), category row (supermarkets), sort menu, filter sheet (price, card) |
-| Admin | `/admin/login`, `/admin` (editor/admin role only) |
+| Admin | `/login?next=/admin` (same login as users), `/admin` (editor/admin role only) |
 | Backend | Supabase tables + RLS, `live_offers` view, `delete_my_account()` RPC, `POST /api/revalidate`, `npm run db:migrate` |
 | Scraper | 12 adapters (3 restaurants, 7 banks, 2 supermarkets), `scraper/run.ts` upsert / expiry / 6 h skip, GitHub cron |
 
@@ -241,15 +241,15 @@ Exit criteria: no open Critical/High bugs; Medium bugs have a fix date.
 
 | Test Case ID | Test Scenario | Test Steps | Test Data | Expected Result | Priority |
 |---|---|---|---|---|---|
-| SEC-01 | **Open redirect after login** | open `/login?next=/%5Cexample.com`, sign in | testuser | stays on the site. **Currently FAILS: goes to `https://example.com/`** (BUG-001) | High |
-| SEC-02 | **Open redirect, admin login** | open `/admin/login?next=https://example.com`, sign in as editor | editor | stays on site. **Code has no check at all: expected FAIL** (BUG-002) | High |
+| SEC-01 | **Open redirect after login** | open `/login?next=/%5Cexample.com`, sign in | testuser | stays on the site. Fixed: `safeNext()` rejects `/\` (BUG-001) | High |
+| SEC-02 | **Open redirect, admin login** | open `/login?next=https://example.com` (or old `/admin/login?next=…`), sign in as editor | editor | stays on site. Fixed: separate admin login removed, `/admin/login` redirects to `/login` (BUG-002) | High |
 | SEC-03 | XSS in search / name | enter `<img src=x onerror=alert(1)>` in search, profile name | — | rendered as text; no alert | High |
 | SEC-04 | XSS from scraped data | fixture with `<script>` in a title, run parser + render | — | shown as text (React escapes); no `dangerouslySetInnerHTML` on scraped fields | High |
 | SEC-05 | SQL injection | search `' OR 1=1 --`; `/deal/' OR 1=1 --`; REST filter params | — | no extra data; Supabase uses parameterised queries; 404 for bad id | High |
 | SEC-06 | RLS: anon cannot write | with the public key: `insert`/`update`/`delete` on `offers`, `brands`, `sources` | publishable key | all refused (401/403/0 rows) | High |
 | SEC-07 | RLS: user reads only own data | user A queries `user_bookmarks`, `profiles` of user B | two test users | only own rows returned | High |
 | SEC-08 | RLS: no self-promotion | user updates own `profiles.role` to `admin` | — | refused by policy | High |
-| SEC-09 | Normal user → admin | sign in as normal user, open `/admin` | testuser | redirected to `/admin/login?reason=forbidden` | High |
+| SEC-09 | Normal user → admin | sign in as normal user, open `/admin` | testuser | redirected to `/login?next=/admin&reason=forbidden`, "isn't an editor" message | High |
 | SEC-10 | delete_my_account only deletes self | call RPC as user A | — | only A deleted; anon call refused | High |
 | SEC-11 | Revalidate API | no / wrong secret, GET | — | 401 / 405 | Medium |
 | SEC-12 | Secrets not exposed | view page source & JS bundles; search for `service_role`, `DATABASE_URL`, `sb_secret` | — | none present; only `NEXT_PUBLIC_*` values | High |
@@ -306,7 +306,7 @@ Note: load-test **only your own deployment** (a Vercel preview is best) and keep
 | SM-11 | EN ↔ සිං and dark mode toggle | ☐ |
 | SM-12 | Mobile width (390 px) home has no horizontal scroll | ☐ |
 | SM-13 | Browser console has no red errors on home | ☐ |
-| SM-14 | `/admin` redirects a signed-out visitor to `/admin/login` | ☐ |
+| SM-14 | `/admin` redirects a signed-out visitor to `/login?next=/admin` | ☐ |
 | SM-15 | Latest GitHub "scrape" run is green | ☐ |
 
 If any fails → stop, log a bug, don't continue testing that build.
@@ -346,8 +346,8 @@ Run after every bug fix, enhancement or new feature. **A = automate first**, B =
 
 | ID | Title | Severity | Status |
 |---|---|---|---|
-| BUG-001 | Login `next` parameter allows redirect to another site (`/\example.com`) | High | Confirmed on localhost: after sign-in the browser went to `https://example.com/` |
-| BUG-002 | Admin login uses `next` with no check (`?next=https://…`) | High | Found in code (`src/app/admin/login/page.tsx:27`); confirm with SEC-02 |
+| BUG-001 | Login `next` parameter allows redirect to another site (`/\example.com`) | High | **Fixed** (`src/lib/authHelpers.ts` `safeNext`) |
+| BUG-002 | Admin login uses `next` with no check (`?next=https://…`) | High | **Fixed**: admins use `/login`; `/admin/login` is a redirect |
 | BUG-003 | `/api/revalidate` compares the secret with `!==` (not constant-time) | Low | Code review; low real-world risk |
 
 **BUG-001 details**
