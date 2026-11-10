@@ -25,7 +25,7 @@ import { cn, timeAgo } from "@/lib/format";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { BRAND } from "@/lib/brand";
 import { thumbSrc } from "@/lib/images";
-import { SOURCES, SUPERMARKETS } from "@/lib/catalog";
+import { BANK_SOURCE, BANKS, BRANDS, SOURCES, SUPERMARKETS, bankCode } from "@/lib/catalog";
 
 export interface AdminOffer {
   id: string;
@@ -54,6 +54,16 @@ type Group = "all" | "restaurants" | "supermarkets" | "banks";
 const SUPERMARKET_SOURCES = new Set<string>(SUPERMARKETS.map((b) => b.slug));
 const groupOf = (source: SourceSlug): Exclude<Group, "all"> =>
   SUPERMARKET_SOURCES.has(source) ? "supermarkets" : SOURCES[source]?.kind === "bank" ? "banks" : "restaurants";
+/** Badge colour, short code and full name for a source, like the header's Bank offers menu. */
+function sourceLook(slug: SourceSlug): { color: string; code: string; full: string } {
+  const bank = BANKS.find((b) => BANK_SOURCE[b.slug] === slug);
+  if (bank) return { color: bank.brand_color, code: bankCode(bank), full: bank.name_en };
+  const brand = BRANDS.find((b) => b.slug === slug);
+  const name = brand?.name_en ?? SOURCES[slug]?.name ?? slug;
+  const code = name.split(/\s+/).length > 1 ? name.split(/\s+/).map((w) => w[0]).join("").slice(0, 3) : name.slice(0, 3);
+  return { color: brand?.brand_color ?? "#7A5C45", code: code.toUpperCase(), full: SOURCES[slug]?.site ?? name };
+}
+
 const GROUPS: { key: Group; label: string; icon: typeof LayoutGrid }[] = [
   { key: "all", label: "All", icon: LayoutGrid },
   { key: "restaurants", label: "Restaurants", icon: UtensilsCrossed },
@@ -212,6 +222,39 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
               );
             })}
           </div>
+          {group !== "all" && (
+            <div className="grid grid-cols-1 gap-2 border-b border-cocoa/10 bg-cream-200/40 p-3 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+              {[
+                { slug: "all" as const, color: "#E3262F", code: group === "banks" ? "💳" : group === "supermarkets" ? "🛒" : "🍽️", name: `All ${GROUPS.find((g) => g.key === group)!.label.toLowerCase()}`, full: `${sources.filter((x) => groupOf(x.slug) === group).length} sources` },
+                ...sources
+                  .filter((x) => groupOf(x.slug) === group)
+                  .map((x) => ({ slug: x.slug, ...sourceLook(x.slug), name: SOURCES[x.slug]?.name ?? x.name })),
+              ].map((t) => {
+                const on = source === t.slug;
+                const n = offers.filter((o) => (status === "all" || o.status === status) && groupOf(o.source) === group && (t.slug === "all" || o.source === t.slug)).length;
+                return (
+                  <button
+                    key={t.slug}
+                    onClick={() => setSource(t.slug)}
+                    aria-pressed={on}
+                    className={cn(
+                      "flex items-center gap-3 rounded-xl p-2 text-left transition",
+                      on ? "bg-surface shadow-card ring-2 ring-deal-red" : "hover:bg-surface hover:shadow-card",
+                    )}
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[11px] font-black text-white" style={{ background: t.color }}>
+                      {t.code}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-extrabold text-cocoa">{t.name}</span>
+                      <span className="block truncate text-xs text-cocoa-500">{t.full}</span>
+                    </span>
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-extrabold", on ? "bg-deal-red text-white" : "bg-cream-200 text-cocoa-500")}>{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2 border-b border-cocoa/10 p-3">
             <label className="relative min-w-[200px] flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa-300" />
@@ -222,14 +265,6 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
                 className="h-9 w-full rounded-lg bg-surface pl-9 pr-3 text-sm outline-none ring-1 ring-cocoa/10 focus:ring-deal-orange"
               />
             </label>
-            <select value={source} onChange={(e) => setSource(e.target.value as SourceSlug | "all")} className="h-9 rounded-lg bg-surface px-2 text-sm ring-1 ring-cocoa/10">
-              <option value="all">All sources</option>
-              {sources.filter((s) => group === "all" || groupOf(s.slug) === group).map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
             <div className="flex rounded-lg bg-surface p-0.5 ring-1 ring-cocoa/10">
               {(["live", "hidden", "expired", "all"] as StatusFilter[]).map((s) => (
                 <button key={s} onClick={() => setStatus(s)} className={cn("rounded-md px-2.5 py-1 text-xs font-bold capitalize", status === s ? "bg-cocoa text-cream" : "text-cocoa-500")}>
