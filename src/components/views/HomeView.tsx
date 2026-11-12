@@ -18,7 +18,6 @@ export function HomeView({ data, brands, banks, market }: { data: FeedData; bran
       <Hero
         featured={featured}
         total={data.offers.length + market.total}
-        updatedAt={data.updatedAt}
         query={filters.query}
         onQuery={(query) => setFilters((f) => ({ ...f, query }))}
       />

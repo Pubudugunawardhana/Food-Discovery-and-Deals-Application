@@ -8,7 +8,7 @@ import type { Offer } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { sourceSite } from "@/lib/catalog";
 import { UI, one } from "@/lib/i18n";
-import { formatLKR, timeAgo } from "@/lib/format";
+import { formatLKR } from "@/lib/format";
 import { DealVisual } from "./DealVisual";
 import { headline } from "@/lib/offerText";
 import { Mascot } from "./Mascot";
@@ -16,13 +16,11 @@ import { Mascot } from "./Mascot";
 export function Hero({
   featured,
   total,
-  updatedAt,
   query,
   onQuery,
 }: {
   featured: Offer[];
   total: number;
-  updatedAt: string | null;
   query: string;
   onQuery: (q: string) => void;
 }) {
@@ -30,15 +28,7 @@ export function Hero({
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const deal = featured[i % Math.max(featured.length, 1)];
-  // "Updated X min ago" must render on the client only (avoids hydration mismatch).
-  const [ago, setAgo] = useState<string | null>(null);
-
-  useEffect(() => {
-    const tick = () => setAgo(timeAgo(updatedAt));
-    tick();
-    const t = setInterval(tick, 30_000);
-    return () => clearInterval(t);
-  }, [updatedAt]);
+  // No site-wide "Updated X ago" here: each section shows when its own sources updated.
 
   useEffect(() => {
     if (paused || featured.length < 2) return;
@@ -60,11 +50,6 @@ export function Hero({
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#2BE07F]" />
             </span>
             <b>{total}</b> {one(UI.liveDeals, lang)}
-            {ago && (
-              <>
-                <span className="opacity-50">·</span> {one(UI.updated, lang)} {ago}
-              </>
-            )}
           </div>
 
           <h1 className="font-display text-[clamp(2.4rem,6vw,4.4rem)] leading-[0.95] tracking-tight drop-shadow-[0_3px_0_rgba(0,0,0,.12)]">
