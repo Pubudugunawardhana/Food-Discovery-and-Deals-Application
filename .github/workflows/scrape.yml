@@ -1,0 +1,85 @@
+name: Collect offers
+
+# Checks the official KFC, Pizza Hut, Domino's, HNB and Commercial Bank sites
+# every 30 minutes and updates the website.
+#
+# Two modes, picked automatically:
+#  - Supabase mode: if the SUPABASE_SERVICE_ROLE_KEY secret is set, offers are
+#    written to the database and the live site is told to refresh.
+#  - Snapshot mode: otherwise src/data/snapshot.json is updated and committed
+#    (only when deals changed), which redeploys the site on Vercel/Netlify.
+#
+# A failing source turns the run red, so GitHub emails the repo owner.
+# Note: GitHub only runs scheduled workflows from the default branch (main).
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-offers
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      # Google Chrome is preinstalled on GitHub's Ubuntu runners; some sites
+      # reject Playwright's bundled headless shell.
+      SCRAPER_BROWSER_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Parser tests (saved fixtures)
+        run: npm run scrape:test
+
+      - name: Collect offers
+        id: collect
+        run: |
+          set +e
+          if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "mode=supabase" >> "$GITHUB_OUTPUT"
+            npm run scrape
+          else
+            echo "mode=snapshot" >> "$GITHUB_OUTPUT"
+            npm run scrape:snapshot
+          fi
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Commit snapshot if deals changed
+        if: steps.collect.outputs.mode == 'snapshot'
+        run: |
+          if git diff --quiet -- src/data/snapshot.json; then
+            echo "No changes in deals."
+          else
+            git config user.name "offer-giraffe-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/snapshot.json
+            git commit -m "Update offers snapshot"
+            git push
+          fi
+
+      - name: Fail if a source failed
+        if: steps.collect.outputs.exit != '0'
+        run: |
+          echo "::error::At least one source failed — see the 'Collect offers' step. Its existing offers were kept."
+          exit 1
