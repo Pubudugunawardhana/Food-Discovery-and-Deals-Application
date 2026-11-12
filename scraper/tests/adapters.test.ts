@@ -58,8 +58,13 @@ test("sathosa: Promotions + Price Off tabs, prices, stable ids, served over our 
   const pine = offers.find((o) => o.title === "Chris pine oil 750ml")!;
   assert.equal(pine.discountPercent, 30);
   assert.equal(pine.category, "household");
+  // Their page says "Rs. 3,140 → Rs. 2.00, Save 30 %": keep the 30 %, drop the wrong price.
+  const razor = offers.find((o) => o.title === "Razor Fusion 2N Cartridges - Gillette")!;
+  assert.equal(razor.offerPrice, null);
+  assert.equal(razor.discountPercent, 30);
+  assert.ok(offers.filter((o) => o.category === "other").length < 10, "most items get an aisle");
   for (const o of offers) {
-    assert.ok(o.offerPrice! < o.originalPrice!, o.title);
+    if (o.offerPrice !== null) assert.ok(o.offerPrice < o.originalPrice!, o.title);
     assert.match(o.imageUrl ?? "", /^http:\/\/www\.lankasathosa\.org\/admin\/uploads\//);
     assert.equal(o.brandSlug, "sathosa");
   }

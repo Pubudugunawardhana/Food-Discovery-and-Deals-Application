@@ -22,8 +22,11 @@ export function DealVisual({ offer, className, priority }: { offer: Offer; class
 
   if (offer.image_url && !failed) {
     const logo = offer.source === "hnb";
+    // Packshots (Lanka Sathosa) are shown whole on white, like their own site does.
+    const packshot = offer.source === "sathosa";
+    const fit = logo ? "object-contain p-[12%]" : packshot ? "object-contain p-[6%]" : "object-cover";
     return (
-      <div className={cn("relative overflow-hidden", logo ? "bg-white" : "bg-cream-200", className)}>
+      <div className={cn("relative overflow-hidden", logo || packshot ? "bg-white" : "bg-cream-200", className)}>
         {OPTIMIZED_HOST.test(offer.image_url) ? (
           <Image
             src={offer.image_url}
@@ -32,7 +35,7 @@ export function DealVisual({ offer, className, priority }: { offer: Offer; class
             sizes="(max-width: 560px) 40vw, (max-width: 1024px) 50vw, 25vw"
             priority={priority}
             onError={() => setFailed(true)}
-            className={cn(logo ? "object-contain p-[12%]" : "object-cover")}
+            className={fit}
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
@@ -42,7 +45,7 @@ export function DealVisual({ offer, className, priority }: { offer: Offer; class
             loading={priority ? "eager" : "lazy"}
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className={cn("h-full w-full", logo ? "object-contain p-[12%]" : "object-cover")}
+            className={cn("h-full w-full", fit)}
           />
         )}
       </div>

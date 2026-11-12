@@ -15,14 +15,17 @@ function byName(name: string): ItemCategory | null {
 /** Last resort when a code is new to us. */
 function guess(name: string): ItemCategory {
   const n = name.toLowerCase();
-  if (/\b(tea|coffee|juice|soda|drink|cola|lemonade|water|nectar|milo|horlicks)\b/.test(n)) return "drinks";
-  if (/\b(milk|yoghurt|yogurt|curd|cheese|butter|ghee|ice ?cream)\b/.test(n)) return "dairy";
-  if (/\b(biscuit|cookie|cracker|wafer|chocolate|chips|snack|peanut|mixture|toffee|candy|jelly)\b/.test(n)) return "snacks";
-  if (/\b(chicken|fish|prawn|sausage|meatball|mutton|beef|pork|nugget|ham)\b/.test(n)) return "meat";
-  if (/\b(bread|bun|roti|paratha|cake|roll)\b/.test(n)) return "bakery";
-  if (/\b(shampoo|soap|toothpaste|toothbrush|lotion|cream|deodorant|razor|face wash|napkin|balm|capsule)\b/.test(n)) return "personal";
-  if (/\b(detergent|dish ?wash|cleaner|tissue|towel|garbage|freshener|freshner|mosquito|bleach|wipes|pine oil|toilet|softener|softner|clorex|disinfectant|polish)\b/.test(n)) return "household";
-  if (/\b(rice|flour|dhal|dal|sugar|salt|oil|noodle|pasta|sauce|spice|powder|curry|chilli|pepper|soya)\b/.test(n)) return "groceries";
+  // Words match singular or plural ("noodle" and "noodles").
+  const has = (words: string) => new RegExp(`\\b(${words})s?\\b`).test(n);
+  if (has("tea|tea ?bag|kahata|coffee|juice|soda|drink|cola|pepsi|mirinda|7 ?up|lemonade|water|nectar|cordial|milo|horlicks|viva|bogawan?th?alawa|thalawakelle")) return "drinks";
+  if (has("milk|milk powder|yoghurt|yogurt|curd|cheese|butter|margarine|astra|ghee|ice ?cream|sustagen|sustaagen|anlene|anchor|deer mark")) return "dairy";
+  if (has("biscuit|cookie|cracker|wafer|marie|chocolate|choc|chips|snack|peanut|nutt?|mixture|toffee|candy|jelly|jujube|m-?mallow|marshmallow|puff|fingers|savoury|tetos|munchee|maliban|cuttlefish")) return "snacks";
+  if (has("chicken|fish|prawn|sausage|meatball|mutton|beef|pork|nugget|ham")) return "meat";
+  if (has("bread|bun|roti|paratha|cake|roll")) return "bakery";
+  // Body care before household, so "hand wash" / "face wash" aren't counted as cleaning.
+  if (has("shampoo|conditioner|soap|toothpaste|toothbrush|lotion|cream|deodorant|razor|face ?wash|hand ?wash|body ?wash|scrub|napkin|balm|capsule|vaporub|vicks|pears|lifebuoy|asamodagam")) return "personal";
+  if (has("detergent|dish ?wash|dishwashing|washing liquid|wash|wax|cleaner|clean|tissue|towel|garbage|freshener|freshner|mosquito|vaporizer|aerosol|aerasol|joss stick|bleach|wipes|pine oil|toilet|softener|softner|comfort|surf|teepol|clorex|disinfectant|polish")) return "household";
+  if (has("rice|flour|dhal|dal|sugar|salt|oil|noodle|pasta|sauce|spice|powder|curry|chilli|chillie|pepper|cumin|cummin|soya|soy|lankasoy|malusoy|samaposha|yahaposha")) return "groceries";
   return "other";
 }
 

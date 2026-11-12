@@ -15,7 +15,7 @@ export async function mirrorImages(
   sb: SupabaseClient,
   folder: string,
   offers: ScrapedOffer[],
-  { budgetMs = 4 * 60_000, concurrency = 4, timeoutMs = 60_000 } = {},
+  { budgetMs = 4 * 60_000, concurrency = 6, timeoutMs = 90_000 } = {},
 ): Promise<{ reused: number; copied: number; failed: number; left: number }> {
   const storage = sb.storage.from(MIRROR_BUCKET);
   const { data: listed, error } = await storage.list(folder, { limit: 10_000 });
