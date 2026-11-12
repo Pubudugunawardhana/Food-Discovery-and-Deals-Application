@@ -61,5 +61,7 @@ export const dominos: Adapter = {
   url: URL_,
   fixture: "dominos-offers.json",
   parseFixture: parseDominos,
+  // Works from Sri Lanka, but the site doesn't send its offers to GitHub's US runners.
+  softFail: "Domino's doesn't send its offers to GitHub's (US) servers; it works from Sri Lanka.",
   scrape: async () => parseDominos(await captureJson<DomResponse>(URL_, /apis\.dominoslk\.com\/.*aggregateOffers/)),
 };

@@ -70,8 +70,7 @@ async function main() {
   if (OUT) writeSnapshot(results, OUT);
 
   if (!DRY && !FIXTURES) {
-    const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const { url, key } = supabaseEnv();
     if (!url || !key) {
       if (!OUT) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or use --dry-run / --out.");
     } else {
@@ -81,7 +80,15 @@ async function main() {
     }
   }
 
-  const failed = results.filter((r) => r.error);
+  // Known-flaky sources only warn (⚠️ in the GitHub run); any other failure turns the run red.
+  const isSoft = (r: (typeof results)[number]) => !!r.error && !!r.adapter.softFail && r.offers.length === 0;
+  const soft = results.filter(isSoft);
+  for (const r of soft) {
+    const msg = `${r.adapter.slug}: 0 offers, previous offers kept. ${r.adapter.softFail}`;
+    console.warn(`\n⚠️  ${msg}`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${r.adapter.slug} skipped::${msg}`);
+  }
+  const failed = results.filter((r) => r.error && !isSoft(r));
   if (failed.length) {
     console.error(`\n${failed.length} source(s) failed: ${failed.map((f) => f.adapter.slug).join(", ")}`);
     process.exitCode = 1; // makes the GitHub Action red → email to the repo owner
@@ -160,8 +167,7 @@ function sameHealth(a: SourceStatus[], b: SourceStatus[]) {
  */
 async function recentlyChecked(): Promise<Set<string>> {
   const skip = new Set<string>();
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const { url, key } = supabaseEnv();
   const slow = ADAPTERS.filter((a) => a.minIntervalMinutes);
   if (DRY || FIXTURES || FORCE || !url || !key || !slow.length) return skip;
   const sb = createClient(url, key, { auth: { persistSession: false } });
@@ -259,10 +265,42 @@ async function syncSource(sb: SupabaseClient, r: Result) {
   console.log(`[${slug}] db: +${run.inserted} new, ${run.updated} updated, ${run.expired} expired${run.error ? `, error: ${run.error}` : ""}`);
 }
 
+/**
+ * Secrets pasted into GitHub often carry extra bits: spaces, "quotes", or the
+ * whole `NAME=value` line from .env.local. Clean those up.
+ */
+function cleanEnv(name: string): string {
+  let v = (process.env[name] ?? "").trim();
+  const eq = v.match(/^[A-Z_]+=(.*)$/s);
+  if (eq) v = eq[1].trim();
+  return v.replace(/^(['"])(.*)\1$/s, "$2").trim();
+}
+
+const isHttpUrl = (v: string) => {
+  try {
+    return ["https:", "http:"].includes(new URL(v).protocol);
+  } catch {
+    return false;
+  }
+};
+
+/** Supabase URL + service key, checked so a bad secret gives a clear message (the values are never printed). */
+function supabaseEnv(): { url: string; key: string } {
+  const url = (cleanEnv("SUPABASE_URL") || cleanEnv("NEXT_PUBLIC_SUPABASE_URL")).replace(/\/+$/, "");
+  const key = cleanEnv("SUPABASE_SERVICE_ROLE_KEY");
+  if (url && !isHttpUrl(url)) {
+    throw new Error(
+      "SUPABASE_URL doesn't look like a Supabase project URL. It should be exactly https://<project-ref>.supabase.co " +
+        `(got ${url.length} characters${url.startsWith("http") ? "" : ", not starting with https://"}). Fix the GitHub secret and run again.`,
+    );
+  }
+  return { url, key };
+}
+
 /** Ask the website to rebuild its pages now instead of waiting for the cache. */
 async function revalidate() {
-  const site = process.env.SITE_URL;
-  const secret = process.env.REVALIDATE_SECRET;
+  const site = cleanEnv("SITE_URL");
+  const secret = cleanEnv("REVALIDATE_SECRET");
   if (!site || !secret) return console.log("SITE_URL / REVALIDATE_SECRET not set — pages refresh on their 30 min cache instead.");
   try {
     const res = await fetch(`${site.replace(/\/$/, "")}/api/revalidate`, {
