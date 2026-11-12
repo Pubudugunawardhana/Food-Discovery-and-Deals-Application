@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { ADAPTERS } from "../adapters";
 import { cardTypeFrom, detectDealType, parsePercent, parsePrice, parseValidTill, tidyTitle } from "../lib/parse";
 import { isHnbFood } from "../adapters/hnb";
+import { parseDominosBanners } from "../adapters/dominos";
 
 const fixture = (name: string) => readFileSync(join(__dirname, "..", "fixtures", name), "utf8");
 const bySlug = (slug: string) => ADAPTERS.find((a) => a.slug === slug)!;
@@ -40,6 +41,18 @@ test("pizza hut: % off detected, image url cleaned", () => {
 test("dominos: coupon codes kept", () => {
   const offers = bySlug("dominos").parseFixture(fixture("dominos-offers.json"));
   assert.ok(offers.some((o) => o.promoCode === "25OFF" && o.discountPercent === 25));
+});
+
+test("dominos: home picture banners, stable ids, titles from the menu section", () => {
+  const banners = parseDominosBanners(fixture("dominos-home.html"));
+  assert.equal(banners.length, 3);
+  assert.equal(new Set(banners.map((o) => o.externalId)).size, 3);
+  for (const b of banners) {
+    assert.ok(b.externalId.startsWith("banner-"), b.externalId);
+    assert.doesNotMatch(b.externalId, /20\d{10}/, "id must not include the upload timestamps");
+    assert.match(b.imageUrl ?? "", /^https:\/\/apis\.dominoslk\.com\//);
+  }
+  assert.ok(banners.some((b) => b.title === "3 Cheese deal"), banners.map((b) => b.title).join(" | "));
 });
 
 test("hnb: food deals + Keells / Cargills card offers, not installments or other supermarkets", () => {
