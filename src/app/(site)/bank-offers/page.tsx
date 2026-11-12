@@ -5,6 +5,7 @@ import { BANKS, isSupermarketOffer } from "@/lib/catalog";
 import { sortOffers } from "@/lib/filters";
 import { ListingBanner } from "@/components/ListingBanner";
 import { BankOffersView } from "@/components/views/BankOffersView";
+import { BANK_SOURCES, Freshness } from "@/components/Freshness";
 
 export const revalidate = 1800;
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 /** All bank card offers on one page; the bank is picked with the filter tabs (?bank=hnb). */
 export default async function BankOffersPage() {
-  const { offers } = await getFeedData();
+  const { offers, sources } = await getFeedData();
   const list = sortOffers(
     // Food offers only; card offers at Keells / Cargills are on those store pages.
     offers.filter((o) => o.banks.length > 0 && !isSupermarketOffer(o)),
@@ -30,6 +31,7 @@ export default async function BankOffersPage() {
         color="#E3262F"
         emoji="💳"
         count={list.length}
+        fresh={<Freshness sources={sources} only={BANK_SOURCES} tone="dark" />}
       />
       <Suspense>
         <BankOffersView offers={list} banks={BANKS} />

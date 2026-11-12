@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ADAPTERS } from "./adapters";
 import { closeBrowser } from "./lib/http";
+import { mirrorImages } from "./lib/mirror";
 import { toOffer } from "./lib/toOffer";
 import { PartialScrape, type Adapter, type ScrapedOffer } from "./lib/types";
 import { BANKS, BRANDS, SOURCES } from "../src/lib/catalog";
@@ -219,6 +220,15 @@ async function syncSource(sb: SupabaseClient, r: Result) {
         sb.from("banks").select("id, slug"),
         sb.from("offers").select("external_id").eq("source_id", source.id),
       ]);
+      if (r.adapter.mirrorImages) {
+        try {
+          const m = await mirrorImages(sb, slug, r.offers);
+          console.log(`[${slug}] images: ${m.reused} already copied, ${m.copied} copied now, ${m.failed} failed, ${m.left} left for next run`);
+        } catch (e) {
+          // Pictures stay on the original site's URLs; the offers are still saved.
+          console.warn(`[${slug}] images not copied: ${e instanceof Error ? e.message : e}`);
+        }
+      }
       const brandId = new Map((brands ?? []).map((b) => [b.slug, b.id]));
       const bankId = new Map((banks ?? []).map((b) => [b.slug, b.id]));
       const known = new Set((existing ?? []).map((e) => e.external_id));

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, ShoppingCart } from "lucide-react";
-import type { Brand, Offer } from "@/lib/types";
+import type { Brand, Offer, SourceStatus } from "@/lib/types";
+import { Freshness, SUPERMARKET_SOURCES } from "./Freshness";
 import { useApp } from "@/lib/store";
 import { DealCard } from "./DealCard";
 
@@ -13,7 +14,7 @@ export interface MarketSummary {
 }
 
 /** Home page strip: biggest supermarket discounts, with links to each store's page. */
-export function SupermarketStrip({ market }: { market: MarketSummary }) {
+export function SupermarketStrip({ market, sources = [] }: { market: MarketSummary; sources?: SourceStatus[] }) {
   const { lang } = useApp();
   const si = lang === "si";
   if (!market.total) return null;
@@ -30,6 +31,7 @@ export function SupermarketStrip({ market }: { market: MarketSummary }) {
             <p className="text-sm text-cocoa-500">
               {si ? `ලොකුම වට්ටම් · දීමනා ${market.total}ක්` : `Biggest discounts right now · ${market.total} offers`}
             </p>
+            <Freshness sources={sources} only={SUPERMARKET_SOURCES} className="mt-1" />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -64,4 +64,6 @@ export interface Adapter {
    * so the run stays green. The text says why.
    */
   softFail?: string;
+  /** Copy pictures into our Supabase Storage (the site's own image server is too slow / http-only). */
+  mirrorImages?: boolean;
 }

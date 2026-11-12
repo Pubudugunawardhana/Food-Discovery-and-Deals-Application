@@ -10,6 +10,7 @@ export function ListingBanner({
   count,
   officialUrl,
   officialLabel,
+  fresh,
 }: {
   kicker: string;
   title: string;
@@ -19,6 +20,8 @@ export function ListingBanner({
   count: number;
   officialUrl?: string;
   officialLabel?: string;
+  /** "Updated 4 min ago" pills. */
+  fresh?: React.ReactNode;
 }) {
   return (
     <section
@@ -51,6 +54,7 @@ export function ListingBanner({
           <span className="rounded-full bg-surface px-4 py-2 text-sm font-extrabold text-cocoa shadow-lg">
             {count} live {count === 1 ? "deal" : "deals"}
           </span>
+          {fresh}
           {officialUrl && (
             <a
               href={officialUrl}

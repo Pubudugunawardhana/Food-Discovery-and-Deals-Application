@@ -18,14 +18,13 @@ export function HomeView({ data, brands, banks, market }: { data: FeedData; bran
       <Hero
         featured={featured}
         total={data.offers.length + market.total}
-        updatedAt={data.updatedAt}
         query={filters.query}
         onQuery={(query) => setFilters((f) => ({ ...f, query }))}
       />
       <BrandTiles brands={brands} banks={banks} offers={data.offers} stores={market.stores} />
-      <SupermarketStrip market={market} />
+      <SupermarketStrip market={market} sources={data.sources} />
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
-        <DealExplorer offers={data.offers} brands={brands} banks={banks} filters={filters} onChange={setFilters} sectioned toolbar={false} />
+        <DealExplorer offers={data.offers} brands={brands} banks={banks} filters={filters} onChange={setFilters} sectioned toolbar={false} sources={data.sources} />
       </div>
     </>
   );

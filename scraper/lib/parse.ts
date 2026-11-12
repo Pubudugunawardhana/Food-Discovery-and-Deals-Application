@@ -153,8 +153,9 @@ export function brandSlugFor(merchant: string): string | null {
   if (/domino/.test(m)) return "dominos";
   if (/keells/.test(m) && !/john\s+keells/.test(m)) return "keells"; // not John Keells hotels
   if (/cargills|food\s*city/.test(m)) return "cargills";
+  if (/sathosa/.test(m)) return "sathosa";
   return null;
 }
 
 /** Supermarkets we list; bank card offers there are kept for their store pages. */
-export const isStoreSlug = (slug: string | null) => slug === "keells" || slug === "cargills";
+export const isStoreSlug = (slug: string | null) => slug === "keells" || slug === "cargills" || slug === "sathosa";
