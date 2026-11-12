@@ -15,6 +15,11 @@ export const OFFER_IMAGE_HOSTS = [
   "cargillsonline.com", // Cargills
   "**.supabase.co",
 ];
+/** Sites that only serve plain http (no https at all). Our server fetches the
+ *  image and serves it over https, so visitors never load http content. */
+export const HTTP_ONLY_IMAGE_HOSTS = [
+  "www.lankasathosa.org", // Lanka Sathosa
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -26,7 +31,10 @@ const nextConfig = {
     ];
   },
   images: {
-    remotePatterns: OFFER_IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname })),
+    remotePatterns: [
+      ...OFFER_IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname })),
+      ...HTTP_ONLY_IMAGE_HOSTS.map((hostname) => ({ protocol: "http", hostname })),
+    ],
     formats: ["image/webp"],
     minimumCacheTTL: 60 * 60 * 24, // offer images rarely change
   },

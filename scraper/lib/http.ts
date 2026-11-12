@@ -37,7 +37,7 @@ export async function assertAllowed(url: string) {
 }
 
 /** GET with robots.txt check, timeout and one retry. */
-export async function fetchText(url: string, init: RequestInit = {}): Promise<string> {
+export async function fetchText(url: string, init: RequestInit = {}, timeoutMs = 30_000): Promise<string> {
   await assertAllowed(url);
   let lastErr: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -45,7 +45,7 @@ export async function fetchText(url: string, init: RequestInit = {}): Promise<st
       const res = await fetch(url, {
         ...init,
         headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/json;q=0.9,*/*;q=0.8", ...(init.headers ?? {}) },
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
       return await res.text();

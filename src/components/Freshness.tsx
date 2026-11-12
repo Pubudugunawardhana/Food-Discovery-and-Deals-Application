@@ -84,5 +84,5 @@ export function Freshness({
 
 /** Source slugs behind each kind of section. */
 export const RESTAURANT_SOURCES: SourceSlug[] = ["kfc", "pizza-hut", "dominos"];
-export const SUPERMARKET_SOURCES: SourceSlug[] = ["keells", "cargills"];
+export const SUPERMARKET_SOURCES: SourceSlug[] = ["keells", "cargills", "sathosa"];
 export const BANK_SOURCES: SourceSlug[] = Object.values(BANK_SOURCE);

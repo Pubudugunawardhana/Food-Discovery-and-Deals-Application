@@ -21,7 +21,7 @@ function guess(name: string): ItemCategory {
   if (/\b(chicken|fish|prawn|sausage|meatball|mutton|beef|pork|nugget|ham)\b/.test(n)) return "meat";
   if (/\b(bread|bun|roti|paratha|cake|roll)\b/.test(n)) return "bakery";
   if (/\b(shampoo|soap|toothpaste|toothbrush|lotion|cream|deodorant|razor|face wash|napkin|balm|capsule)\b/.test(n)) return "personal";
-  if (/\b(detergent|dish ?wash|cleaner|tissue|towel|garbage|freshener|mosquito|bleach|wipes)\b/.test(n)) return "household";
+  if (/\b(detergent|dish ?wash|cleaner|tissue|towel|garbage|freshener|freshner|mosquito|bleach|wipes|pine oil|toilet|softener|softner|clorex|disinfectant|polish)\b/.test(n)) return "household";
   if (/\b(rice|flour|dhal|dal|sugar|salt|oil|noodle|pasta|sauce|spice|powder|curry|chilli|pepper|soya)\b/.test(n)) return "groceries";
   return "other";
 }
@@ -85,6 +85,11 @@ const CARGILLS: Record<string, ItemCategory> = {
   HH: "household",
   ST: "other",
 };
+
+/** Lanka Sathosa sends no category codes: decided from the item name. */
+export function sathosaCategory(name: string): ItemCategory {
+  return byName(name) ?? guess(name);
+}
 
 /** Cargills: two-letter CategoryCode (SC = snacks, HH = household…). */
 export function cargillsCategory(code: string | null | undefined, name: string): ItemCategory {

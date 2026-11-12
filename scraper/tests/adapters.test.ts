@@ -17,7 +17,8 @@ for (const a of ADAPTERS) {
     assert.equal(new Set(offers.map((o) => o.externalId)).size, offers.length, "external ids must be unique");
     for (const o of offers) {
       assert.ok(o.title.length > 3, `bad title: ${o.title}`);
-      assert.match(o.sourceUrl, /^https:\/\//);
+      // lankasathosa.org has no https version at all.
+      assert.match(o.sourceUrl, a.slug === "sathosa" ? /^http:\/\/www\.lankasathosa\.org\// : /^https:\/\//);
       if (a.kind === "bank") assert.ok(o.banks.length > 0, "bank offers need a bank");
     }
   });
@@ -41,6 +42,27 @@ test("pizza hut: % off detected, image url cleaned", () => {
 test("dominos: coupon codes kept", () => {
   const offers = bySlug("dominos").parseFixture(fixture("dominos-offers.json"));
   assert.ok(offers.some((o) => o.promoCode === "25OFF" && o.discountPercent === 25));
+});
+
+test("sathosa: Promotions + Price Off tabs, prices, stable ids, served over our https", () => {
+  const offers = bySlug("sathosa").parseFixture(fixture("sathosa.html"));
+  const promo = offers.filter((o) => o.externalId.startsWith("sathosa-promotions-"));
+  const off = offers.filter((o) => o.externalId.startsWith("sathosa-priceoff-"));
+  assert.equal(promo.length, 16);
+  assert.ok(off.length > 150, `price off: ${off.length}`);
+  const sustagen = offers.find((o) => o.externalId === "sathosa-promotions-109533")!;
+  assert.equal(sustagen.title, "Sustagen Vanila 400g");
+  assert.equal(sustagen.originalPrice, 3900);
+  assert.equal(sustagen.offerPrice, 3510);
+  assert.equal(sustagen.discountPercent, 10);
+  const pine = offers.find((o) => o.title === "Chris pine oil 750ml")!;
+  assert.equal(pine.discountPercent, 30);
+  assert.equal(pine.category, "household");
+  for (const o of offers) {
+    assert.ok(o.offerPrice! < o.originalPrice!, o.title);
+    assert.match(o.imageUrl ?? "", /^http:\/\/www\.lankasathosa\.org\/admin\/uploads\//);
+    assert.equal(o.brandSlug, "sathosa");
+  }
 });
 
 test("dominos: home picture banners, stable ids, titles from the menu section", () => {

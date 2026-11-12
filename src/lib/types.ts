@@ -24,7 +24,7 @@ export type BrandCategory =
 
 export type Lang = "en" | "si";
 
-export type SourceSlug = "kfc" | "pizza-hut" | "dominos" | "hnb" | "combank" | "boc" | "peoples" | "seylan" | "ntb" | "ndb" | "keells" | "cargills";
+export type SourceSlug = "kfc" | "pizza-hut" | "dominos" | "hnb" | "combank" | "boc" | "peoples" | "seylan" | "ntb" | "ndb" | "keells" | "cargills" | "sathosa";
 
 export interface Brand {
   id: string;

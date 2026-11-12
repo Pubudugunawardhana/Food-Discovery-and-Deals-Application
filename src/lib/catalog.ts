@@ -9,6 +9,7 @@ export const BRANDS: Brand[] = [
   { id: "b-dom", slug: "dominos", name_en: "Domino's", name_si: "ඩොමිනෝස්", category: "pizza", logo_url: null, brand_color: "#006491" },
   { id: "b-keells", slug: "keells", name_en: "Keells", name_si: "කීල්ස්", category: "supermarket", logo_url: null, brand_color: "#0B8B44" },
   { id: "b-cargills", slug: "cargills", name_en: "Cargills Food City", name_si: "කාගිල්ස් ෆුඩ් සිටි", category: "supermarket", logo_url: null, brand_color: "#E2231A" },
+  { id: "b-sathosa", slug: "sathosa", name_en: "Lanka Sathosa", name_si: "ලංකා සතොස", category: "supermarket", logo_url: null, brand_color: "#EC2028" },
 ];
 
 /** Restaurants and fast food (the main feed). */
@@ -42,6 +43,7 @@ export const SOURCES: Record<SourceSlug, { name: string; site: string; kind: "br
   ndb: { name: "NDB", site: "NDBBank.com", kind: "bank", url: "https://www.ndbbank.com/cards/card-offers/restaurants-pubs" },
   keells: { name: "Keells", site: "KeellsSuper.com", kind: "brand", url: "https://www.keellssuper.com/keells-promotions" },
   cargills: { name: "Cargills Food City", site: "CargillsOnline.com", kind: "brand", url: "https://cargillsonline.com/" },
+  sathosa: { name: "Lanka Sathosa", site: "LankaSathosa.org", kind: "brand", url: "http://www.lankasathosa.org/prices" },
 };
 
 /** bank slug (catalog) ↔ source slug (scraper) */

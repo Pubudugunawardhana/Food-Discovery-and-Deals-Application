@@ -14,6 +14,7 @@ const BRAND_INFO: Record<string, { emoji: string; en: string; si: string }> = {
   dominos: { emoji: "🍕", en: "Pizzas, sides & 1+1 offers", si: "පීසා, sides සහ 1+1 දීමනා" },
   keells: { emoji: "🛒", en: "Keells Deals & Nexus prices", si: "Keells Deals සහ Nexus මිල" },
   cargills: { emoji: "🛒", en: "Deals of the Month", si: "මාසයේ දීමනා" },
+  sathosa: { emoji: "🧺", en: "Promotions & price off", si: "ප්‍රවර්ධන සහ මිල අඩු කිරීම්" },
 };
 
 interface MenuItem {
