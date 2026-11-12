@@ -5,6 +5,7 @@ import { BANKS, BRANDS, SOURCES } from "@/lib/catalog";
 import { sortOffers } from "@/lib/filters";
 import { ListingBanner } from "@/components/ListingBanner";
 import { ListingView } from "@/components/views/ListingView";
+import { Freshness } from "@/components/Freshness";
 import type { SourceSlug } from "@/lib/types";
 
 export const revalidate = 1800;
@@ -29,7 +30,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const brand = BRANDS.find((b) => b.slug === slug);
   if (!brand) notFound();
-  const { offers } = await getFeedData();
+  const { offers, sources } = await getFeedData();
   // Includes bank card offers at this brand (e.g. "HNB: 50% off @ Pizza Hut").
   const market = brand.category === "supermarket";
   // Supermarkets list hundreds of items: biggest savings first is the useful order there.
@@ -46,6 +47,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         count={list.length}
         officialUrl={source.url}
         officialLabel={`Open ${source.site}`}
+        fresh={<Freshness sources={sources} only={[slug as SourceSlug]} tone="dark" />}
       />
       <ListingView offers={list} brands={[]} banks={BANKS} market={market} />
     </>

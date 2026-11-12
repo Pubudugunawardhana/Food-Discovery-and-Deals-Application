@@ -18,6 +18,8 @@ import type {
   FeedFilters,
   Lang,
   Offer,
+  SourceSlug,
+  SourceStatus,
 } from "@/lib/types";
 import { EMPTY_FILTERS } from "@/lib/types";
 import { ITEM_CATEGORIES } from "@/lib/categories";
@@ -38,6 +40,7 @@ import { cn } from "@/lib/format";
 import { Sheet } from "./Sheet";
 import { SortMenu } from "./SortMenu";
 import { DealCard, DealGrid } from "./DealCard";
+import { BANK_SOURCES, Freshness, RESTAURANT_SOURCES } from "./Freshness";
 
 const toggle = <T,>(list: T[], v: T) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -58,6 +61,7 @@ export function DealExplorer({
   bankChips = false,
   market = false,
   toolbar = true,
+  sources = [],
 }: {
   offers: Offer[];
   brands: Brand[];
@@ -74,6 +78,8 @@ export function DealExplorer({
   market?: boolean;
   /** Search bar and chips. Off on the home page, where the hero has the search box. */
   toolbar?: boolean;
+  /** Home page: when each section's sources last updated. */
+  sources?: SourceStatus[];
 }) {
   const { lang, myCards, needsLogin } = useApp();
   const [sort, setSort] = useState<SortKey>(market ? "discount" : "newest");
@@ -306,13 +312,14 @@ export function DealExplorer({
                 icon={<UtensilsCrossed className="h-5 w-5" />}
                 title={one(UI.restaurantDeals, lang)}
                 count={restaurant.length}
+                fresh={<Freshness sources={sources} only={RESTAURANT_SOURCES} />}
               >
                 <div className="space-y-8">
                   {brands
                     .map((b) => ({ b, list: restaurant.filter((o) => o.brand?.slug === b.slug) }))
                     .filter((x) => x.list.length > 0)
                     .map(({ b, list }) => (
-                      <BrandRow key={b.slug} brand={b} offers={list} lang={lang} />
+                      <BrandRow key={b.slug} brand={b} offers={list} lang={lang} sources={sources} />
                     ))}
                   {/* Restaurant deals without a known brand, if any. */}
                   {restaurant.some((o) => !brands.some((b) => b.slug === o.brand?.slug)) && (
@@ -327,6 +334,7 @@ export function DealExplorer({
                 title={one(UI.bankDeals, lang)}
                 count={bank.length}
                 subtitle={lang === "si" ? "වැඩිපුරම ජනප්‍රිය දීමනා" : "Most popular right now"}
+                fresh={<Freshness sources={sources} only={BANK_SOURCES} />}
                 action={
                   // One pill per bank, like the supermarket strip.
                   <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:justify-end sm:overflow-visible sm:px-0">
@@ -535,7 +543,7 @@ function QuickChip({
 }
 
 /** One restaurant on the home page: its most popular deals in a row, plus "See all". */
-function BrandRow({ brand, offers, lang }: { brand: Brand; offers: Offer[]; lang: Lang }) {
+function BrandRow({ brand, offers, lang, sources }: { brand: Brand; offers: Offer[]; lang: Lang; sources: SourceStatus[] }) {
   const top = popularOffers(offers, 8);
   return (
     <div>
@@ -544,6 +552,7 @@ function BrandRow({ brand, offers, lang }: { brand: Brand; offers: Offer[]; lang
           <span className="h-3 w-3 rounded-full ring-4 ring-cocoa/5" style={{ background: brand.brand_color }} />
           {brand.name_en}
           <span className="text-sm font-bold text-cocoa-500">· {offers.length}</span>
+          <Freshness sources={sources} only={[brand.slug as SourceSlug]} className="ml-1 hidden sm:inline-flex" />
         </h3>
         <Link
           href={`/brand/${brand.slug}`}
@@ -570,6 +579,7 @@ function Section({
   title,
   count,
   subtitle,
+  fresh,
   action,
   children,
 }: {
@@ -577,6 +587,8 @@ function Section({
   title: string;
   count: number;
   subtitle?: string;
+  /** "Updated 4 min ago" pills, under the title. */
+  fresh?: React.ReactNode;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -593,7 +605,12 @@ function Section({
             {count}
           </span>
         </h2>
-        {subtitle && <p className="ml-11 mt-0.5 text-sm text-cocoa-500 sm:col-start-1 sm:row-start-2">{subtitle}</p>}
+        {(subtitle || fresh) && (
+          <div className="ml-11 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-cocoa-500 sm:col-start-1 sm:row-start-2">
+            {subtitle && <span>{subtitle}</span>}
+            {fresh}
+          </div>
+        )}
         {action && <div className="mt-3 min-w-0 sm:col-start-2 sm:row-start-1 sm:mt-0">{action}</div>}
       </div>
       {children}
