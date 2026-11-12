@@ -80,7 +80,15 @@ async function main() {
     }
   }
 
-  const failed = results.filter((r) => r.error);
+  // Known-flaky sources only warn (⚠️ in the GitHub run); any other failure turns the run red.
+  const isSoft = (r: (typeof results)[number]) => !!r.error && !!r.adapter.softFail && r.offers.length === 0;
+  const soft = results.filter(isSoft);
+  for (const r of soft) {
+    const msg = `${r.adapter.slug}: 0 offers, previous offers kept. ${r.adapter.softFail}`;
+    console.warn(`\n⚠️  ${msg}`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${r.adapter.slug} skipped::${msg}`);
+  }
+  const failed = results.filter((r) => r.error && !isSoft(r));
   if (failed.length) {
     console.error(`\n${failed.length} source(s) failed: ${failed.map((f) => f.adapter.slug).join(", ")}`);
     process.exitCode = 1; // makes the GitHub Action red → email to the repo owner

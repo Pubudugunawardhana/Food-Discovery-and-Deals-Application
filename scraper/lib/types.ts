@@ -42,4 +42,10 @@ export interface Adapter {
   fixture: string;
   /** Check this source at most this often (default: every run). Supermarket promotions change weekly. */
   minIntervalMinutes?: number;
+  /**
+   * Known to fail from some places (e.g. GitHub's US servers). A failure is still
+   * recorded (the admin shows the error, old offers are kept) but only warns,
+   * so the run stays green. The text says why.
+   */
+  softFail?: string;
 }
