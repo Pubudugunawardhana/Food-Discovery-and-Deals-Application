@@ -14,7 +14,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ADAPTERS } from "./adapters";
 import { closeBrowser } from "./lib/http";
 import { toOffer } from "./lib/toOffer";
-import type { Adapter, ScrapedOffer } from "./lib/types";
+import { PartialScrape, type Adapter, type ScrapedOffer } from "./lib/types";
 import { BANKS, BRANDS, SOURCES } from "../src/lib/catalog";
 import type { FeedData, Offer, SourceStatus } from "../src/lib/types";
 
@@ -36,18 +36,31 @@ interface Result {
   offers: ScrapedOffer[];
   error: string | null;
   ms: number;
+  /** Only part of the source could be read: what failed (shown as a ⚠️ warning). */
+  warning?: string;
+  /** With `warning`: earlier offers to keep although they weren't seen this time. */
+  keep?: (externalId: string) => boolean;
 }
 
 async function collect(a: Adapter): Promise<Result> {
   const t0 = Date.now();
+  let warning: string | undefined;
+  let keep: Result["keep"];
   try {
-    const raw = FIXTURES ? a.parseFixture(readFileSync(join(__dirname, "fixtures", a.fixture), "utf8")) : await a.scrape();
+    let raw: ScrapedOffer[];
+    try {
+      raw = FIXTURES ? a.parseFixture(readFileSync(join(__dirname, "fixtures", a.fixture), "utf8")) : await a.scrape();
+    } catch (e) {
+      if (!(e instanceof PartialScrape)) throw e;
+      ({ offers: raw, keep } = e);
+      warning = e.message;
+    }
     // Drop offers whose end date has already passed.
     const offers = raw.filter((o) => !o.expiresAt || new Date(o.expiresAt).getTime() > Date.now());
     // Zero offers almost always means the page changed or we were blocked —
     // report it as a failure so nothing gets expired by mistake.
     if (offers.length === 0) throw new Error("0 offers found — the page layout may have changed or the request was blocked");
-    return { adapter: a, offers, error: null, ms: Date.now() - t0 };
+    return { adapter: a, offers, error: null, ms: Date.now() - t0, warning, keep };
   } catch (e) {
     return { adapter: a, offers: [], error: e instanceof Error ? e.message : String(e), ms: Date.now() - t0 };
   }
@@ -62,7 +75,9 @@ async function main() {
   for (const a of adapters) {
     const r = await collect(a);
     results.push(r);
-    console.log(`${r.error ? "✖" : "✔"} ${a.slug.padEnd(10)} ${String(r.offers.length).padStart(3)} offers  ${r.ms}ms${r.error ? `  ${r.error}` : ""}`);
+    console.log(
+      `${r.error ? "✖" : r.warning ? "⚠" : "✔"} ${a.slug.padEnd(10)} ${String(r.offers.length).padStart(3)} offers  ${r.ms}ms${r.error ? `  ${r.error}` : r.warning ? `  (partial: ${r.warning})` : ""}`,
+    );
     if (DRY || FIXTURES) for (const o of r.offers) console.log(`    · ${o.title}${o.offerPrice ? `  Rs. ${o.offerPrice}` : ""}${o.discountPercent ? `  ${o.discountPercent}%` : ""}`);
   }
   await closeBrowser();
@@ -83,8 +98,11 @@ async function main() {
   // Known-flaky sources only warn (⚠️ in the GitHub run); any other failure turns the run red.
   const isSoft = (r: (typeof results)[number]) => !!r.error && !!r.adapter.softFail && r.offers.length === 0;
   const soft = results.filter(isSoft);
-  for (const r of soft) {
-    const msg = `${r.adapter.slug}: 0 offers, previous offers kept. ${r.adapter.softFail}`;
+  const partial = results.filter((r) => !r.error && r.warning);
+  for (const r of [...soft, ...partial]) {
+    const msg = r.error
+      ? `${r.adapter.slug}: 0 offers, previous offers kept. ${r.adapter.softFail}`
+      : `${r.adapter.slug}: partly updated (${r.offers.length} offers). ${r.warning} The rest were kept from earlier runs.`;
     console.warn(`\n⚠️  ${msg}`);
     if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${r.adapter.slug} skipped::${msg}`);
   }
@@ -132,6 +150,12 @@ function writeSnapshot(results: Result[], file: string) {
           const prev = previous?.offers.find((p) => p.id === offer.id);
           return prev ? { ...offer, first_seen_at: prev.first_seen_at } : offer;
         });
+    // Partly read (e.g. Domino's banners but not its coupons): keep the unread part from last time.
+    if (!r.error && r.keep) {
+      const ids = new Set(list.map((o) => o.id));
+      const kept = (previous?.offers ?? []).filter((o) => o.source === r.adapter.slug && !ids.has(o.id) && r.keep!(o.id.slice(r.adapter.slug.length + 1)));
+      list.push(...kept);
+    }
     offers.push(...list);
   }
   // Only rewrite the file when the deals themselves changed, so the scheduled
@@ -243,7 +267,8 @@ async function syncSource(sb: SupabaseClient, r: Result) {
 
       const { data: expired, error: mErr } = await sb.rpc("mark_missing_offers", {
         p_source_id: source.id,
-        p_seen: r.offers.map((o) => o.externalId),
+        // Partly read: the unread part counts as seen, so it isn't expired.
+        p_seen: [...r.offers.map((o) => o.externalId), ...(r.keep ? [...known].filter((id) => r.keep!(id)) : [])],
       });
       if (mErr) throw mErr;
 

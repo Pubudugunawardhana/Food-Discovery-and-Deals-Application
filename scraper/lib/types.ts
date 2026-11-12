@@ -30,6 +30,22 @@ export interface ScrapedOffer {
   category?: ItemCategory | null;
 }
 
+/**
+ * Thrown by an adapter that reads from two places when only one worked (e.g.
+ * Domino's banners came through but its coupons didn't). The offers it did get
+ * are saved as usual; earlier offers for which `keep(externalId)` is true are
+ * left alone instead of being counted as missing. The run only warns.
+ */
+export class PartialScrape extends Error {
+  constructor(
+    message: string,
+    readonly offers: ScrapedOffer[],
+    readonly keep: (externalId: string) => boolean,
+  ) {
+    super(message);
+  }
+}
+
 export interface Adapter {
   slug: SourceSlug;
   kind: "brand" | "bank";
