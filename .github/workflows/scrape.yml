@@ -1,7 +1,7 @@
 name: Collect offers
 
-# Checks the official KFC, Pizza Hut, Domino's, HNB and Commercial Bank sites
-# every 30 minutes and updates the website.
+# Checks the official restaurant, supermarket and bank sites every 3 hours
+# and updates the website. Supermarkets are checked at most every 6 hours.
 #
 # Two modes, picked automatically:
 #  - Supabase mode: if the SUPABASE_SERVICE_ROLE_KEY secret is set, offers are
@@ -9,12 +9,15 @@ name: Collect offers
 #  - Snapshot mode: otherwise src/data/snapshot.json is updated and committed
 #    (only when deals changed), which redeploys the site on Vercel/Netlify.
 #
-# A failing source turns the run red, so GitHub emails the repo owner.
-# Note: GitHub only runs scheduled workflows from the default branch (main).
+# The run turns red (so GitHub emails the repo owner) only when a source has
+# been broken for over a day. Sites that block GitHub's servers (Domino's
+# coupons, some banks) and one-off timeouts only show a warning.
+# Note: GitHub only runs scheduled workflows from the default branch (Deployment).
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # Minute 17, not :00 — on-the-hour slots are GitHub's busiest and get delayed most.
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,7 +29,7 @@ concurrency:
 
 jobs:
   scrape:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -37,9 +40,9 @@ jobs:
       # reject Playwright's bundled headless shell.
       SCRAPER_BROWSER_CHANNEL: chrome
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm

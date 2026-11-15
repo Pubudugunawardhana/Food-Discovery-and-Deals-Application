@@ -44,5 +44,7 @@ export const boc: Adapter = {
   url: URL_,
   fixture: "boc.html",
   parseFixture: parseBoc,
+  // GitHub's (US) servers get "403 Forbidden" from this bank; it works from Sri Lanka.
+  softFail: "Bank of Ceylon blocks GitHub's servers (HTTP 403); its offers are kept and it works from a Sri Lankan connection.",
   scrape: async () => parseBoc(await fetchText(URL_)),
 };

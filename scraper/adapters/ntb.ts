@@ -50,5 +50,7 @@ export const ntb: Adapter = {
   url: URL_,
   fixture: "ntb.html",
   parseFixture: parseNtb,
+  // GitHub's (US) servers get "403 Forbidden" from this bank; it works from Sri Lanka.
+  softFail: "Nations Trust Bank blocks GitHub's servers (HTTP 403); its offers are kept and it works from a Sri Lankan connection.",
   scrape: async () => parseNtb(await fetchText(URL_)),
 };
