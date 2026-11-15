@@ -67,7 +67,11 @@ async function collect(a: Adapter): Promise<Result> {
   }
 }
 
+/** A source that worked within this long only warns when one check fails (sites have bad moments). */
+const GRACE_HOURS = 24;
+
 async function main() {
+  let lastGood = new Map<string, number>();
   const recent = await recentlyChecked();
   const adapters = ADAPTERS.filter((a) => (!ONLY || ONLY.includes(a.slug)) && !recent.has(a.slug));
   if (recent.size) console.log(`skipped (checked recently): ${[...recent].join(", ")}`);
@@ -93,16 +97,20 @@ async function main() {
       const sb = createClient(url, key, { auth: { persistSession: false } });
       for (const r of results) await syncSource(sb, r);
       await revalidate();
+      lastGood = await lastSuccess(sb, results.filter((r) => r.error).map((r) => r.adapter.slug));
     }
   }
 
   // Known-flaky sources only warn (⚠️ in the GitHub run); any other failure turns the run red.
-  const isSoft = (r: (typeof results)[number]) => !!r.error && !!r.adapter.softFail && r.offers.length === 0;
+  // A failure also only warns while the source still worked within GRACE_HOURS: the run
+  // goes red (→ email) only when something has stayed broken for a day.
+  const recentlyOk = (r: (typeof results)[number]) => Date.now() - (lastGood.get(r.adapter.slug) ?? 0) < GRACE_HOURS * 3_600_000;
+  const isSoft = (r: (typeof results)[number]) => !!r.error && (!!r.adapter.softFail || recentlyOk(r));
   const soft = results.filter(isSoft);
   const partial = results.filter((r) => !r.error && r.warning);
   for (const r of [...soft, ...partial]) {
     const msg = r.error
-      ? `${r.adapter.slug}: 0 offers, previous offers kept. ${r.adapter.softFail}`
+      ? `${r.adapter.slug}: not updated this time (${r.error}); previous offers kept. ${r.adapter.softFail ?? `It worked within the last ${GRACE_HOURS} h, so it's simply tried again next run.`}`
       : `${r.adapter.slug}: partly updated (${r.offers.length} offers). ${r.warning} The rest were kept from earlier runs.`;
     console.warn(`\n⚠️  ${msg}`);
     if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${r.adapter.slug} skipped::${msg}`);
@@ -186,9 +194,18 @@ function sameHealth(a: SourceStatus[], b: SourceStatus[]) {
   return h(a) === h(b);
 }
 
+/** When each of these sources last worked (ms since epoch). */
+async function lastSuccess(sb: SupabaseClient, slugs: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (!slugs.length) return out;
+  const { data } = await sb.from("sources").select("slug, last_success_at").in("slug", slugs);
+  for (const s of data ?? []) if (s.last_success_at) out.set(s.slug, new Date(s.last_success_at).getTime());
+  return out;
+}
+
 /**
  * Sources with minIntervalMinutes whose last success is newer than that, so a
- * 30-minute schedule checks e.g. supermarkets only every few hours.
+ * 3-hourly schedule checks e.g. supermarkets only every few hours.
  */
 async function recentlyChecked(): Promise<Set<string>> {
   const skip = new Set<string>();

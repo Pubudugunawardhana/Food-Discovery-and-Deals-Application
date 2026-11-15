@@ -161,7 +161,7 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
         {/* -------- Source health -------- */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-black uppercase tracking-widest text-cocoa-500">Sources (checked every 30 min)</h2>
+            <h2 className="text-sm font-black uppercase tracking-widest text-cocoa-500">Sources (checked every 3 hours)</h2>
             <a
               href={`${BRAND.repoUrl}/actions/workflows/scrape.yml`}
               target="_blank"
