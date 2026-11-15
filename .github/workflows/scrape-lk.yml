@@ -1,0 +1,47 @@
+name: Collect offers (Sri Lanka)
+
+# Some sites block GitHub's (US) servers: ComBank, BOC and NTB answer HTTP 403
+# and Domino's sends no coupons. This workflow checks just those, on a
+# self-hosted runner: the maintainer's own computer in Sri Lanka, using its
+# normal internet connection (the same way a visitor's browser reaches them).
+#
+# Runner labels: self-hosted, Windows, offer-giraffe-lk.
+# If that computer is off, the run waits in the queue and starts when it comes
+# back on (only the newest one waits; GitHub drops it after 24 h).
+# The main "Collect offers" workflow skips these sources via the repo variable
+# SKIP_SOURCES; clear that variable if this runner is ever removed.
+
+on:
+  schedule:
+    # Half way between the main workflow's runs (17 */3).
+    - cron: "47 1-23/3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-offers-lk
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: [self-hosted, Windows, offer-giraffe-lk]
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      SCRAPER_BROWSER_CHANNEL: chrome
+      LK_SOURCES: combank,boc,ntb,dominos
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Collect offers (ComBank, BOC, NTB, Domino's)
+        run: npm run scrape -- --only $env:LK_SOURCES

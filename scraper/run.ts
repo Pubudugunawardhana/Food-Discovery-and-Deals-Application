@@ -6,6 +6,7 @@
  *   npm run scrape -- --fixtures       saved fixtures instead of live sites
  *   npm run scrape -- --out <file>     also write a FeedData JSON snapshot (demo mode data)
  *   npm run scrape -- --only kfc,hnb   run some sources only
+ *   npm run scrape -- --skip boc,ntb   leave some sources out (or SKIP_SOURCES=boc,ntb)
  *   npm run scrape -- --force          ignore minIntervalMinutes (supermarkets: every 6 h)
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,6 +31,8 @@ const DRY = flag("--dry-run");
 const FIXTURES = flag("--fixtures");
 const OUT = opt("--out");
 const ONLY = opt("--only")?.split(",");
+// Sources to leave out (e.g. the ones checked from a Sri Lankan computer instead): --skip a,b or SKIP_SOURCES.
+const SKIP = (opt("--skip") ?? process.env.SKIP_SOURCES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const FORCE = flag("--force");
 
 interface Result {
@@ -73,7 +76,7 @@ const GRACE_HOURS = 24;
 async function main() {
   let lastGood = new Map<string, number>();
   const recent = await recentlyChecked();
-  const adapters = ADAPTERS.filter((a) => (!ONLY || ONLY.includes(a.slug)) && !recent.has(a.slug));
+  const adapters = ADAPTERS.filter((a) => (!ONLY || ONLY.includes(a.slug)) && !SKIP.includes(a.slug) && !recent.has(a.slug));
   if (recent.size) console.log(`skipped (checked recently): ${[...recent].join(", ")}`);
   const results: Result[] = [];
   // Sequential: gentle on the sites and on the shared browser.
