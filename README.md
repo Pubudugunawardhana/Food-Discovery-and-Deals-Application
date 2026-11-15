@@ -4,7 +4,7 @@
 
 **Every food deal in Sri Lanka, in one place.**
 
-Restaurant offers, supermarket promotions and bank card discounts, collected automatically from the official websites every 3 hours.
+Restaurant offers, supermarket promotions and bank card discounts, collected automatically from the official websites every hour.
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
@@ -27,7 +27,7 @@ Restaurant offers, supermarket promotions and bank card discounts, collected aut
 | 🍗 **Restaurants** | KFC, Pizza Hut and Domino's deals, with the most popular offers per restaurant on the home page |
 | 🛒 **Supermarkets** | Every promoted item at Keells, Cargills Food City and Lanka Sathosa, by category, with % / Rs. off and biggest-discount sort |
 | 💳 **Bank card offers** | Dining offers from **7 banks**, split into credit and debit, filterable by bank and by place (restaurants, cafés, bars, hotels…) |
-| 🔄 **Always fresh** | Scraper runs every 3 hours. New deals appear on their own, and deals gone for 2 runs are retired |
+| 🔄 **Always fresh** | Scraper runs every hour. New deals appear on their own, and deals gone for 2 runs are retired |
 | 🪪 **My cards** | Tick the cards in your wallet; matching deals get a **✓ Your card** badge and their own filter |
 | ❤️ **Saved deals** | Save with the heart; select many and remove them at once (with undo) |
 | 👤 **Accounts** | Email sign-up, log in, forgot / reset password, profile (name, password, delete account) |
@@ -39,7 +39,7 @@ Restaurant offers, supermarket promotions and bank card discounts, collected aut
 
 ```mermaid
 flowchart LR
-    A[Official websites<br/>restaurants · supermarkets · banks] -->|every 3 hours<br/>GitHub Actions| B[Scraper<br/>Playwright + cheerio]
+    A[Official websites<br/>restaurants · supermarkets · banks] -->|every hour<br/>GitHub Actions| B[Scraper<br/>Playwright + cheerio]
     B -->|upsert offers| C[(Supabase<br/>Postgres + RLS)]
     B -->|POST /api/revalidate| D[Next.js site<br/>on Vercel]
     C --> D
@@ -63,7 +63,7 @@ No database yet? The scraper can write to `src/data/snapshot.json` instead, and 
 | Cargills Food City | `cargillsonline.com` | Real Chrome; the "Deals of the Month" JSON |
 | Lanka Sathosa | `lankasathosa.org/prices` | Server-rendered HTML: *Promotions* and *Price Off* tabs. The site is http-only and slow, so pictures are copied into our Supabase Storage (`offer-images` bucket) |
 
-Supermarkets change their promotions weekly, so they are checked **every 6 hours**, not every 3 hours.
+Supermarkets change their promotions weekly, so they are checked **every 6 hours**, not every hour.
 
 </details>
 
@@ -145,7 +145,7 @@ Copy `.env.example` to `.env.local` (git-ignored) and fill in what you need:
 
 1. Import the repo on **Vercel**.
 2. Scheduled workflows only run on the default branch, so merge into it.
-3. The **Collect offers** workflow ([`.github/workflows/scrape.yml`](.github/workflows/scrape.yml)) runs every 3 hours. When deals change it commits `src/data/snapshot.json`, and Vercel redeploys.
+3. The **Collect offers** workflow ([`.github/workflows/scrape.yml`](.github/workflows/scrape.yml)) runs every hour. When deals change it commits `src/data/snapshot.json`, and Vercel redeploys.
 
 </details>
 
@@ -212,7 +212,7 @@ docs/TEST_PLAN.md    full test plan
 
 ## 🤝 Fair use
 
-Offer Giraffe works as a directory. It shows each offer's title, price and image, and sends visitors to the official site to order. It respects `robots.txt` and checks each site at most every 3 hours (supermarkets every 6 hours). If a brand or bank asks us to stop, disable that source in the `sources` table or remove it from `scraper/adapters/index.ts`.
+Offer Giraffe works as a directory. It shows each offer's title, price and image, and sends visitors to the official site to order. It respects `robots.txt` and checks each site at most once an hour (supermarkets every 6 hours). If a brand or bank asks us to stop, disable that source in the `sources` table or remove it from `scraper/adapters/index.ts`.
 
 <div align="center">
 <sub>Made in Sri Lanka 🇱🇰 · Not affiliated with any brand or bank. Always confirm prices and terms on the official site.</sub>

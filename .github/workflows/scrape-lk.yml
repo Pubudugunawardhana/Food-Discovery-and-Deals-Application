@@ -13,8 +13,8 @@ name: Collect offers (Sri Lanka)
 
 on:
   schedule:
-    # Half way between the main workflow's runs (17 */3).
-    - cron: "47 1-23/3 * * *"
+    # Half way between the main workflow's hourly runs (minute 17).
+    - cron: "47 * * * *"
   workflow_dispatch:
 
 permissions:

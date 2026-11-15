@@ -57,7 +57,7 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
                 {allOk && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2BE07F] opacity-60" />}
                 <span className={`relative inline-flex h-2 w-2 rounded-full ${allOk ? "bg-[#2BE07F]" : "bg-deal-amber"}`} />
               </span>
-              {sources.length} sources · checked every 3 hours
+              {sources.length} sources · checked every hour
             </div>
           </div>
 
