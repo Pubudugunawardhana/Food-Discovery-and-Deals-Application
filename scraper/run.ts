@@ -208,7 +208,7 @@ async function lastSuccess(sb: SupabaseClient, slugs: string[]): Promise<Map<str
 
 /**
  * Sources with minIntervalMinutes whose last success is newer than that, so a
- * 3-hourly schedule checks e.g. supermarkets only every few hours.
+ * hourly schedule checks e.g. supermarkets only every few hours.
  */
 async function recentlyChecked(): Promise<Set<string>> {
   const skip = new Set<string>();

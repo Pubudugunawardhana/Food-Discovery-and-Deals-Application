@@ -1,6 +1,6 @@
 name: Collect offers
 
-# Checks the official restaurant, supermarket and bank sites every 3 hours
+# Checks the official restaurant, supermarket and bank sites every hour
 # and updates the website. Supermarkets are checked at most every 6 hours.
 #
 # Two modes, picked automatically:
@@ -17,7 +17,7 @@ name: Collect offers
 on:
   schedule:
     # Minute 17, not :00 — on-the-hour slots are GitHub's busiest and get delayed most.
-    - cron: "17 */3 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
