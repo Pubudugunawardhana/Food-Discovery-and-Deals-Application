@@ -70,6 +70,25 @@ test("sathosa: Promotions + Price Off tabs, prices, stable ids, served over our 
   }
 });
 
+test("glomark: deal page items, deduped ids, % badge, aisles", () => {
+  const offers = bySlug("glomark").parseFixture(fixture("glomark.html"));
+  assert.ok(offers.length > 60, `items: ${offers.length}`);
+  assert.equal(new Set(offers.map((o) => o.externalId)).size, offers.length, "ids are unique");
+  const crush = offers.find((o) => o.externalId === "glomark-10692")!;
+  assert.equal(crush.title, "Eh Orange Crush 1.5L");
+  assert.equal(crush.originalPrice, 420);
+  assert.equal(crush.offerPrice, 315);
+  assert.equal(crush.discountPercent, 25);
+  assert.equal(crush.category, "drinks");
+  assert.match(crush.sourceUrl, /^https:\/\/glomark\.lk\/eh-orange-crush-1\.5l\/p\/10692$/);
+  assert.ok(offers.filter((o) => o.category === "other").length < offers.length * 0.1, "most items get an aisle");
+  for (const o of offers) {
+    if (o.offerPrice !== null) assert.ok(o.offerPrice < o.originalPrice!, o.title);
+    assert.match(o.imageUrl ?? "", /^https:\/\//);
+    assert.equal(o.brandSlug, "glomark");
+  }
+});
+
 test("dominos: home picture banners, stable ids, titles from the menu section", () => {
   const banners = parseDominosBanners(fixture("dominos-home.html"));
   assert.equal(banners.length, 3);
@@ -90,14 +109,15 @@ test("hnb: food deals + Keells / Cargills card offers, not installments or other
   assert.equal(isHnbFood({ merchant: "Keells", title: "Up to 12 months 0% installments" }), false);
 });
 
-test("combank: food section + Keells / Cargills from the supermarket section", () => {
+test("combank: food section + Keells / Cargills / Glomark from the supermarket section", () => {
   const offers = bySlug("combank").parseFixture(fixture("combank.html"));
-  const food = offers.filter((o) => !o.brandSlug || !["keells", "cargills"].includes(o.brandSlug));
+  const food = offers.filter((o) => !o.brandSlug || !["keells", "cargills", "glomark"].includes(o.brandSlug));
   assert.equal(food.length, 8);
   assert.ok(offers.some((o) => o.merchantName === "Sheraton Colombo" && o.discountPercent === 30));
   assert.ok(offers.some((o) => o.brandSlug === "keells" && o.discountPercent === 25));
   assert.equal(offers.filter((o) => o.brandSlug === "cargills").length, 2);
-  assert.ok(!offers.some((o) => /spar|glomark|arpico|laugfs/i.test(o.title)), "other supermarkets are skipped");
+  assert.equal(offers.filter((o) => o.brandSlug === "glomark").length, 2, "Glomark card offers show on the Glomark page");
+  assert.ok(!offers.some((o) => /spar|arpico|laugfs/i.test(o.title)), "supermarkets we don't list are skipped");
   assert.ok(offers.every((o) => o.expiresAt));
 });
 
@@ -110,12 +130,12 @@ test("peoples: separate credit and debit lists", () => {
   assert.ok(offers.every((o) => o.expiresAt));
 });
 
-test("ntb: dining tiles + Keells / Cargills tiles, merchant in the title", () => {
+test("ntb: dining tiles + Keells / Cargills / Glomark tiles, merchant in the title", () => {
   const offers = bySlug("ntb").parseFixture(fixture("ntb.html"));
-  assert.equal(offers.length, 78 + 3);
+  assert.equal(offers.length, 78 + 4);
   assert.equal(offers.filter((o) => o.brandSlug === "cargills").length, 2);
   assert.ok(offers.some((o) => o.brandSlug === "keells" && o.title === "25% Savings at Keells"));
-  assert.ok(!offers.some((o) => /glomark/i.test(o.title)));
+  assert.equal(offers.filter((o) => o.brandSlug === "glomark").length, 1);
   const kfc = offers.find((o) => o.merchantName === "KFC");
   assert.ok(kfc, "NTB lists a KFC offer");
   assert.equal(kfc.brandSlug, "kfc", "bank offers at KFC also show on the KFC page");

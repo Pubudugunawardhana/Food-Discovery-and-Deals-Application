@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import type { Adapter, ScrapedOffer } from "../lib/types";
 import { USER_AGENT, assertAllowed } from "../lib/http";
-import { sathosaCategory } from "../lib/categories";
+import { nameCategory } from "../lib/categories";
 
 // The site only serves plain http (there is no https version).
 const SITE = "http://www.lankasathosa.org";
@@ -64,7 +64,7 @@ export function parseSathosa(html: string): ScrapedOffer[] {
       expiresAt: null,
       brandSlug: "sathosa",
       merchantName: null,
-      category: sathosaCategory(name),
+      category: nameCategory(name),
       banks: [],
     });
   });

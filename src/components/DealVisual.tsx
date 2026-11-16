@@ -23,7 +23,7 @@ export function DealVisual({ offer, className, priority }: { offer: Offer; class
   if (offer.image_url && !failed) {
     const logo = offer.source === "hnb";
     // Packshots (Lanka Sathosa) are shown whole on white, like their own site does.
-    const packshot = offer.source === "sathosa";
+    const packshot = offer.source === "sathosa" || offer.source === "glomark";
     const fit = logo ? "object-contain p-[12%]" : packshot ? "object-contain p-[6%]" : "object-cover";
     return (
       <div className={cn("relative overflow-hidden", logo || packshot ? "bg-white" : "bg-cream-200", className)}>

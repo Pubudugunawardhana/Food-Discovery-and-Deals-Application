@@ -13,6 +13,7 @@ export const OFFER_IMAGE_HOSTS = [
   "ndbbankweb.ndbbank.com", // NDB
   "essstr.blob.core.windows.net", // Keells
   "cargillsonline.com", // Cargills
+  "objectstorage.ap-mumbai-1.oraclecloud.com", // Glomark
   "**.supabase.co",
 ];
 /** Sites that only serve plain http (no https at all). Our server fetches the

@@ -12,5 +12,6 @@ import { ndb } from "./ndb";
 import { keells } from "./keells";
 import { cargills } from "./cargills";
 import { sathosa } from "./sathosa";
+import { glomark } from "./glomark";
 
-export const ADAPTERS: Adapter[] = [kfc, pizzaHut, dominos, hnb, comBank, boc, peoples, seylan, ntb, ndb, keells, cargills, sathosa];
+export const ADAPTERS: Adapter[] = [kfc, pizzaHut, dominos, hnb, comBank, boc, peoples, seylan, ntb, ndb, keells, cargills, sathosa, glomark];

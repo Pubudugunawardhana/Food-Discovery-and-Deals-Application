@@ -6,7 +6,7 @@ import type { Bank, Brand, Offer } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { UI, one } from "@/lib/i18n";
 
-const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🛵", keells: "🛒", cargills: "🛍️", sathosa: "🧺" };
+const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🛵", keells: "🛒", cargills: "🛍️", sathosa: "🧺", glomark: "🛍️" };
 
 /** Home shortcuts: every restaurant, every supermarket, then bank offers. */
 export function BrandTiles({

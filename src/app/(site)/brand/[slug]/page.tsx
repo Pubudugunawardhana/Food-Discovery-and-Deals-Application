@@ -11,7 +11,7 @@ import type { SourceSlug } from "@/lib/types";
 export const revalidate = 1800;
 export const dynamicParams = false;
 
-const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🍕", keells: "🛒", cargills: "🛒", sathosa: "🛒" };
+const EMOJI: Record<string, string> = { kfc: "🍗", "pizza-hut": "🍕", dominos: "🍕", keells: "🛒", cargills: "🛒", sathosa: "🛒", glomark: "🛒" };
 
 export function generateStaticParams() {
   return BRANDS.map((b) => ({ slug: b.slug }));
