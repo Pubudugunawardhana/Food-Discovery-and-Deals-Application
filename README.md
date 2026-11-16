@@ -25,7 +25,7 @@ Restaurant offers, supermarket promotions and bank card discounts, collected aut
 | | |
 |---|---|
 | 🍗 **Restaurants** | KFC, Pizza Hut and Domino's deals, with the most popular offers per restaurant on the home page |
-| 🛒 **Supermarkets** | Every promoted item at Keells, Cargills Food City and Lanka Sathosa, by category, with % / Rs. off and biggest-discount sort |
+| 🛒 **Supermarkets** | Every promoted item at Keells, Cargills Food City, Lanka Sathosa and Glomark, by category, with % / Rs. off and biggest-discount sort |
 | 💳 **Bank card offers** | Dining offers from **7 banks**, split into credit and debit, filterable by bank and by place (restaurants, cafés, bars, hotels…) |
 | 🔄 **Always fresh** | Scraper runs every hour. New deals appear on their own, and deals gone for 2 runs are retired |
 | 🪪 **My cards** | Tick the cards in your wallet; matching deals get a **✓ Your card** badge and their own filter |
@@ -62,6 +62,7 @@ No database yet? The scraper can write to `src/data/snapshot.json` instead, and 
 | Keells | `keellssuper.com/keells-promotions` | Real Chrome; the site's own promotions JSON (every promoted item) |
 | Cargills Food City | `cargillsonline.com` | Real Chrome; the "Deals of the Month" JSON |
 | Lanka Sathosa | `lankasathosa.org/prices` | Server-rendered HTML: *Promotions* and *Price Off* tabs. The site is http-only and slow, so pictures are copied into our Supabase Storage (`offer-images` bucket) |
+| Glomark | `glomark.lk/deal-page` | Server-rendered *Best Deals* page (~14 MB, ~690 items). Aisles come from the item names |
 
 Supermarkets change their promotions weekly, so they are checked **every 6 hours**, not every hour.
 
@@ -152,7 +153,7 @@ Copy `.env.example` to `.env.local` (git-ignored) and fill in what you need:
 <details open>
 <summary><b>Option B: Supabase (accounts, admin, instant updates)</b></summary>
 
-1. **Database:** in the Supabase SQL editor, run [`supabase/setup.sql`](supabase/setup.sql). It holds the whole schema plus migrations 002–008 and is safe to run again. Or run `npm run db:migrate`.
+1. **Database:** in the Supabase SQL editor, run [`supabase/setup.sql`](supabase/setup.sql). It holds the whole schema plus migrations 002–009 and is safe to run again. Or run `npm run db:migrate`.
 2. **Auth:** in Supabase → Authentication → URL configuration, set the Site URL and redirect URLs to your domain.
 3. **Vercel:** add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` and `REVALIDATE_SECRET`.
 4. **GitHub → Settings → Secrets and variables → Actions:**
@@ -180,7 +181,7 @@ Copy `.env.example` to `.env.local` (git-ignored) and fill in what you need:
 | Route | What's there |
 |---|---|
 | `/` | Hero with live count and search, category tiles, one row per restaurant, supermarket strip, most popular bank offers |
-| `/brand/[slug]` | A restaurant or supermarket: all its deals, filters, sort (`/brand/kfc`, `/brand/keells`, `/brand/sathosa`…) |
+| `/brand/[slug]` | A restaurant or supermarket: all its deals, filters, sort (`/brand/kfc`, `/brand/keells`, `/brand/sathosa`, `/brand/glomark`…) |
 | `/bank-offers` | Every bank card offer: bank tiles, credit / debit, browse by place (`?bank=hnb&card=debit`) |
 | `/deal/[id]` | Big image, price and saving, promo code, eligible cards, expiry, T&Cs, link to order, WhatsApp share |
 | `/my-cards` · `/saved` | Your cards and saved deals (needs an account when Supabase is on) |
@@ -191,7 +192,7 @@ Copy `.env.example` to `.env.local` (git-ignored) and fill in what you need:
 
 ```
 scraper/
-  adapters/          one file per source (kfc, pizzahut, dominos, keells, cargills, sathosa, hnb, combank, boc, …)
+  adapters/          one file per source (kfc, pizzahut, dominos, keells, cargills, sathosa, glomark, hnb, combank, boc, …)
   lib/               parsing helpers, robots.txt + HTTP, shared Chrome
   fixtures/          saved real responses for offline parser tests
   run.ts             runs adapters → Supabase or snapshot
@@ -203,7 +204,7 @@ src/
   lib/               catalog, filters + popularity, store (user state), Supabase clients
   middleware.ts      session refresh + /admin guard
   data/snapshot.json offers for no-database mode
-supabase/            schema.sql, migrations/002–008, setup.sql (all in one)
+supabase/            schema.sql, migrations/002–009, setup.sql (all in one)
 tests/unit/          unit tests
 docs/TEST_PLAN.md    full test plan
 ```

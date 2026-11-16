@@ -15,6 +15,7 @@ const BRAND_INFO: Record<string, { emoji: string; en: string; si: string }> = {
   keells: { emoji: "🛒", en: "Keells Deals & Nexus prices", si: "Keells Deals සහ Nexus මිල" },
   cargills: { emoji: "🛒", en: "Deals of the Month", si: "මාසයේ දීමනා" },
   sathosa: { emoji: "🧺", en: "Promotions & price off", si: "ප්‍රවර්ධන සහ මිල අඩු කිරීම්" },
+  glomark: { emoji: "🛍️", en: "Best deals · % off", si: "හොඳම දීමනා · % අඩු" },
 };
 
 interface MenuItem {

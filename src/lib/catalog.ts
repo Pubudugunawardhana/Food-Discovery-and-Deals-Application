@@ -10,6 +10,7 @@ export const BRANDS: Brand[] = [
   { id: "b-keells", slug: "keells", name_en: "Keells", name_si: "කීල්ස්", category: "supermarket", logo_url: null, brand_color: "#0B8B44" },
   { id: "b-cargills", slug: "cargills", name_en: "Cargills Food City", name_si: "කාගිල්ස් ෆුඩ් සිටි", category: "supermarket", logo_url: null, brand_color: "#E2231A" },
   { id: "b-sathosa", slug: "sathosa", name_en: "Lanka Sathosa", name_si: "ලංකා සතොස", category: "supermarket", logo_url: null, brand_color: "#EC2028" },
+  { id: "b-glomark", slug: "glomark", name_en: "Glomark", name_si: "ග්ලෝමාර්ක්", category: "supermarket", logo_url: null, brand_color: "#1D376C" },
 ];
 
 /** Restaurants and fast food (the main feed). */
@@ -44,6 +45,7 @@ export const SOURCES: Record<SourceSlug, { name: string; site: string; kind: "br
   keells: { name: "Keells", site: "KeellsSuper.com", kind: "brand", url: "https://www.keellssuper.com/keells-promotions" },
   cargills: { name: "Cargills Food City", site: "CargillsOnline.com", kind: "brand", url: "https://cargillsonline.com/" },
   sathosa: { name: "Lanka Sathosa", site: "LankaSathosa.org", kind: "brand", url: "http://www.lankasathosa.org/prices" },
+  glomark: { name: "Glomark", site: "Glomark.lk", kind: "brand", url: "https://glomark.lk/deal-page" },
 };
 
 /** bank slug (catalog) ↔ source slug (scraper) */
