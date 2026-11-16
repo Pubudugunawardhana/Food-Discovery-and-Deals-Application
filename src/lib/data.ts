@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import type { FeedData, Offer, SourceStatus } from "./types";
-import { getServerSupabase } from "./supabase/server";
+import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./supabase/config";
 import snapshot from "../data/snapshot.json";
 
 /** Offers collected by the scraper's last `npm run scrape:snapshot` (demo mode / fallback). */
@@ -11,9 +12,17 @@ function fromSnapshot(): FeedData {
 
 const num = (v: unknown) => (v == null ? null : Number(v));
 
+/**
+ * Offers are public, so they're read without the visitor's cookies. Reading
+ * cookies would make every page render on each request (2-3 s per click);
+ * without them, pages are built once, cached, and rebuilt after each scrape.
+ */
+const publicSupabase = () =>
+  isSupabaseConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+
 /** All live offers + source health. Cached per request. */
 export const getFeedData = cache(async (): Promise<FeedData> => {
-  const supabase = await getServerSupabase();
+  const supabase = publicSupabase();
   if (!supabase) return fromSnapshot();
 
   // Supabase returns at most 1000 rows per request; supermarkets alone list ~800, so read in pages.
