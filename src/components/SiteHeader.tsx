@@ -18,7 +18,7 @@ export function SiteHeader() {
   const path = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-cocoa/5 bg-surface/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 h-16 border-b border-cocoa/5 bg-surface sm:bg-surface/85 sm:backdrop-blur-xl">
       <div className="relative mx-auto flex h-full max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Link
           href="/"
@@ -81,11 +81,12 @@ export function SiteHeader() {
             </Link>
           )}
           {/* Saved deals belong to an account: only shown once signed in (or when accounts are off). */}
+          {/* Phones have Saved in the bottom tab bar. */}
           {(user || !isSupabaseConfigured) && (
           <Link
             href="/saved"
             className={cn(
-              "relative flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold transition",
+              "relative hidden h-10 lg:flex items-center gap-1.5 rounded-full px-3 text-sm font-bold transition",
               path === "/saved"
                 ? "bg-deal-red text-white"
                 : "bg-cream-200 text-cocoa hover:bg-cream-300",

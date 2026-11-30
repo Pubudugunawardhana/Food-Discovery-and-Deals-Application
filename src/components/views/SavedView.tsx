@@ -175,7 +175,7 @@ export function SavedView({ offers }: { offers: Offer[] }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             role="status"
-            className="fixed inset-x-4 bottom-5 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-cocoa px-4 py-3 text-sm font-semibold text-cream shadow-lift"
+            className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 mx-auto lg:bottom-5 flex max-w-sm items-center gap-3 rounded-2xl bg-cocoa px-4 py-3 text-sm font-semibold text-cream shadow-lift"
           >
             <span className="mr-auto">{si ? `දීමනා ${undo.length}ක් ඉවත් කළා` : `Removed ${undo.length} ${undo.length === 1 ? "deal" : "deals"}`}</span>
             <button

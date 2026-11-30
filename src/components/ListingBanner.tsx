@@ -31,13 +31,13 @@ export function ListingBanner({
       }}
     >
       <div className="bg-dots absolute inset-0" />
-      <span className="pointer-events-none absolute -bottom-10 right-4 select-none text-[11rem] leading-none opacity-90 drop-shadow-2xl sm:right-16">
+      <span className="pointer-events-none absolute -bottom-8 right-2 select-none text-[7.5rem] sm:-bottom-10 sm:text-[11rem] leading-none opacity-90 drop-shadow-2xl sm:right-16">
         {emoji}
       </span>
-      <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="relative mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-14">
         <Link
           href="/"
-          className="mb-6 inline-flex items-center gap-1 rounded-full bg-black/20 px-3 py-1.5 text-xs font-bold backdrop-blur hover:bg-black/30"
+          className="mb-4 inline-flex items-center gap-1 rounded-full bg-black/20 px-3 py-1.5 text-xs font-bold backdrop-blur hover:bg-black/30"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> All deals
         </Link>

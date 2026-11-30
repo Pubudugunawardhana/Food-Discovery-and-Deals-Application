@@ -192,7 +192,7 @@ export function DealExplorer({
   return (
     <section id="deals" className="scroll-mt-20">
       {toolbar && (
-      <div className="sticky top-16 z-30 -mx-4 border-b border-cocoa/5 bg-cream/90 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
+      <div className="sticky top-16 z-30 -mx-4 border-b border-cocoa/5 bg-cream px-4 py-3 sm:-mx-6 sm:bg-cream/90 sm:backdrop-blur-xl sm:px-6">
         <div className="flex items-center gap-2">
           {showSearch && (
             <label className="relative min-w-0 flex-1 sm:max-w-sm">

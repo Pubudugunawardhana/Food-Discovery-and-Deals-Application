@@ -33,7 +33,7 @@ export function BackToTop() {
           }}
           aria-label={label}
           title={label}
-          className="fixed bottom-5 right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-deal-red text-white shadow-badge transition hover:-translate-y-0.5 hover:brightness-110 sm:bottom-6 sm:right-6"
+          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-deal-red text-white shadow-badge transition hover:-translate-y-0.5 hover:brightness-110 sm:right-6 lg:bottom-6"
         >
           <ArrowUp className="h-5 w-5" strokeWidth={2.6} />
         </motion.button>
