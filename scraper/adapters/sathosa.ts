@@ -106,7 +106,7 @@ export const sathosa: Adapter = {
   fixture: "sathosa.html",
   parseFixture: parseSathosa,
   // Promotions change weekly at most.
-  minIntervalMinutes: 360,
+  minIntervalMinutes: 180,
   // Their server is slow and often times out; a failed check keeps the old items and retries next run.
   softFail: "Lanka Sathosa's website is slow and sometimes times out; it is tried again on the next run.",
   // Its pictures are big, slow and http-only: keep our own https copies.

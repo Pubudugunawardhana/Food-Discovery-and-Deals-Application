@@ -1,7 +1,7 @@
 name: Collect offers
 
 # Checks the official restaurant, supermarket and bank sites every hour
-# and updates the website. Supermarkets are checked at most every 6 hours.
+# and updates the website. Supermarkets are checked every 3 hours.
 #
 # Two modes, picked automatically:
 #  - Supabase mode: if the SUPABASE_SERVICE_ROLE_KEY secret is set, offers are

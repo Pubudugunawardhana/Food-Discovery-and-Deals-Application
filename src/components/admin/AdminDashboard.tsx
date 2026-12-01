@@ -368,7 +368,7 @@ function SourceHealth({ sources, offers }: { sources: AdminSource[]; offers: Adm
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-sm font-black uppercase tracking-widest text-cocoa-500">Sources</h2>
-          <p className="text-xs text-cocoa-500">Checked every hour · supermarkets every 6 hours</p>
+          <p className="text-xs text-cocoa-500">Checked every hour · supermarkets every 3 hours</p>
         </div>
         <span
           className={cn(

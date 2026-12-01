@@ -7,7 +7,7 @@
  *   npm run scrape -- --out <file>     also write a FeedData JSON snapshot (demo mode data)
  *   npm run scrape -- --only kfc,hnb   run some sources only
  *   npm run scrape -- --skip boc,ntb   leave some sources out (or SKIP_SOURCES=boc,ntb)
- *   npm run scrape -- --force          ignore minIntervalMinutes (supermarkets: every 6 h)
+ *   npm run scrape -- --force          ignore minIntervalMinutes (supermarkets: every 3 h)
  *   npm run scrape -- --no-notify      save offers but send no push notifications
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -226,7 +226,9 @@ async function recentlyChecked(): Promise<Set<string>> {
   const { data } = await sb.from("sources").select("slug, last_success_at").in("slug", slow.map((a) => a.slug));
   for (const a of slow) {
     const last = data?.find((s) => s.slug === a.slug)?.last_success_at;
-    if (last && Date.now() - new Date(last).getTime() < a.minIntervalMinutes! * 60_000) skip.add(a.slug);
+    // 20 minutes of slack: last_success_at is written a few minutes into a run, so without
+    // it a 3-hour source would only be picked up by the 4th hourly run after.
+    if (last && Date.now() - new Date(last).getTime() < (a.minIntervalMinutes! - 20) * 60_000) skip.add(a.slug);
   }
   return skip;
 }

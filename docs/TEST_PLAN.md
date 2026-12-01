@@ -14,7 +14,7 @@
 | Filters | search, quick chips (1+1, % Off, Buckets, Credit/Debit, bank chips, Rs. off), category row (supermarkets), sort menu, filter sheet (price, card) |
 | Admin | `/login?next=/admin` (same login as users), `/admin` (editor/admin role only) |
 | Backend | Supabase tables + RLS, `live_offers` view, `delete_my_account()` RPC, `POST /api/revalidate`, `npm run db:migrate` |
-| Scraper | 12 adapters (3 restaurants, 7 banks, 2 supermarkets), `scraper/run.ts` upsert / expiry / 6 h skip, GitHub cron |
+| Scraper | 12 adapters (3 restaurants, 7 banks, 2 supermarkets), `scraper/run.ts` upsert / expiry / 3 h skip, GitHub cron |
 
 ### Test environments
 
@@ -119,7 +119,7 @@ Browser ──► rpc delete_my_account()      Admin UI ──► offers / sourc
 | IT-01 | Scraper → DB insert | `npm run scrape -- --only kfc` | live KFC site | `db: +N new`; rows visible in `live_offers` | High |
 | IT-02 | Re-run creates no duplicates | run IT-01 twice | same | 2nd run `+0 new, N updated` | High |
 | IT-03 | Offer gone from source → expires | remove an item from a fixture-based dry run / wait until a promo ends | — | after the missed-run threshold the offer leaves `live_offers` | High |
-| IT-04 | Supermarket 6 h skip | run keells twice, 2nd without `--force` | — | "skipped (checked recently): keells" | Medium |
+| IT-04 | Supermarket 3 h skip | run keells twice, 2nd without `--force` | — | "skipped (checked recently): keells" | Medium |
 | IT-05 | Source site down | run with network blocked for one adapter | — | that adapter ✖ with error, others still saved; `sources.last_error` set | High |
 | IT-06 | Source changes HTML/JSON | parse an altered fixture | delete a key field | adapter returns 0 / throws; nothing deleted from DB | High |
 | IT-07 | Revalidate API, correct secret | `POST /api/revalidate` with header | `x-revalidate-secret: <secret>` | 200 `{ok:true}`; new offers show without waiting 30 min | High |

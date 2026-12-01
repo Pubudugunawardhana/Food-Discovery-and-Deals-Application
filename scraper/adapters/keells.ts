@@ -86,7 +86,7 @@ export const keells: Adapter = {
   url: PROMOS,
   fixture: "keells.json",
   parseFixture: parseKeells,
-  minIntervalMinutes: 360,
+  minIntervalMinutes: 180,
   scrape: async () =>
     parseKeells(
       await captureJsonAll<KBatch>(PROMOS, /zebraliveback\.keellssuper\.com\/2\.0\/Web\/GetItemDetails\?/, {
