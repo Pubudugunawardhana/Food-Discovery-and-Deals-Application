@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CreditCard, ExternalLink, Heart } from "lucide-react";
+import { ArrowRight, CreditCard, ExternalLink, Heart, Smartphone } from "lucide-react";
 import type { SourceStatus } from "@/lib/types";
 import { BRAND } from "@/lib/brand";
 import { BANKS, RESTAURANTS, SUPERMARKETS } from "@/lib/catalog";
@@ -37,6 +37,12 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
               className="flex items-center gap-2 rounded-full bg-night/25 px-5 py-2.5 text-sm font-extrabold text-white ring-1 ring-white/40 transition hover:bg-night/40"
             >
               <Heart className="h-4 w-4" /> Saved deals
+            </Link>
+            <Link
+              href="/app"
+              className="flex items-center gap-2 rounded-full bg-night/25 px-5 py-2.5 text-sm font-extrabold text-white ring-1 ring-white/40 transition hover:bg-night/40"
+            >
+              <Smartphone className="h-4 w-4" /> Get the app
             </Link>
           </div>
         </div>
@@ -93,6 +99,7 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
                 ["/bank-offers", "All bank offers"],
                 ["/bank-offers?card=credit", "Credit card offers"],
                 ["/bank-offers?card=debit", "Debit card offers"],
+                ["/app", "📱 Android app"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className={linkCls}>

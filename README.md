@@ -184,6 +184,7 @@ Copy `.env.example` to `.env.local` (git-ignored) and fill in what you need:
 | `/brand/[slug]` | A restaurant or supermarket: all its deals, filters, sort (`/brand/kfc`, `/brand/keells`, `/brand/sathosa`, `/brand/glomark`…) |
 | `/bank-offers` | Every bank card offer: bank tiles, credit / debit, browse by place (`?bank=hnb&card=debit`) |
 | `/deal/[id]` | Big image, price and saving, promo code, eligible cards, expiry, T&Cs, link to order, WhatsApp share |
+| `/app` | Android app download: APK button (always the newest release from [offer-giraffe-releases](https://github.com/Pubudugunawardhana/offer-giraffe-releases)), QR code for desktop, install steps, screenshots. Android phones also see a small closable "Get the app" bar |
 | `/my-cards` · `/saved` | Your cards and saved deals (needs an account when Supabase is on) |
 | `/login` · `/reset-password` · `/profile` | Accounts |
 | `/admin` | Editor dashboard |
