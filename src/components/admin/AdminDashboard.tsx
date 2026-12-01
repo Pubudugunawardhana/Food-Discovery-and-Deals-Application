@@ -3,9 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
   CreditCard,
   ExternalLink,
   Eye,
@@ -15,7 +13,6 @@ import {
   LogOut,
   Pin,
   PinOff,
-  Play,
   Search,
   ShoppingCart,
   UtensilsCrossed,
@@ -71,7 +68,18 @@ const GROUPS: { key: Group; label: string; icon: typeof LayoutGrid }[] = [
   { key: "banks", label: "Bank offers", icon: CreditCard },
 ];
 
-export function AdminDashboard({ offers: initial, sources, demo }: { offers: AdminOffer[]; sources: AdminSource[]; demo: boolean }) {
+export function AdminDashboard({
+  offers: initial,
+  sources,
+  demo,
+  expiredTotal,
+}: {
+  offers: AdminOffer[];
+  sources: AdminSource[];
+  demo: boolean;
+  /** All expired offers in the database (only the newest are loaded). */
+  expiredTotal?: number;
+}) {
   const [offers, setOffers] = useState(initial);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<StatusFilter>("live");
@@ -97,11 +105,11 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
   const counts = useMemo(
     () => ({
       live: offers.filter((o) => o.status === "live").length,
-      expired: offers.filter((o) => o.status === "expired").length,
+      expired: Math.max(expiredTotal ?? 0, offers.filter((o) => o.status === "expired").length),
       hidden: offers.filter((o) => o.status === "hidden").length,
       new24h: offers.filter((o) => Date.now() - new Date(o.first_seen_at).getTime() < 86_400_000).length,
     }),
-    [offers],
+    [offers, expiredTotal],
   );
 
   /** Update one offer: optimistic in the UI, then saved through RLS (editors/admins only). */
@@ -159,41 +167,7 @@ export function AdminDashboard({ offers: initial, sources, demo }: { offers: Adm
         </div>
 
         {/* -------- Source health -------- */}
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-black uppercase tracking-widest text-cocoa-500">Sources (checked every hour)</h2>
-            <a
-              href={`${BRAND.repoUrl}/actions/workflows/scrape.yml`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-lg bg-deal-red px-3 py-1.5 text-xs font-bold text-white shadow-badge"
-            >
-              <Play className="h-3.5 w-3.5" /> Run now on GitHub
-            </a>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {sources.map((s) => (
-              <div key={s.slug} className={cn("rounded-2xl p-4 ring-1", s.last_error ? "bg-deal-red/10 ring-deal-red/40" : "bg-surface shadow-card ring-cocoa/10")}>
-                <div className="flex items-center gap-2">
-                  {s.last_error ? <AlertTriangle className="h-4 w-4 text-deal-amber" /> : <CheckCircle2 className="h-4 w-4 text-deal-green" />}
-                  <span className="truncate text-sm font-extrabold">{s.name}</span>
-                  {!s.is_enabled && <span className="ml-auto rounded bg-cream-200 px-1.5 text-[10px]">off</span>}
-                </div>
-                <div className="mt-2 text-xs text-cocoa-500">Last success: {timeAgo(s.last_success_at)}</div>
-                <div className="text-xs text-cocoa-500">Live: {offers.filter((o) => o.source === s.slug && o.status === "live").length}</div>
-                {s.last_run && (
-                  <div className="text-xs text-cocoa-300">
-                    Last run: +{s.last_run.inserted} new, {s.last_run.expired} expired
-                  </div>
-                )}
-                {s.last_error && <p className="mt-2 line-clamp-3 text-[11px] text-deal-red">{s.last_error}</p>}
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-cocoa-500 hover:text-cocoa">
-                  Open site <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            ))}
-          </div>
-        </section>
+        <SourceHealth sources={sources} offers={offers} />
 
         {/* -------- Offers table -------- */}
         <section className="rounded-2xl bg-surface shadow-card ring-1 ring-cocoa/10">
@@ -357,5 +331,131 @@ function SinhalaTitle({ value, onSave }: { value: string | null; onSave: (v: str
         Cancel
       </button>
     </form>
+  );
+}
+
+/* ---------------------------------------------------------------- Source health */
+
+type Health = "ok" | "retrying" | "failing";
+const HEALTH: Record<Health, { label: string; dot: string; text: string }> = {
+  ok: { label: "OK", dot: "bg-deal-green", text: "text-deal-green" },
+  retrying: { label: "Retrying", dot: "bg-deal-amber", text: "text-[#B7791F]" },
+  failing: { label: "Failing", dot: "bg-deal-red", text: "text-deal-red" },
+};
+/** A failure is "retrying" while the source still worked within the last day (like the scraper's own rule). */
+function healthOf(s: AdminSource, now = Date.now()): Health {
+  if (!s.last_error) return "ok";
+  const ok = s.last_success_at ? new Date(s.last_success_at).getTime() : 0;
+  return now - ok < 24 * 3_600_000 ? "retrying" : "failing";
+}
+
+function SourceHealth({ sources, offers }: { sources: AdminSource[]; offers: AdminOffer[] }) {
+  const live = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const o of offers) if (o.status === "live") m.set(o.source, (m.get(o.source) ?? 0) + 1);
+    return m;
+  }, [offers]);
+  const problems = sources.filter((s) => healthOf(s) !== "ok").length;
+  const groups = GROUPS.filter((g) => g.key !== "all").map((g) => ({
+    ...g,
+    items: sources
+      .filter((s) => groupOf(s.slug) === g.key)
+      .sort((a, b) => (live.get(b.slug) ?? 0) - (live.get(a.slug) ?? 0)),
+  }));
+
+  return (
+    <section>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-black uppercase tracking-widest text-cocoa-500">Sources</h2>
+          <p className="text-xs text-cocoa-500">Checked every hour · supermarkets every 6 hours</p>
+        </div>
+        <span
+          className={cn(
+            "rounded-full px-3 py-1 text-xs font-bold",
+            problems ? "bg-deal-amber/15 text-[#B7791F]" : "bg-deal-green/10 text-deal-green",
+          )}
+        >
+          {problems ? `${sources.length - problems} OK · ${problems} need${problems === 1 ? "s" : ""} attention` : `All ${sources.length} sources OK`}
+        </span>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        {groups.map((g) => {
+          const total = g.items.reduce((n, s) => n + (live.get(s.slug) ?? 0), 0);
+          return (
+            <div key={g.key} className="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-cocoa/10">
+              <div className="flex items-center gap-2 border-b border-cocoa/10 bg-cream-200/60 px-4 py-3">
+                <g.icon className="h-4 w-4 text-deal-red" />
+                <h3 className="flex-1 text-sm font-extrabold">{g.label}</h3>
+                <span className="text-xs font-bold text-cocoa-500">
+                  {total.toLocaleString()} live · {g.items.length} sources
+                </span>
+              </div>
+              <ul className="divide-y divide-cocoa/5">
+                {g.items.map((s) => (
+                  <SourceRow key={s.slug} s={s} live={live.get(s.slug) ?? 0} />
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function SourceRow({ s, live }: { s: AdminSource; live: number }) {
+  const look = sourceLook(s.slug);
+  const bank = BANKS.find((b) => BANK_SOURCE[b.slug] === s.slug);
+  const name = bank?.name_en ?? SOURCES[s.slug]?.name ?? s.name;
+  const health = healthOf(s);
+  const h = HEALTH[health];
+  return (
+    <li className={cn("flex gap-3 px-4 py-3", health === "failing" && "bg-deal-red/5")}>
+      <span
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[10px] font-black text-white"
+        style={{ backgroundColor: look.color }}
+        aria-hidden
+      >
+        {look.code}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <a
+            href={s.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`Open ${look.full}`}
+            className="flex min-w-0 items-center gap-1 truncate text-sm font-extrabold hover:underline"
+          >
+            <span className="truncate">{name}</span>
+            <ExternalLink className="h-3 w-3 shrink-0 text-cocoa-300" />
+          </a>
+          {!s.is_enabled && <span className="rounded bg-cream-200 px-1.5 text-[10px] font-bold">off</span>}
+        </div>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-cocoa-500">
+          <span className={cn("flex items-center gap-1 font-bold", h.text)}>
+            <span className={cn("h-1.5 w-1.5 rounded-full", h.dot)} />
+            {h.label}
+          </span>
+          <span>· {timeAgo(s.last_success_at)}</span>
+          {s.last_run && (s.last_run.inserted > 0 || s.last_run.expired > 0) && (
+            <span>
+              · +{s.last_run.inserted} new{s.last_run.expired ? `, ${s.last_run.expired} gone` : ""}
+            </span>
+          )}
+        </div>
+        {s.last_error && (
+          <p className={cn("mt-1 line-clamp-2 text-[11px]", health === "failing" ? "text-deal-red" : "text-[#B7791F]")} title={s.last_error}>
+            {s.last_error}
+          </p>
+        )}
+      </div>
+      <div className="shrink-0 text-right">
+        <div className="text-lg font-black leading-none">{live.toLocaleString()}</div>
+        <div className="text-[10px] font-bold uppercase tracking-wide text-cocoa-500">live</div>
+      </div>
+    </li>
   );
 }
