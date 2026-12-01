@@ -89,7 +89,7 @@ export const glomark: Adapter = {
   fixture: "glomark.html",
   parseFixture: parseGlomark,
   // Supermarket deals change weekly at most.
-  minIntervalMinutes: 360,
+  minIntervalMinutes: 180,
   softFail: "Glomark's deal page is very large and sometimes times out; it is tried again on the next run.",
   scrape: async () => parseGlomark(await fetchWholePage()),
 };

@@ -129,6 +129,6 @@ export const cargills: Adapter = {
   url: SITE,
   fixture: "cargills.json",
   parseFixture: parseCargills,
-  minIntervalMinutes: 360,
+  minIntervalMinutes: 180,
   scrape: scrapeCargills,
 };
