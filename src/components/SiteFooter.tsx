@@ -99,7 +99,7 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
                 ["/bank-offers", "All bank offers"],
                 ["/bank-offers?card=credit", "Credit card offers"],
                 ["/bank-offers?card=debit", "Debit card offers"],
-                ["/app", "📱 Android app"],
+                ["/app", "Android app"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className={linkCls}>
