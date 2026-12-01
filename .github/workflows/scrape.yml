@@ -17,6 +17,9 @@ name: Collect offers
 on:
   schedule:
     # Minute 17, not :00 — on-the-hour slots are GitHub's busiest and get delayed most.
+    # GitHub often runs this hours late, so Supabase pg_cron also starts the
+    # workflow at :17 through workflow_dispatch (supabase/migrations/011_hourly_trigger.sql).
+    # This line stays as a backup; a late duplicate run is harmless.
     - cron: "17 * * * *"
   workflow_dispatch:
 
