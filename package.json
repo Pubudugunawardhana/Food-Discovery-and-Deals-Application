@@ -1,6 +1,7 @@
 {
   "name": "offer-giraffe",
   "version": "0.1.0",
+  "license": "UNLICENSED",
   "private": true,
   "description": "Sri Lanka food deals in one place: KFC, Pizza Hut, Domino's offers and HNB / Commercial Bank card discounts, updated automatically.",
   "scripts": {
