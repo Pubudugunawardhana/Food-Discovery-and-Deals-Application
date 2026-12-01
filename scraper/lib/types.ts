@@ -46,6 +46,12 @@ export class PartialScrape extends Error {
   }
 }
 
+/**
+ * Thrown when the shop's own website is down or shows no products at all, so
+ * there is nothing for us to fix. Earlier offers are kept and the run only warns.
+ */
+export class SiteUnavailable extends Error {}
+
 export interface Adapter {
   slug: SourceSlug;
   kind: "brand" | "bank";

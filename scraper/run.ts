@@ -18,7 +18,7 @@ import { closeBrowser } from "./lib/http";
 import { mirrorImages } from "./lib/mirror";
 import { notifyNewOffers, type NewOffer } from "./lib/notify";
 import { toOffer } from "./lib/toOffer";
-import { PartialScrape, type Adapter, type ScrapedOffer } from "./lib/types";
+import { PartialScrape, SiteUnavailable, type Adapter, type ScrapedOffer } from "./lib/types";
 import { BANKS, BRANDS, SOURCES } from "../src/lib/catalog";
 import type { FeedData, Offer, SourceStatus } from "../src/lib/types";
 
@@ -47,6 +47,8 @@ interface Result {
   warning?: string;
   /** With `warning`: earlier offers to keep although they weren't seen this time. */
   keep?: (externalId: string) => boolean;
+  /** The shop's site itself was down or empty (SiteUnavailable): warn only. */
+  siteDown?: boolean;
 }
 
 async function collect(a: Adapter): Promise<Result> {
@@ -69,7 +71,7 @@ async function collect(a: Adapter): Promise<Result> {
     if (offers.length === 0) throw new Error("0 offers found — the page layout may have changed or the request was blocked");
     return { adapter: a, offers, error: null, ms: Date.now() - t0, warning, keep };
   } catch (e) {
-    return { adapter: a, offers: [], error: e instanceof Error ? e.message : String(e), ms: Date.now() - t0 };
+    return { adapter: a, offers: [], error: e instanceof Error ? e.message : String(e), ms: Date.now() - t0, siteDown: e instanceof SiteUnavailable };
   }
 }
 
@@ -113,12 +115,12 @@ async function main() {
   // A failure also only warns while the source still worked within GRACE_HOURS: the run
   // goes red (→ email) only when something has stayed broken for a day.
   const recentlyOk = (r: (typeof results)[number]) => Date.now() - (lastGood.get(r.adapter.slug) ?? 0) < GRACE_HOURS * 3_600_000;
-  const isSoft = (r: (typeof results)[number]) => !!r.error && (!!r.adapter.softFail || recentlyOk(r));
+  const isSoft = (r: (typeof results)[number]) => !!r.error && (!!r.adapter.softFail || !!r.siteDown || recentlyOk(r));
   const soft = results.filter(isSoft);
   const partial = results.filter((r) => !r.error && r.warning);
   for (const r of [...soft, ...partial]) {
     const msg = r.error
-      ? `${r.adapter.slug}: not updated this time (${r.error}); previous offers kept. ${r.adapter.softFail ?? `It worked within the last ${GRACE_HOURS} h, so it's simply tried again next run.`}`
+      ? `${r.adapter.slug}: not updated this time (${r.error}); previous offers kept. ${r.adapter.softFail ?? (r.siteDown ? "The shop's own website has the problem; it is tried again next run." : `It worked within the last ${GRACE_HOURS} h, so it's simply tried again next run.`)}`
       : `${r.adapter.slug}: partly updated (${r.offers.length} offers). ${r.warning} The rest were kept from earlier runs.`;
     console.warn(`\n⚠️  ${msg}`);
     if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${r.adapter.slug} skipped::${msg}`);

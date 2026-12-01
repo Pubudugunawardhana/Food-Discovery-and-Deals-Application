@@ -192,6 +192,16 @@ test("cargills: only items below the normal price, absolute links", () => {
   assert.ok(offers.every((o) => o.offerPrice! < o.originalPrice!));
 });
 
+test("cargills: category pages and the empty-site placeholder", () => {
+  // Several category pages arrive as separate lists; "No Products Found" rows are ignored.
+  const placeholder = { ItemName: "No Products Found", Id: 0, SKUCODE: null, Price: null, Mrp: null };
+  const item = (sku: string, price: string, mrp: string) => ({ ItemName: `Item ${sku}`, SKUCODE: sku, Price: price, Mrp: mrp, DiscountAmount: null, EnId: sku, UnitSize: null, UOM: null, WebImage: null, ItemImage: null });
+  const raw = JSON.stringify([[placeholder], [item("A1", "90.00", "100.00"), item("A2", "100.00", "100.00")], [item("A1", "90.00", "100.00")]]);
+  const offers = bySlug("cargills").parseFixture(raw);
+  assert.deepEqual(offers.map((o) => o.externalId), ["cargills-A1"], "only discounted, once each");
+  assert.equal(bySlug("cargills").parseFixture(JSON.stringify([[placeholder]])).length, 0);
+});
+
 test("supermarket aisles from the stores' own category codes", async () => {
   const { keellsCategory, cargillsCategory } = await import("../lib/categories");
   assert.equal(keellsCategory("B", "B0H", "Watawala Tea 200g"), "drinks");

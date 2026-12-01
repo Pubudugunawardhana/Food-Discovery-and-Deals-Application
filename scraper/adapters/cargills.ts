@@ -1,4 +1,4 @@
-import type { Adapter, ScrapedOffer } from "../lib/types";
+import { SiteUnavailable, type Adapter, type ScrapedOffer } from "../lib/types";
 import { captureJsonAll } from "../lib/http";
 import { parsePercent } from "../lib/parse";
 import { cargillsCategory } from "../lib/categories";
@@ -68,6 +68,61 @@ export function parseCargills(input: string | CItem[] | CItem[][]): ScrapedOffer
   return offers.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0)).slice(0, MAX_ITEMS);
 }
 
+/** Category pages that aren't food or groceries (the site lists food deals). */
+const SKIP_CATEGORIES = /Fashion|Auto-Care|Stationery|D%C3%A9cor|Décor|Decor|Party-Shop/i;
+
+/** True for Cargills' "No Products Found" placeholder row. */
+const isPlaceholder = (i: CItem) => !i.SKUCODE && !Number(i.Price);
+
+/**
+ * Reads the "Deals of the Month" collection when the home page links it. Cargills
+ * removes it for a while when the month changes, so without it every grocery
+ * category page is read instead and the items priced below normal are kept.
+ */
+async function scrapeCargills(): Promise<ScrapedOffer[]> {
+  let via = "Deals of the Month";
+  const pages = await captureJsonAll<CItem[]>(SITE + "/", /cargillsonline\.com\/Web\/GetMenuCategoryItemsPagingV3/, {
+    timeoutMs: 60_000,
+    prepare: async (page) => {
+      const deals = page.locator('a[href*="/Product/Deals-of-the-Month"]').first();
+      const found = await deals
+        .waitFor({ state: "attached", timeout: 20_000 })
+        .then(() => true)
+        .catch(() => false);
+      const href = found ? await deals.getAttribute("href") : null;
+      if (href) {
+        await page.goto(new URL(href, SITE).toString(), { waitUntil: "domcontentloaded", timeout: 90_000 });
+        return;
+      }
+      via = "category pages";
+      const links = await page.$$eval('a[href*="/Product/"][href*="IC="]', (as) => [
+        ...new Set(as.map((a) => a.getAttribute("href") ?? "").filter((h) => h && !h.includes("{{"))),
+      ]);
+      const categories = links.filter((h) => !SKIP_CATEGORIES.test(h.replace(/\?.*/, "")));
+      if (!categories.length) throw new SiteUnavailable("cargillsonline.com shows no categories right now");
+      let opened = 0;
+      const deadline = Date.now() + 5 * 60_000; // leave time for the other sources
+      for (const [n, h] of categories.entries()) {
+        // The first three all failing means the site is down: don't wait through the rest.
+        if (Date.now() > deadline || (n === 3 && !opened)) break;
+        // One page at a time, like a shopper: each page loads its whole list in one response.
+        // A slow page is skipped rather than failing the whole store.
+        const list = page.waitForResponse(/GetMenuCategoryItemsPagingV3/, { timeout: 30_000 }).catch(() => null);
+        await page.goto(new URL(h, SITE).toString(), { waitUntil: "commit", timeout: 30_000 }).catch(() => null);
+        if (await list) opened++;
+        await page.waitForTimeout(1_000);
+      }
+      if (!opened) throw new SiteUnavailable("cargillsonline.com category pages didn't load");
+    },
+  });
+  const items = pages.flat();
+  const offers = parseCargills(items);
+  if (!offers.length && items.every(isPlaceholder)) {
+    throw new SiteUnavailable(`cargillsonline.com shows "No Products Found" on its ${via} right now`);
+  }
+  return offers;
+}
+
 export const cargills: Adapter = {
   slug: "cargills",
   kind: "brand",
@@ -75,16 +130,5 @@ export const cargills: Adapter = {
   fixture: "cargills.json",
   parseFixture: parseCargills,
   minIntervalMinutes: 360,
-  scrape: async () =>
-    parseCargills(
-      await captureJsonAll<CItem[]>(SITE + "/", /cargillsonline\.com\/Web\/GetMenuCategoryItemsPagingV3/, {
-        prepare: async (page) => {
-          const link = page.locator('a[href*="/Product/Deals-of-the-Month"]').first();
-          await link.waitFor({ state: "attached", timeout: 60_000 });
-          const href = await link.getAttribute("href");
-          if (!href) throw new Error("Deals of the Month link not found on cargillsonline.com");
-          await page.goto(new URL(href, SITE).toString(), { waitUntil: "domcontentloaded", timeout: 90_000 });
-        },
-      }),
-    ),
+  scrape: scrapeCargills,
 };

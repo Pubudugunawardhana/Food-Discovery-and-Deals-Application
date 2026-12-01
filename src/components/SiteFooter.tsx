@@ -99,7 +99,7 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
                 ["/bank-offers", "All bank offers"],
                 ["/bank-offers?card=credit", "Credit card offers"],
                 ["/bank-offers?card=debit", "Debit card offers"],
-                ["/app", "📱 Android app"],
+                ["/app", "Android app"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className={linkCls}>
@@ -156,11 +156,9 @@ export function SiteFooter({ sources }: { sources: SourceStatus[] }) {
             Offers are collected automatically from official websites and link back to them. Prices and terms can change — always confirm on
             the official site before ordering. Not affiliated with any brand or bank listed.
           </p>
+          {/* No public Admin link: editors sign in with the normal Log in and use "Admin panel" in the account menu. */}
           <p className="shrink-0">
-            © {new Date().getFullYear()} {BRAND.name} ·{" "}
-            <Link href="/admin" className="hover:text-white/80">
-              Admin
-            </Link>
+            © {new Date().getFullYear()} {BRAND.name}
           </p>
         </div>
       </div>
