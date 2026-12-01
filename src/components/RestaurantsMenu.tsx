@@ -7,6 +7,7 @@ import { ChevronDown, X } from "lucide-react";
 import { BANKS, RESTAURANTS, SUPERMARKETS, bankCode } from "@/lib/catalog";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/format";
+import type { Lang } from "@/lib/types";
 
 const BRAND_INFO: Record<string, { emoji: string; en: string; si: string }> = {
   kfc: { emoji: "🍗", en: "Fried chicken, buckets & combos", si: "බැදපු චිකන්, බකට් සහ කොම්බෝ" },
@@ -27,26 +28,35 @@ interface MenuItem {
   current?: boolean;
 }
 
+
+
+const brandItems = (list: typeof RESTAURANTS, lang: Lang, path: string, fallback: string): MenuItem[] =>
+  list.map((b) => {
+    const info = BRAND_INFO[b.slug];
+    return {
+      href: `/brand/${b.slug}`,
+      name: b.name_en,
+      sub: info ? (lang === "si" ? info.si : info.en) : "",
+      tile: <span className="text-xl">{info?.emoji ?? fallback}</span>,
+      color: b.brand_color,
+      current: path === `/brand/${b.slug}`,
+    };
+  });
+
+/** Every restaurant we watch, as menu rows (header dropdown and the phone tab bar sheet). */
+export const restaurantItems = (lang: Lang, path: string) => brandItems(RESTAURANTS, lang, path, "🍽️");
+/** Keells, Cargills… as menu rows. */
+export const supermarketItems = (lang: Lang, path: string) => brandItems(SUPERMARKETS, lang, path, "🛒");
+
 /** Header "Restaurants" item: every restaurant we watch. */
 export function RestaurantsMenu() {
   const { lang } = useApp();
-  const si = lang === "si";
   const path = usePathname();
   return (
     <NavMenu
-      label={si ? "අවන්හල්" : "Restaurants"}
+      label={lang === "si" ? "අවන්හල්" : "Restaurants"}
       active={RESTAURANTS.some((b) => path === `/brand/${b.slug}`)}
-      items={RESTAURANTS.map((b) => {
-        const info = BRAND_INFO[b.slug];
-        return {
-          href: `/brand/${b.slug}`,
-          name: b.name_en,
-          sub: info ? (si ? info.si : info.en) : "",
-          tile: <span className="text-xl">{info?.emoji ?? "🍽️"}</span>,
-          color: b.brand_color,
-          current: path === `/brand/${b.slug}`,
-        };
-      })}
+      items={restaurantItems(lang, path)}
     />
   );
 }
@@ -54,23 +64,12 @@ export function RestaurantsMenu() {
 /** Header "Supermarkets" item: Keells, Cargills… */
 export function SupermarketsMenu() {
   const { lang } = useApp();
-  const si = lang === "si";
   const path = usePathname();
   return (
     <NavMenu
-      label={si ? "සුපර්මාර්කට්" : "Supermarkets"}
+      label={lang === "si" ? "සුපර්මාර්කට්" : "Supermarkets"}
       active={SUPERMARKETS.some((b) => path === `/brand/${b.slug}`)}
-      items={SUPERMARKETS.map((b) => {
-        const info = BRAND_INFO[b.slug];
-        return {
-          href: `/brand/${b.slug}`,
-          name: b.name_en,
-          sub: info ? (si ? info.si : info.en) : "",
-          tile: <span className="text-xl">{info?.emoji ?? "🛒"}</span>,
-          color: b.brand_color,
-          current: path === `/brand/${b.slug}`,
-        };
-      })}
+      items={supermarketItems(lang, path)}
     />
   );
 }
@@ -164,27 +163,34 @@ function NavMenu({
             </button>
           </div>
 
-          <ul className={cn("gap-1", columns === 2 ? "grid grid-cols-2" : "space-y-1")}>
-            {items.map((it) => (
-              <li key={it.href}>
-                <Link
-                  href={it.href}
-                  onClick={() => setOpen(false)}
-                  className={cn("flex items-center gap-3 rounded-2xl p-2 transition hover:bg-cream-100", it.current && "bg-cream-100")}
-                >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl shadow-sm" style={{ background: it.color }}>
-                    {it.tile}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-extrabold text-cocoa">{it.name}</span>
-                    <span className="block truncate text-xs text-cocoa-500">{it.sub}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <MenuList items={items} columns={columns} onPick={() => setOpen(false)} />
         </div>
       )}
     </div>
+  );
+}
+
+/** The brand rows inside a menu. */
+export function MenuList({ items, columns = 1, onPick }: { items: MenuItem[]; columns?: 1 | 2; onPick?: () => void }) {
+  return (
+    <ul className={cn("gap-1", columns === 2 ? "grid grid-cols-2" : "space-y-1")}>
+      {items.map((it) => (
+        <li key={it.href}>
+          <Link
+            href={it.href}
+            onClick={onPick}
+            className={cn("flex items-center gap-3 rounded-2xl p-2 transition hover:bg-cream-100", it.current && "bg-cream-100")}
+          >
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl shadow-sm" style={{ background: it.color }}>
+              {it.tile}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-extrabold text-cocoa">{it.name}</span>
+              <span className="block truncate text-xs text-cocoa-500">{it.sub}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

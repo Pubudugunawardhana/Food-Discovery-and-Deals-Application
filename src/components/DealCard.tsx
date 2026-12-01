@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Check, Clock, CreditCard, ExternalLink, Sparkles } from "lucide-react";
 import type { Offer } from "@/lib/types";
 import { useApp } from "@/lib/store";
@@ -21,16 +21,24 @@ export function DealCard({ offer, index = 0, vertical = false }: { offer: Offer;
   const fresh = isNew(offer.first_seen_at);
   const who = offer.brand?.name_en ?? offer.merchant_name ?? offer.banks[0]?.short_name ?? "";
   const color = offer.brand?.brand_color ?? offer.banks[0]?.brand_color ?? "#E3262F";
+  const still = useReducedMotion();
+  // Only the first few cards fade in. Animating (and re-measuring) hundreds of cards made long
+  // lists shake on phones whenever the URL bar showed or hid while scrolling.
+  const Article = index < 8 && !still ? motion.article : "article";
+  const anim =
+    Article === "article"
+      ? {}
+      : {
+          initial: { opacity: 0, y: 12 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.3, delay: index * 0.04 },
+        };
 
   return (
-    <motion.article
-      layout="position"
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.35, delay: Math.min(index % 8, 7) * 0.04 }}
+    <Article
+      {...anim}
       className={cn(
-        "group relative flex overflow-hidden rounded-2xl bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift",
+        "group relative flex overflow-hidden rounded-2xl bg-surface shadow-card transition duration-300 [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-lift",
         vertical ? "h-full flex-col" : "flex-row min-[560px]:flex-col",
         mine ? "ring-2 ring-deal-green/70" : "ring-1 ring-cocoa/5",
       )}
@@ -41,7 +49,7 @@ export function DealCard({ offer, index = 0, vertical = false }: { offer: Offer;
         <DealVisual
           offer={offer}
           className={cn(
-            "transition duration-500 group-hover:scale-[1.03]",
+            "transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]",
             vertical ? "aspect-[4/3] h-auto" : "h-full min-h-[148px] min-[560px]:aspect-[4/3] min-[560px]:h-auto",
           )}
         />
@@ -123,7 +131,7 @@ export function DealCard({ offer, index = 0, vertical = false }: { offer: Offer;
           </a>
         </div>
       </div>
-    </motion.article>
+    </Article>
   );
 }
 
