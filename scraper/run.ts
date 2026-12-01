@@ -8,6 +8,7 @@
  *   npm run scrape -- --only kfc,hnb   run some sources only
  *   npm run scrape -- --skip boc,ntb   leave some sources out (or SKIP_SOURCES=boc,ntb)
  *   npm run scrape -- --force          ignore minIntervalMinutes (supermarkets: every 6 h)
+ *   npm run scrape -- --no-notify      save offers but send no push notifications
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -15,6 +16,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ADAPTERS } from "./adapters";
 import { closeBrowser } from "./lib/http";
 import { mirrorImages } from "./lib/mirror";
+import { notifyNewOffers, type NewOffer } from "./lib/notify";
 import { toOffer } from "./lib/toOffer";
 import { PartialScrape, type Adapter, type ScrapedOffer } from "./lib/types";
 import { BANKS, BRANDS, SOURCES } from "../src/lib/catalog";
@@ -34,6 +36,7 @@ const ONLY = opt("--only")?.split(",");
 // Sources to leave out (e.g. the ones checked from a Sri Lankan computer instead): --skip a,b or SKIP_SOURCES.
 const SKIP = (opt("--skip") ?? process.env.SKIP_SOURCES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const FORCE = flag("--force");
+const NOTIFY = !flag("--no-notify");
 
 interface Result {
   adapter: Adapter;
@@ -98,8 +101,10 @@ async function main() {
       if (!OUT) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or use --dry-run / --out.");
     } else {
       const sb = createClient(url, key, { auth: { persistSession: false } });
-      for (const r of results) await syncSource(sb, r);
+      const fresh: NewOffer[] = [];
+      for (const r of results) fresh.push(...(await syncSource(sb, r)));
       await revalidate();
+      if (NOTIFY) await notifyNewOffers(sb, fresh);
       lastGood = await lastSuccess(sb, results.filter((r) => r.error).map((r) => r.adapter.slug));
     }
   }
@@ -224,11 +229,19 @@ async function recentlyChecked(): Promise<Set<string>> {
   return skip;
 }
 
-async function syncSource(sb: SupabaseClient, r: Result) {
+/** Saves one source's offers. Returns the bank card offers that are new this run (for push notifications). */
+async function syncSource(sb: SupabaseClient, r: Result): Promise<NewOffer[]> {
   const slug = r.adapter.slug;
+  const fresh: NewOffer[] = [];
   const { data: source, error: srcErr } = await sb.from("sources").select("id, is_enabled").eq("slug", slug).single();
-  if (srcErr || !source) return console.error(`[${slug}] no sources row — run supabase/migrations/002_scraped_offers.sql`);
-  if (!source.is_enabled) return console.log(`[${slug}] disabled in sources table, skipped`);
+  if (srcErr || !source) {
+    console.error(`[${slug}] no sources row — run supabase/migrations/002_scraped_offers.sql`);
+    return fresh;
+  }
+  if (!source.is_enabled) {
+    console.log(`[${slug}] disabled in sources table, skipped`);
+    return fresh;
+  }
 
   const startedAt = new Date().toISOString();
   const run = { source_id: source.id, started_at: startedAt, found: r.offers.length, inserted: 0, updated: 0, expired: 0, error: r.error };
@@ -303,6 +316,15 @@ async function syncSource(sb: SupabaseClient, r: Result) {
       if (mErr) throw mErr;
 
       run.inserted = r.offers.filter((o) => !known.has(o.externalId)).length;
+      // New card offers, for push notifications. Not on a source's very first run
+      // (everything would be "new" and every user would get a flood).
+      if (known.size > 0) {
+        for (const o of r.offers) {
+          const id = idFor.get(o.externalId);
+          const banks = o.banks.filter((b) => bankId.has(b.bankSlug)).map((b) => ({ slug: b.bankSlug, card_type: b.cardType }));
+          if (id && banks.length && !known.has(o.externalId)) fresh.push({ id, title: o.title, merchant: o.merchantName, banks });
+        }
+      }
       run.updated = r.offers.length - run.inserted;
       run.expired = expired ?? 0;
     } catch (e) {
@@ -318,6 +340,7 @@ async function syncSource(sb: SupabaseClient, r: Result) {
     .update(run.error ? { last_run_at: finishedAt, last_error: run.error } : { last_run_at: finishedAt, last_success_at: finishedAt, last_error: null })
     .eq("id", source.id);
   console.log(`[${slug}] db: +${run.inserted} new, ${run.updated} updated, ${run.expired} expired${run.error ? `, error: ${run.error}` : ""}`);
+  return run.error ? [] : fresh;
 }
 
 /**
