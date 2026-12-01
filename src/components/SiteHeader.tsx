@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, LogIn, UserRound } from "lucide-react";
+import { Heart, LogIn, Smartphone, UserRound } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { useApp } from "@/lib/store";
 import { BRAND } from "@/lib/brand";
@@ -42,6 +42,15 @@ export function SiteHeader() {
           <RestaurantsMenu />
           <SupermarketsMenu />
           <BankOffersMenu />
+          <Link
+            href="/app"
+            className={cn(
+              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition",
+              path === "/app" ? "bg-cocoa text-cream" : "text-cocoa-700 hover:bg-cream-200",
+            )}
+          >
+            <Smartphone className="h-4 w-4" /> {lang === "si" ? "App එක" : "Get the app"}
+          </Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
