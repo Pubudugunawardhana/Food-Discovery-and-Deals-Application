@@ -6,6 +6,8 @@
 
 Restaurant offers, supermarket promotions and bank card discounts, collected automatically from the official websites every hour.
 
+📱 **Android app:** [offer-giraffe-app](https://github.com/Pubudugunawardhana/offer-giraffe-app) (source code) · [Download the APK](https://github.com/Pubudugunawardhana/offer-giraffe-releases/releases/latest)
+
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
