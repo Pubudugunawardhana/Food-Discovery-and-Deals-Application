@@ -7,7 +7,7 @@
  *   npm run scrape -- --out <file>     also write a FeedData JSON snapshot (demo mode data)
  *   npm run scrape -- --only kfc,hnb   run some sources only
  *   npm run scrape -- --skip boc,ntb   leave some sources out (or SKIP_SOURCES=boc,ntb)
- *   npm run scrape -- --force          ignore minIntervalMinutes (supermarkets: every 3 h)
+ *   npm run scrape -- --force          ignore minIntervalMinutes / checkHours (supermarkets: every 3 h, KFC: 12:00 and 18:00)
  *   npm run scrape -- --no-notify      save offers but send no push notifications
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,6 +17,7 @@ import { ADAPTERS } from "./adapters";
 import { closeBrowser } from "./lib/http";
 import { mirrorImages } from "./lib/mirror";
 import { notifyNewOffers, type NewOffer } from "./lib/notify";
+import { isSlotDue } from "./lib/schedule";
 import { toOffer } from "./lib/toOffer";
 import { PartialScrape, SiteUnavailable, type Adapter, type ScrapedOffer } from "./lib/types";
 import { BANKS, BRANDS, SOURCES } from "../src/lib/catalog";
@@ -82,7 +83,7 @@ async function main() {
   let lastGood = new Map<string, number>();
   const recent = await recentlyChecked();
   const adapters = ADAPTERS.filter((a) => (!ONLY || ONLY.includes(a.slug)) && !SKIP.includes(a.slug) && !recent.has(a.slug));
-  if (recent.size) console.log(`skipped (checked recently): ${[...recent].join(", ")}`);
+  if (recent.size) console.log(`skipped (not due yet): ${[...recent].join(", ")}`);
   const results: Result[] = [];
   // Sequential: gentle on the sites and on the shared browser.
   for (const a of adapters) {
@@ -214,18 +215,23 @@ async function lastSuccess(sb: SupabaseClient, slugs: string[]): Promise<Map<str
 }
 
 /**
- * Sources with minIntervalMinutes whose last success is newer than that, so a
- * hourly schedule checks e.g. supermarkets only every few hours.
+ * Sources that aren't due on this run, so an hourly schedule checks e.g. supermarkets
+ * only every few hours (minIntervalMinutes) and KFC at fixed times (checkHours).
  */
 async function recentlyChecked(): Promise<Set<string>> {
   const skip = new Set<string>();
   const { url, key } = supabaseEnv();
-  const slow = ADAPTERS.filter((a) => a.minIntervalMinutes);
+  const slow = ADAPTERS.filter((a) => a.minIntervalMinutes || a.checkHours);
   if (DRY || FIXTURES || FORCE || !url || !key || !slow.length) return skip;
   const sb = createClient(url, key, { auth: { persistSession: false } });
-  const { data } = await sb.from("sources").select("slug, last_success_at").in("slug", slow.map((a) => a.slug));
+  const { data } = await sb.from("sources").select("slug, last_run_at, last_success_at").in("slug", slow.map((a) => a.slug));
   for (const a of slow) {
-    const last = data?.find((s) => s.slug === a.slug)?.last_success_at;
+    const row = data?.find((s) => s.slug === a.slug);
+    if (a.checkHours) {
+      if (row && !isSlotDue(a.checkHours, row.last_run_at)) skip.add(a.slug);
+      continue;
+    }
+    const last = row?.last_success_at;
     // 20 minutes of slack: last_success_at is written a few minutes into a run, so without
     // it a 3-hour source would only be picked up by the 4th hourly run after.
     if (last && Date.now() - new Date(last).getTime() < (a.minIntervalMinutes! - 20) * 60_000) skip.add(a.slug);

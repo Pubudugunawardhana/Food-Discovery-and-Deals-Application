@@ -66,7 +66,7 @@ No database yet? The scraper can write to `src/data/snapshot.json` instead, and 
 | Lanka Sathosa | `lankasathosa.org/prices` | Server-rendered HTML: *Promotions* and *Price Off* tabs. The site is http-only and slow, so pictures are copied into our Supabase Storage (`offer-images` bucket) |
 | Glomark | `glomark.lk/deal-page` | Server-rendered *Best Deals* page (~14 MB, ~690 items). Aisles come from the item names |
 
-Supermarkets change their promotions weekly, so they are checked **every 3 hours**, not every hour.
+Supermarkets change their promotions weekly, so they are checked **every 3 hours**, not every hour. KFC is checked **twice a day** (12:00 and 18:00 Sri Lanka time), because its new offers appear before noon.
 
 </details>
 
@@ -216,7 +216,7 @@ docs/TEST_PLAN.md    full test plan
 
 ## 🤝 Fair use
 
-Offer Giraffe works as a directory. It shows each offer's title, price and image, and sends visitors to the official site to order. It respects `robots.txt` and checks each site at most once an hour (supermarkets every 3 hours). If a brand or bank asks us to stop, disable that source in the `sources` table or remove it from `scraper/adapters/index.ts`.
+Offer Giraffe works as a directory. It shows each offer's title, price and image, and sends visitors to the official site to order. It respects `robots.txt` and checks each site at most once an hour (supermarkets every 3 hours, KFC twice a day). If a brand or bank asks us to stop, disable that source in the `sources` table or remove it from `scraper/adapters/index.ts`.
 
 <div align="center">
 <sub>Made in Sri Lanka 🇱🇰 · Not affiliated with any brand or bank. Always confirm prices and terms on the official site.</sub>
