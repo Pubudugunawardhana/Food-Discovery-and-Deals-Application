@@ -42,6 +42,9 @@ export const kfc: Adapter = {
   slug: "kfc",
   kind: "brand",
   url: URL_,
+  // Twice a day is enough: KFC's new offers appeared between about 10:00 and noon
+  // (Nov 2026 scrape_runs). 12:00 catches those, 18:00 anything later.
+  checkHours: [12, 18],
   fixture: "kfc.html",
   parseFixture: parseKfc,
   scrape: async () => parseKfc(await fetchText(URL_)),

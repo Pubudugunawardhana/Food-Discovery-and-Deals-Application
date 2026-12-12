@@ -64,6 +64,8 @@ export interface Adapter {
   fixture: string;
   /** Check this source at most this often (default: every run). Supermarket promotions change weekly. */
   minIntervalMinutes?: number;
+  /** Check only at these Sri Lankan hours (0–23), once each, even after a failure. */
+  checkHours?: number[];
   /**
    * Known to fail from some places (e.g. GitHub's US servers). A failure is still
    * recorded (the admin shows the error, old offers are kept) but only warns,

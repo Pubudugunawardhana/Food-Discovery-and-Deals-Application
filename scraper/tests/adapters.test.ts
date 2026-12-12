@@ -6,6 +6,7 @@ import { ADAPTERS } from "../adapters";
 import { cardTypeFrom, detectDealType, parsePercent, parsePrice, parseValidTill, tidyTitle } from "../lib/parse";
 import { isHnbFood } from "../adapters/hnb";
 import { parseDominosBanners } from "../adapters/dominos";
+import { isSlotDue } from "../lib/schedule";
 
 const fixture = (name: string) => readFileSync(join(__dirname, "..", "fixtures", name), "utf8");
 const bySlug = (slug: string) => ADAPTERS.find((a) => a.slug === slug)!;
@@ -23,6 +24,17 @@ for (const a of ADAPTERS) {
     }
   });
 }
+
+test("checkHours: once per slot, in Sri Lankan time", () => {
+  const due = (last: string | null, now: string) => isSlotDue([12, 18], last && `2026-12-${last}+05:30`, Date.parse(`2026-12-${now}+05:30`));
+  assert.equal(due(null, "12T09:00"), true, "never checked");
+  assert.equal(due("12T11:47", "12T12:47"), true, "noon slot");
+  assert.equal(due("12T12:47", "12T13:47"), false, "already done");
+  assert.equal(due("12T12:47", "12T17:47"), false, "evening slot not started");
+  assert.equal(due("12T12:47", "12T21:10"), true, "late run still does the evening slot");
+  assert.equal(due("12T18:47", "13T11:47"), false, "nothing overnight");
+  assert.equal(due("12T12:47", "13T02:00"), true, "evening slot missed, picked up after midnight");
+});
 
 test("kfc: real bucket deal with price", () => {
   const offers = bySlug("kfc").parseFixture(fixture("kfc.html"));
